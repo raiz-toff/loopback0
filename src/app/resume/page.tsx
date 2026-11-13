@@ -3,8 +3,8 @@ import Link from "next/link";
 import { DownloadIcon, ArrowLeftIcon, CheckCircle2 } from "lucide-react";
 import { ResumeDownloadButton } from "@/components/resume-download-button";
 import { HandwrittenArrow, HandwrittenNote } from "@/components/handwritten-note";
-import { MapPinIcon, PhoneIcon, MailIcon, GlobeIcon, LinkedInIcon } from "@/components/icons";
-import { ProtectedPhone, ProtectedEmail } from "@/components/protected-contact";
+import { MapPinIcon, MailIcon, GlobeIcon, LinkedInIcon } from "@/components/icons";
+import { ProtectedEmail } from "@/components/protected-contact";
 import { PublishBottomNav } from "@/components/bottom-nav/context";
 
 export const metadata: Metadata = {
@@ -64,12 +64,8 @@ export default function ResumePage() {
                 <span>Toronto, ON (Open to Relocate)</span>
               </div>
               <div className="flex items-center gap-1.5 hover:text-foreground transition-colors">
-                <PhoneIcon className="size-4 shrink-0" />
-                <ProtectedPhone phoneB64="KzE0Mzc2NjUzMzkw" />
-              </div>
-              <div className="flex items-center gap-1.5 hover:text-foreground transition-colors">
                 <MailIcon className="size-4 shrink-0" />
-                <ProtectedEmail emailB64="bi5yYWprdW1hci53b3Jrc3BhY2VAZ21haWwuY29t" />
+                <ProtectedEmail />
               </div>
               <a href="https://rajkumarneupane.com" className="flex items-center gap-1.5 hover:text-foreground transition-colors">
                 <GlobeIcon className="size-4" />

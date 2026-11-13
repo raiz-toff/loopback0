@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { identity, links } from "@/data/profile";
+import { links } from "@/data/profile";
 import { useClickSound } from "@/hooks/use-click-sound";
 import { useIsClient } from "@/hooks/use-is-client";
 import { downloadResume } from "@/lib/resume-download";
 import { cn } from "@/lib/cn";
 import { CornerDownLeftIcon, SearchIcon } from "./icons";
+import { getContactEmail } from "@/lib/contact";
 
 type Command = {
   group: string;
@@ -63,11 +64,13 @@ function buildCommands(close: () => void): Command[] {
     {
       group: "Links",
       label: "Email",
-      hint: "n.rajkumar.workspace [at] gmail.com",
+      hint: "opens your mail app",
       action: () => {
         close();
-        const email = atob(identity.emailB64);
-        window.location.href = `mailto:${email}`;
+        // the address is fetched on demand (lib/contact.ts), never shipped in the bundle
+        getContactEmail()
+          .then((email) => { window.location.href = `mailto:${email}`; })
+          .catch(visit(links.linkedin));
       },
     },
   ];

@@ -9,9 +9,7 @@ export const identity = {
   origin: "Kathmandu, Nepal",
   timeZone: "America/Toronto",
   status: "",
-  emailB64: "bi5yYWprdW1hci53b3Jrc3BhY2VAZ21haWwuY29t",
-  // base64 — kept out of plaintext to deter trivial scraping; decoded client-side.
-  phoneB64: "KzE0Mzc2NjUzMzkw",
+  // Email: CONTACT_EMAIL env var, served by POST /api/contact on click. No phone on the public site.
   flipSentences: [
     "Depot diagnostics by day. Enterprise labs by night.",
     "CCNA · CCST certified · Toronto.",

@@ -1,5 +1,5 @@
 import { FluidGradientText } from "@/components/fluid-gradient-text";
-import { identity, links } from "@/data/profile";
+import { links } from "@/data/profile";
 import { ProtectedEmail } from "./protected-contact";
 import { ResumeDownloadButton } from "./resume-download-button";
 import Tooltip from "@/components/tooltip";
@@ -47,7 +47,7 @@ export default function SiteFooter() {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-muted-foreground/70">contact:</span>
                 <MailIcon className="size-3.5 shrink-0 text-muted-foreground" />
-                <ProtectedEmail emailB64={identity.emailB64} />
+                <ProtectedEmail />
               </div>
 
               <div className="flex items-center gap-2">

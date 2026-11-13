@@ -3,7 +3,6 @@ import { identity, links } from "@/data/profile";
 import { CurrentLocalTime } from "./current-local-time";
 import { Item } from "./overview-item";
 import { Panel, PanelContent } from "./panel";
-import { PhoneItem } from "./phone-item";
 import { ProtectedEmail } from "./protected-contact";
 import {
   BriefcaseIcon,
@@ -36,10 +35,8 @@ export default function Overview() {
           {identity.location}
         </Item>
 
-        <PhoneItem phoneB64={identity.phoneB64} />
-
         <Item icon={<MailIcon />}>
-          <ProtectedEmail emailB64={identity.emailB64} />
+          <ProtectedEmail />
         </Item>
 
         <Item icon={<GlobeIcon />}>

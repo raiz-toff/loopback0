@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { identity, story, workshopPhotos } from "@/data/profile";
+import { story, workshopPhotos } from "@/data/profile";
 import { Panel, PanelContent, Separator } from "@/components/panel";
 import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
@@ -136,10 +136,7 @@ export default function StoryPage() {
                   the gallery
                 </Link>
                 {" · "}
-                <ProtectedEmail
-                  emailB64={identity.emailB64}
-                  displayMask="say hello"
-                />
+                <ProtectedEmail label="say hello" action="mailto" />
               </p>
             </PanelContent>
           </Panel>

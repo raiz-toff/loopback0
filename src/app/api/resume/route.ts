@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { isFromOwnPage } from '@/lib/same-origin';
 
 /**
  * POST /api/resume — streams the resume PDF to the site's own download button.
@@ -17,7 +18,7 @@ import path from 'node:path';
  *   header-less requests; 503 when no source is configured or reachable.
  */
 export async function POST(request: Request): Promise<Response> {
-  if (!isFromOwnButton(request)) {
+  if (!isFromOwnPage(request, 'x-resume-request')) {
     return new Response('Forbidden', { status: 403 });
   }
 
@@ -34,27 +35,6 @@ export async function POST(request: Request): Promise<Response> {
       'X-Robots-Tag': 'noindex, nofollow, noarchive',
     },
   });
-}
-
-/**
- * @param request - Incoming request.
- * @returns `true` when the request is same-origin and has the marker header.
- */
-function isFromOwnButton(request: Request): boolean {
-  if (request.headers.get('x-resume-request') !== '1') return false;
-
-  const site = request.headers.get('sec-fetch-site');
-  if (site) return site === 'same-origin';
-
-  // Older browsers without Fetch Metadata: compare Origin with Host.
-  const origin = request.headers.get('origin');
-  const host = request.headers.get('host');
-  if (!origin || !host) return false;
-  try {
-    return new URL(origin).host === host;
-  } catch {
-    return false;
-  }
 }
 
 /**
