@@ -19,7 +19,20 @@ function varyOnAccept(response: NextResponse) {
   return response;
 }
 
+// The home page has two views. Zen is the default; a visitor who picks "Full"
+// with the switch gets the `home-view=full` cookie, and "/" serves /full in
+// place, so the address stays "/". Must match HOME_VIEW_COOKIE in
+// components/home-view-switch.tsx.
+const HOME_VIEW_COOKIE = 'home-view';
+
 export default function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname === '/') {
+    if (request.cookies.get(HOME_VIEW_COOKIE)?.value === 'full') {
+      return NextResponse.rewrite(new URL('/full', request.nextUrl));
+    }
+    return NextResponse.next();
+  }
+
   const result = rewriteSuffix(request.nextUrl.pathname);
   if (result) {
     // Explicit .md URLs are their own resource; no negotiation involved.
@@ -37,9 +50,10 @@ export default function proxy(request: NextRequest) {
   return varyOnAccept(NextResponse.next());
 }
 
-// Only docs URLs are negotiated. Without a matcher the proxy runs on every
-// request, including /_next/static, /_next/image, and public/ assets.
-// Must stay a literal (no imports): keep in sync with docsRoute in lib/shared.
+// Only docs URLs are negotiated, plus "/" for the home view. Without a matcher
+// the proxy runs on every request, including /_next/static, /_next/image, and
+// public/ assets. Must stay a literal (no imports): keep in sync with docsRoute
+// in lib/shared.
 export const config = {
-  matcher: ['/docs', '/docs/:path*'],
+  matcher: ['/', '/docs', '/docs/:path*'],
 };

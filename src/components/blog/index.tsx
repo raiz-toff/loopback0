@@ -73,7 +73,8 @@ export function BlogFeaturedCard({ post }: { post: BlogPost }) {
       href={post.url}
       className="group grid overflow-hidden rounded-2xl border bg-fd-card shadow-sm transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground md:grid-cols-[1.25fr_1fr]"
     >
-      <CardCover post={post} sizes="(min-width: 768px) 60vw, 100vw" className="md:h-full md:aspect-auto" />
+      {/* The featured post sits at the top of the list: its cover is the first thing on screen. */}
+      <CardCover post={post} sizes="(min-width: 768px) 60vw, 100vw" className="md:h-full md:aspect-auto" eager />
       <div className="flex flex-col gap-2 p-5 sm:p-6">
         <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-fd-primary">Latest</p>
         <p className="text-xl font-semibold leading-tight text-balance sm:text-2xl">{post.title}</p>
@@ -93,7 +94,7 @@ export function BlogFeaturedCard({ post }: { post: BlogPost }) {
   );
 }
 
-function CardCover({ post, sizes, className }: { post: BlogPost; sizes: string; className?: string }) {
+function CardCover({ post, sizes, className, eager }: { post: BlogPost; sizes: string; className?: string; eager?: boolean }) {
   if (post.image) {
     return (
       <Image
@@ -102,6 +103,7 @@ function CardCover({ post, sizes, className }: { post: BlogPost; sizes: string; 
         width={1200}
         height={630}
         sizes={sizes}
+        loading={eager ? 'eager' : undefined}
         unoptimized={post.image.startsWith('http')}
         className={cn('aspect-video w-full object-cover', className)}
       />

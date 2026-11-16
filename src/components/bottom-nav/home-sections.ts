@@ -10,3 +10,14 @@ export const HOME_SECTIONS: BottomNavLink[] = [
   { label: "Labs", href: "/#lab-log" },
   { label: "Projects", href: "/#projects" },
 ];
+
+/** Zen home view anchors, in page order. Same ids as above where the section exists in both views. */
+export const ZEN_SECTIONS: BottomNavLink[] = [
+  { label: "About", href: "/#about" },
+  { label: "Home lab", href: "/#stack" },
+  { label: "Labs", href: "/#lab-log" },
+  { label: "Projects", href: "/#projects" },
+  { label: "Certifications", href: "/#certs" },
+  { label: "Experience", href: "/#experience" },
+  { label: "Writing", href: "/#blog" },
+];

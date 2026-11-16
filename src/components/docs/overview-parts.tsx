@@ -32,15 +32,18 @@ export interface OverviewItem {
  * @param src - Root-absolute image path.
  * @param alt - Text alternative.
  * @param muted - Tones the image down, for retired items.
+ * @param eager - Load at once instead of lazily: set it on the first row of a
+ *   page's first grid, where the picture is above the fold.
  * @returns The image at 1200:630, covering its box.
  */
-export function OverviewPicture({ src, alt, muted }: { src: string; alt: string; muted?: boolean }) {
+export function OverviewPicture({ src, alt, muted, eager }: { src: string; alt: string; muted?: boolean; eager?: boolean }) {
   return (
     <Image
       src={src}
       alt={alt}
       width={1200}
       height={630}
+      loading={eager ? 'eager' : undefined}
       sizes="(min-width: 640px) 380px, 100vw"
       unoptimized={src.endsWith('.svg')}
       className={`aspect-[1200/630] w-full bg-white object-cover ${muted ? 'opacity-80 grayscale-[35%]' : ''}`}

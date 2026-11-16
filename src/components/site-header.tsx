@@ -4,6 +4,7 @@ import RNMark from "./rn-mark";
 import ThemeToggle from "./theme-toggle";
 import SiteNavMenu from "./site-nav-menu";
 import { getNavGroups } from "@/lib/nav-data";
+import { HomeViewSwitch, type HomeView } from "./home-view-switch";
 
 // Plain links that sit after the Docs / Blog / Projects dropdowns.
 const priorityNav = [
@@ -15,7 +16,14 @@ function VerticalSeparator({ className = "" }: { className?: string }) {
   return <span className={`h-5 w-px self-center bg-border ${className}`} aria-hidden />;
 }
 
-export default function SiteHeader() {
+/**
+ * Site header: brand mark, navigation, search and theme toggle.
+ *
+ * @param homeView - Set only by the home page views: shows the zen/full switch
+ *   next to the theme toggle, with this view lit.
+ * @returns The sticky header.
+ */
+export default function SiteHeader({ homeView }: { homeView?: HomeView } = {}) {
   const navGroups = getNavGroups();
 
   return (
@@ -40,6 +48,12 @@ export default function SiteHeader() {
           </div>
 
           <VerticalSeparator className="mx-2" />
+
+          {homeView ? (
+            <div className="mr-2">
+              <HomeViewSwitch current={homeView} />
+            </div>
+          ) : null}
 
           <ThemeToggle />
         </div>

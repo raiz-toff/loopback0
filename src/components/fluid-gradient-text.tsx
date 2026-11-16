@@ -14,7 +14,7 @@
 // useSpring) and writes the gradient's x1 attribute directly. It runs only
 // while the pointer or a finger moves; nothing animates on its own.
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useId, useRef } from "react";
 import { NAME_OUTLINE } from "./name-outline";
 
 const STIFFNESS = 150;
@@ -24,12 +24,45 @@ const REST_DELTA = 0.5;
 
 // viewBox: the outline centred in a box with the footer's 2550:560 aspect, at
 // the same scale the old 560px text had (outline width ≈ 82% of the box).
-const VB_W = 4555;
-const VB_H = 1000;
-const VB_X = -(VB_W - NAME_OUTLINE.width) / 2;
-const VB_Y = -(VB_H - NAME_OUTLINE.height) / 2;
+const FOOTER_W = 4555;
+const FOOTER_H = 1000;
+// The "inline" variant frames the outline tightly, with room for the stroke.
+const INLINE_PAD = 24;
 
-export function FluidGradientText() {
+function viewBoxFor(variant: "footer" | "inline") {
+  if (variant === "inline") {
+    return {
+      x: -INLINE_PAD,
+      y: -INLINE_PAD,
+      w: NAME_OUTLINE.width + 2 * INLINE_PAD,
+      h: NAME_OUTLINE.height + 2 * INLINE_PAD,
+    };
+  }
+  return {
+    x: -(FOOTER_W - NAME_OUTLINE.width) / 2,
+    y: -(FOOTER_H - NAME_OUTLINE.height) / 2,
+    w: FOOTER_W,
+    h: FOOTER_H,
+  };
+}
+
+/**
+ * The Nepali name, filled solid where the pointer (or a finger) is.
+ *
+ * @param variant - `"footer"` (default): the full-width band that ends the page,
+ *   cropped at the bottom. `"inline"`: a tightly framed copy sized by `className`.
+ * @param className - Extra classes for the wrapper; set the height for `"inline"`.
+ * @returns The interactive name.
+ */
+export function FluidGradientText({
+  variant = "footer",
+  className,
+}: {
+  variant?: "footer" | "inline";
+  className?: string;
+}) {
+  const { x: VB_X, y: VB_Y, w: VB_W, h: VB_H } = viewBoxFor(variant);
+  const gradientId = `fluid_gradient_text_${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const gradientRef = useRef<SVGLinearGradientElement>(null);
   const spring = useRef({
     x: VB_X + VB_W / 2,
@@ -65,7 +98,7 @@ export function FluidGradientText() {
       gradientRef.current?.setAttribute("x1", String(s.x));
     };
     s.frame = requestAnimationFrame(step);
-  }, []);
+  }, [VB_X, VB_W]);
 
   const follow = (clientX: number, el: HTMLElement) => {
     const rect = el.getBoundingClientRect();
@@ -80,7 +113,11 @@ export function FluidGradientText() {
 
   return (
     <div
-      className="relative size-full overflow-hidden after:absolute after:bottom-0 after:h-px after:w-full after:bg-current/15 touch-pan-y"
+      className={
+        variant === "inline"
+          ? `relative touch-pan-y ${className ?? ""}`
+          : `relative size-full overflow-hidden after:absolute after:bottom-0 after:h-px after:w-full after:bg-current/15 touch-pan-y ${className ?? ""}`
+      }
       onMouseMove={(e) => follow(e.clientX, e.currentTarget)}
       onMouseLeave={() => setTarget(0.5)}
       onTouchStart={(e) => e.touches[0] && follow(e.touches[0].clientX, e.currentTarget)}
@@ -88,7 +125,7 @@ export function FluidGradientText() {
       onTouchEnd={() => setTarget(0.5)}
     >
       <svg
-        className="size-full translate-y-[37.5%] select-none"
+        className={variant === "inline" ? "h-full w-auto select-none" : "size-full translate-y-[37.5%] select-none"}
         viewBox={`${VB_X} ${VB_Y} ${VB_W} ${VB_H}`}
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
@@ -97,7 +134,7 @@ export function FluidGradientText() {
       >
         <path
           d={NAME_OUTLINE.d}
-          fill="url(#fluid_gradient_text_linear)"
+          fill={`url(#${gradientId})`}
           stroke="currentColor"
           strokeOpacity="0.35"
           strokeWidth="1"
@@ -107,11 +144,11 @@ export function FluidGradientText() {
         <defs>
           <linearGradient
             ref={gradientRef}
-            id="fluid_gradient_text_linear"
+            id={gradientId}
             x1={VB_X + VB_W / 2}
             y1={VB_Y}
             x2={VB_X + VB_W / 2}
-            y2={VB_Y + VB_H}
+            y2={VB_Y + VB_H * (variant === "inline" ? 1.65 : 1)}
             gradientUnits="userSpaceOnUse"
           >
             <stop offset="0.625" stopColor="currentColor" stopOpacity="0" />

@@ -32,6 +32,12 @@ function CornerTicks() {
   );
 }
 
+/**
+ * Site footer: contact and links cards, the bottom bar, and the Nepali name
+ * (pointer-lit, with its handwritten note) inside the contact card.
+ *
+ * @returns The footer.
+ */
 export default function SiteFooter() {
   return (
     <footer id="contact" className="max-w-screen overflow-x-clip px-2">
@@ -41,7 +47,7 @@ export default function SiteFooter() {
         {/* 2-Column HUD Cards */}
         <div className="screen-line-top grid grid-cols-1 gap-3 p-3 md:grid-cols-2">
           {/* Left Card */}
-          <div className="relative border border-line bg-background/80 p-4 font-mono text-xs shadow-xs">
+          <div className="relative flex flex-col justify-between gap-4 border border-line bg-background/80 p-4 font-mono text-xs shadow-xs">
             <CornerTicks />
             <div className="space-y-2.5 text-muted-foreground">
               <div className="flex flex-wrap items-center gap-2">
@@ -56,6 +62,17 @@ export default function SiteFooter() {
                   pdf ↓
                 </ResumeDownloadButton>
               </div>
+            </div>
+            {/* The name in Nepali: an outline that fills where the pointer or a finger is. */}
+            <div className="relative w-fit">
+              <FluidGradientText variant="inline" className="h-10 w-fit text-foreground" />
+              <HandwrittenNote
+                className="top-0 left-full ml-1 flex w-max max-w-[8.5rem] items-start text-base sm:max-w-none"
+                aria-hidden
+              >
+                <HandwrittenArrow className="size-6 shrink-0 translate-y-2 rotate-[35deg]" />
+                <span className="-rotate-3 leading-tight">that&apos;s my name in Nepali</span>
+              </HandwrittenNote>
             </div>
           </div>
 
@@ -152,15 +169,6 @@ export default function SiteFooter() {
             </Tooltip>
           </div>
         </div>
-      </div>
-
-      {/* Large Fluid Gradient Name Graphic at Footer End */}
-      <div className="screen-line-top relative aspect-[2550/560] w-full text-foreground">
-        <FluidGradientText />
-        <HandwrittenNote className="top-1 right-3 flex items-end text-base sm:top-2 sm:right-6 sm:text-lg" aria-hidden>
-          <span className="mb-1.5 -rotate-3 whitespace-nowrap">that&apos;s my name in Nepali</span>
-          <HandwrittenArrow className="size-6 translate-y-2 sm:size-7" />
-        </HandwrittenNote>
       </div>
     </footer>
   );

@@ -33,7 +33,7 @@ const PROJECTS: OverviewItem[] = [
     href: '/docs/projects/milewage',
     headline: 'A mileage tracker that keeps your location on your own server.',
     detail: 'An Android app records the shift. A box you own stores the miles and the money, reached over Tailscale.',
-    visual: <OverviewPicture src="/blog/covers/milewage.png" alt="A phone sends shift data over a private Tailscale link to a server at home" />,
+    visual: <OverviewPicture src="/blog/covers/milewage.png" alt="A phone sends shift data over a private Tailscale link to a server at home" eager />,
   },
   {
     label: 'tunit',
