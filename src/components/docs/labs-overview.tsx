@@ -10,14 +10,14 @@ const NETWORKING: OverviewItem[] = [
     href: '/docs/labs/multi-vendor',
     headline: 'Multi-Vendor Interoperability',
     detail: 'Get Cisco and Arista talking to each other over OSPF and BGP.',
-    visual: <OverviewPicture src="/img/lab-log/multi-vendor.jpg" alt="Multi-vendor lab" eager />,
+    visual: <OverviewPicture src="/img/lab-log/multi-vendor.jpg" alt="Multi-vendor lab" lead />,
   },
   {
     label: 'SOHO Setup',
     href: '/docs/labs/office-setup',
     headline: 'Office Network Setup',
     detail: 'A small office build with VLAN segmentation and ROAS inter-VLAN routing.',
-    visual: <OverviewPicture src="/img/lab-log/office-setup-topology.svg" alt="Office network topology" eager />,
+    visual: <OverviewPicture src="/img/lab-log/office-setup-topology.webp" alt="Office network topology" eager />,
   },
   {
     label: 'L2 Switching',
@@ -35,7 +35,7 @@ const NETWORKING: OverviewItem[] = [
     href: '/docs/labs/vlan-labs/intervlan-routing',
     headline: 'Inter-VLAN Routing',
     detail: 'Router-on-a-Stick (ROAS) and Layer 3 switching to route between VLANs.',
-    visual: <OverviewPicture src="/img/lab-log/intervlan-routing.svg" alt="Inter-VLAN routing topology" />,
+    visual: <OverviewPicture src="/img/lab-log/intervlan-routing.webp" alt="Inter-VLAN routing topology" />,
   },
 ];
 

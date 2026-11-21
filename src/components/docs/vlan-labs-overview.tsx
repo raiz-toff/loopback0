@@ -35,7 +35,7 @@ const LABS: OverviewItem[] = [
     href: '/docs/labs/vlan-labs/intervlan-routing',
     headline: 'Inter-VLAN Routing',
     detail: 'Route between VLANs with physical router ports, then with Router-on-a-Stick.',
-    visual: <OverviewPicture src="/img/lab-log/intervlan-routing.svg" alt="Inter-VLAN routing topology" />,
+    visual: <OverviewPicture src="/img/lab-log/intervlan-routing.webp" alt="Inter-VLAN routing topology" />,
   },
 ];
 

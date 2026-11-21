@@ -1,7 +1,14 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
-import { Comments } from '@fuma-comment/react';
+import dynamic from 'next/dynamic';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+
+// The widget brings a rich-text editor (about 180 KB compressed). It loads only when the reader
+// gets near the comments, so it never competes with the page's first paint.
+const Comments = dynamic(() => import('@fuma-comment/react').then((m) => m.Comments), {
+  ssr: false,
+  loading: () => <p className="text-sm text-fd-muted-foreground">Loading comments…</p>,
+});
 
 const SIGNED_IN_COOKIE = 'fc_gh_signed_in';
 
@@ -12,6 +19,37 @@ const readSignedIn = () => document.cookie.split('; ').includes(`${SIGNED_IN_COO
 /** Whether the reader is signed in (from the readable flag cookie; `false` during SSR). */
 function useSignedIn(): boolean {
   return useSyncExternalStore(noSubscribe, readSignedIn, () => false);
+}
+
+const subscribeHash = (onChange: () => void) => {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
+};
+const readCommentsHash = () => window.location.hash === '#comments';
+
+/**
+ * Whether the widget should load: the section is within one screen of the viewport, or the
+ * page was opened at `#comments`. Stays true once it turns true.
+ *
+ * @returns A ref for the section and the load flag.
+ */
+function useLoadWhenNear<T extends Element>(): [React.RefObject<T | null>, boolean] {
+  const ref = useRef<T | null>(null);
+  const [near, setNear] = useState(false);
+  const linked = useSyncExternalStore(subscribeHash, readCommentsHash, () => false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setNear(true);
+      },
+      { rootMargin: '100% 0px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [near]);
+  return [ref, near || linked];
 }
 
 /** Full-page load of a sign-in route: these are API routes that redirect to and from GitHub. */
@@ -33,9 +71,10 @@ const action = `${label} transition-colors hover:text-fd-foreground`;
  */
 export function CommentsClient({ page, discussionsUrl }: { page: string; discussionsUrl: string }) {
   const signedIn = useSignedIn();
+  const [ref, load] = useLoadWhenNear<HTMLDivElement>();
 
   return (
-    <div className="rn-comments flex flex-col gap-3">
+    <div ref={ref} className="rn-comments flex min-h-24 flex-col gap-3">
       <div className="flex items-baseline justify-between gap-4">
         <h2 id="comments-heading" className={label}>
           Comments
@@ -51,14 +90,16 @@ export function CommentsClient({ page, discussionsUrl }: { page: string; discuss
           ) : null}
         </div>
       </div>
-      <Comments
-        page={page}
-        apiUrl="/api/comments"
-        mention={{ enabled: true }}
-        auth={{ type: 'api', signIn: () => goToAuth('login') }}
-        editor={{ placeholder: 'Leave a comment…' }}
-        className="w-full"
-      />
+      {load ? (
+        <Comments
+          page={page}
+          apiUrl="/api/comments"
+          mention={{ enabled: true }}
+          auth={{ type: 'api', signIn: () => goToAuth('login') }}
+          editor={{ placeholder: 'Leave a comment…' }}
+          className="w-full"
+        />
+      ) : null}
     </div>
   );
 }

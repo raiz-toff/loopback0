@@ -454,7 +454,7 @@ export const labLog: LogEntry[] = [
     title: "Inter-VLAN routing",
     blurb: "A port per VLAN, then router-on-a-stick, both verified with pings.",
     href: "/docs/labs/vlan-labs/intervlan-routing",
-    image: "/img/lab-log/intervlan-routing.svg",
+    image: "/img/lab-log/intervlan-routing.webp",
   },
   {
     date: "Nov 2025",
@@ -482,7 +482,7 @@ export const labLog: LogEntry[] = [
     title: "Router-on-a-stick",
     blurb: "802.1Q subinterfaces routing between VLANs over a single trunk.",
     href: "/docs/labs/office-setup",
-    image: "/img/lab-log/office-setup-topology.svg",
+    image: "/img/lab-log/office-setup-topology.webp",
   },
 ];
 

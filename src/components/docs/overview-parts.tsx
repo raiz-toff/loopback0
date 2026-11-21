@@ -34,16 +34,18 @@ export interface OverviewItem {
  * @param muted - Tones the image down, for retired items.
  * @param eager - Load at once instead of lazily: set it on the first row of a
  *   page's first grid, where the picture is above the fold.
+ * @param lead - The page's first picture (its largest paint on a phone): loads at high priority.
  * @returns The image at 1200:630, covering its box.
  */
-export function OverviewPicture({ src, alt, muted, eager }: { src: string; alt: string; muted?: boolean; eager?: boolean }) {
+export function OverviewPicture({ src, alt, muted, eager, lead }: { src: string; alt: string; muted?: boolean; eager?: boolean; lead?: boolean }) {
   return (
     <Image
       src={src}
       alt={alt}
       width={1200}
       height={630}
-      loading={eager ? 'eager' : undefined}
+      loading={eager || lead ? 'eager' : undefined}
+      fetchPriority={lead ? 'high' : undefined}
       sizes="(min-width: 640px) 380px, 100vw"
       unoptimized={src.endsWith('.svg')}
       className={`aspect-[1200/630] w-full bg-white object-cover ${muted ? 'opacity-80 grayscale-[35%]' : ''}`}
