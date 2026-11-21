@@ -9,131 +9,134 @@ tags: ["CCNA", "Layer 2", "VLAN", "Trunking"]
 categories: ["Networking"]
 topology: "/projects/network-map/TrunkPortConfiguration.html"
 ---
+## Before you begin
+
+- **Platform:** two Cisco 2960 switches in Cisco Packet Tracer.
+- **Hosts:** eight PCs, four on each switch.
+- **Cabling:** connect each PC to its switch with a straight-through cable.
+- **Trunk link:** connect `Gig0/1` on Switch0 to `Gig0/1` on Switch1 with a crossover cable.
+
 ## Lab objectives
 
-- Create the VLANs on both switches.
-- Assign the access ports.
-- Bring up the trunk link.
-- Test connectivity between hosts in the same VLAN on different switches.
+- Create the same VLANs and access ports on both switches.
+- Test hosts that share a VLAN but connect to different switches.
+- Confirm that traffic between VLANs still fails.
 
-## Network setup overview
+## Topology and addressing
 
-| Device | VLAN                  | IP Address   | Port               | Cable Type       |
-| ------ | --------------------- | ------------ | ------------------ | ---------------- |
-| PC0    | VLAN 10 (SALES)       | `10.10.10.1` | `Fa0/1` (Switch 0) | Straight-through |
-| PC1    | VLAN 10 (SALES)       | `10.10.10.2` | `Fa0/2` (Switch 0) | Straight-through |
-| PC2    | VLAN 20 (ENGINEERING) | `10.10.10.3` | `Fa0/3` (Switch 0) | Straight-through |
-| PC3    | VLAN 20 (ENGINEERING) | `10.10.10.4` | `Fa0/4` (Switch 0) | Straight-through |
-| PC4    | VLAN 10 (SALES)       | `10.10.10.5` | `Fa0/1` (Switch 1) | Straight-through |
-| PC5    | VLAN 10 (SALES)       | `10.10.10.6` | `Fa0/2` (Switch 1) | Straight-through |
-| PC6    | VLAN 20 (ENGINEERING) | `10.10.10.7` | `Fa0/3` (Switch 1) | Straight-through |
-| PC7    | VLAN 20 (ENGINEERING) | `10.10.10.8` | `Fa0/4` (Switch 1) | Straight-through |
+| PC  | Switch port     | VLAN | IP address   |
+| --- | --------------- | ---- | ------------ |
+| PC0 | Switch0 `Fa0/1` | 10   | `10.10.10.1` |
+| PC1 | Switch0 `Fa0/2` | 10   | `10.10.10.2` |
+| PC2 | Switch0 `Fa0/3` | 20   | `10.10.10.3` |
+| PC3 | Switch0 `Fa0/4` | 20   | `10.10.10.4` |
+| PC4 | Switch1 `Fa0/1` | 10   | `10.10.10.5` |
+| PC5 | Switch1 `Fa0/2` | 10   | `10.10.10.6` |
+| PC6 | Switch1 `Fa0/3` | 20   | `10.10.10.7` |
+| PC7 | Switch1 `Fa0/4` | 20   | `10.10.10.8` |
 
-**Core device:** Cisco 2960 Switch  
+> **Note:** VLAN 10 is SALES and VLAN 20 is ENGINEERING. All eight PCs share one subnet, so only the VLANs keep the groups apart.
 
-> **Note:** Use a crossover cable for the switch-to-switch connection.
+## Configure the VLANs and access ports
 
-## Configuration steps
+Do these steps on Switch0, then repeat them on Switch1.
 
-1. Create VLANs on both switches.
+1. Create the two VLANs and name them.
 
    ```bash
    Switch(config)# vlan 10
    Switch(config-vlan)# name SALES
-
+   Switch(config-vlan)# exit
    Switch(config)# vlan 20
    Switch(config-vlan)# name ENGINEERING
+   Switch(config-vlan)# exit
    ```
 
-1. Assign access ports to the specified VLANs.
+1. Assign `Fa0/1` and `Fa0/2` to VLAN 10, and `Fa0/3` and `Fa0/4` to VLAN 20.
 
    ```bash
-   Switch(config)# interface fa0/1
-   Switch(config-if)# switchport mode access
-   Switch(config-if)# switchport access vlan 10
-
-   Switch(config)# interface fa0/2
-   Switch(config-if)# switchport mode access
-   Switch(config-if)# switchport access vlan 10
-
+   Switch(config)# interface range fa0/1 - 2
+   Switch(config-if-range)# switchport mode access
+   Switch(config-if-range)# switchport access vlan 10
+   Switch(config-if-range)# exit
    Switch(config)# interface range fa0/3 - 4
    Switch(config-if-range)# switchport mode access
    Switch(config-if-range)# switchport access vlan 20
+   Switch(config-if-range)# exit
    ```
 
-1. Disable unused ports to secure the switches.
+1. Shut down the unused ports. Leave `Gig0/1` up, because it carries the trunk.
 
    ```bash
    Switch(config)# interface range fa0/5 - 24
    Switch(config-if-range)# description Inactive ports
    Switch(config-if-range)# shutdown
-
-   Switch(config)# interface range g0/1 - 2
-   Switch(config-if-range)# shutdown
+   Switch(config-if-range)# exit
+   Switch(config)# interface g0/2
+   Switch(config-if)# shutdown
+   Switch(config-if)# exit
    ```
 
-## Verification
+## Configure the trunk
 
-1. Display the VLAN assignments.
+Do this step on both switches.
+
+1. Set `Gig0/1` as an 802.1Q trunk that carries VLAN 10 and VLAN 20 only.
+
+   ```bash
+   Switch(config)# interface g0/1
+   Switch(config-if)# switchport mode trunk
+   Switch(config-if)# switchport trunk native vlan 199
+   Switch(config-if)# switchport trunk allowed vlan 10,20
+   Switch(config-if)# exit
+   ```
+
+> **Note:** Set the same native VLAN on both ends. A different value on one end causes a native VLAN mismatch.
+
+## Verify
+
+1. Display the VLAN table on each switch.
 
    ```bash
    Switch# show vlan brief
    ```
 
-   **Sample output:**
+   Expected output: `Fa0/1` and `Fa0/2` under VLAN 10, and `Fa0/3` and `Fa0/4` under VLAN 20.
 
    ```text
-   VLAN Name                             Status    Ports
-   ---- -------------------------------- --------- -------------------------------
-   1    default                          active    Fa0/5-Fa0/24, Gig0/1, Gig0/2
    10   SALES                            active    Fa0/1, Fa0/2
    20   ENGINEERING                      active    Fa0/3, Fa0/4
-   1002 fddi-default                     active
-   1003 token-ring-default               active
-   1004 fddinet-default                  active
-   1005 trnet-default                    active
    ```
 
-## Trunk configuration between switches
-
-1. Connect the two switches using `Gig0/1` interfaces. 
-1. Configure trunking to allow VLAN 10 and VLAN 20 traffic.
+1. Display the trunk on each switch.
 
    ```bash
-   Switch(config)# interface gig0/1
-   Switch(config-if)# switchport mode trunk
-   Switch(config-if)# switchport trunk native vlan 199
-   Switch(config-if)# switchport trunk allowed vlan 10,20
+   Switch# show interfaces trunk
    ```
 
-## Connectivity testing
+   Expected output: `Gig0/1` with status `trunking`, native VLAN `199`, and allowed VLANs `10,20`.
 
-### Test 1: PC1 to PC4 (VLAN 10)
+1. From a PC, open **Desktop > Command Prompt** and ping a PC on the other switch.
 
-1. Verify that communication between PC1 and PC4 succeeds. Both devices reside in VLAN 10 across switches.
+   Expected result: pings succeed inside a VLAN across the trunk and fail between VLANs.
 
-### Test 2: PC2 to PC7 (VLAN 20)
+   | From | To  | Path                    | Result  |
+   | ---- | --- | ----------------------- | ------- |
+   | PC1  | PC4 | VLAN 10, across trunk   | Success |
+   | PC2  | PC7 | VLAN 20, across trunk   | Success |
+   | PC2  | PC4 | VLAN 20 to VLAN 10      | Failed  |
 
-1. Verify that communication between PC2 and PC7 succeeds. Both devices reside in VLAN 20 across switches.
+   A ping inside VLAN 10 across the trunk (PC1 to PC4):
 
-### Test 3: PC2 to PC4 (VLAN 20 to VLAN 10)
+   ![PC1 pings PC4 on the other switch and gets four replies](./images/trunk-image1.png)
 
-1. Verify that communication between PC2 and PC4 fails. Inter-VLAN communication requires a Layer 3 routing device.
+   A ping from VLAN 20 to VLAN 10 (PC2 to PC4) times out:
 
-## Ping test summary
+   ![PC2 pings PC4 in the other VLAN and every request times out](./images/trunk-image3.png)
 
-| From → To                      | Expected Result | Reason                                  |
-| ------------------------------ | --------------- | --------------------------------------- |
-| PC0 → PC1 (VLAN 10)            | Success         | Same VLAN                               |
-| PC2 → PC3 (VLAN 20)            | Success         | Same VLAN                               |
-| PC0 → PC2 (VLAN 10 → 20)       | Timeout         | Different VLANs, no routing             |
-| PC0 → PC4 (VLAN 10)            | Success         | Same VLAN on different switch via trunk |
-| PC0 → PC6 (VLAN 10 → 20)       | Timeout         | Different VLANs                         |
-| Switch0 → Switch1 (Trunk link) | Success         | Trunk operational                       |
-| VLANs across trunk             | Success         | Trunk passing allowed VLANs             |
+## Troubleshoot
 
-## Conclusion
-
-1. Confirm that VLANs segment the network correctly.
-1. Confirm that the trunk carries VLAN 10 and 20 traffic between switches.
-1. Ensure unused ports are shut down.
+- **PCs in one VLAN cannot ping across the switches:** run `show interfaces trunk` on both switches. If `Gig0/1` is absent, the port is not trunking.
+- **The trunk is up but one VLAN fails:** check the allowed list. Add a missing VLAN with `switchport trunk allowed vlan add`.
+- **A VLAN works on one switch only:** run `show vlan brief` on both switches. Create the VLAN where it is missing.
+- **The switch logs a native VLAN mismatch:** set `switchport trunk native vlan 199` on both ends.

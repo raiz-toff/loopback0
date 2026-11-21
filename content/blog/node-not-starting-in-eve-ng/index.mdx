@@ -8,38 +8,34 @@ categories:
   - LabSimulation
 ---
 
-## Troubleshooting Cisco IOL startup failures in EVE-NG
-
-Properly configured Cisco IOL (IOS on Linux) nodes may fail to start within the EVE-NG environment. The dashboard may display a "Node Started" notification, but the node icon remains inactive and console access (via Telnet or HTML) is unavailable.
-
 ![](images/Screenshot-from-2026-02-13-03-47-18.png)
 ![](images/Screenshot-from-2026-02-13-03-48-29.png)
 
-This issue typically occurs because EVE-NG does not automatically provide licenses for Cisco IOL images. Users must generate a license key specific to the EVE-NG installation's hostname.
+The dashboard says "Node Started", but the node icon stays inactive and no console opens over Telnet or HTML. The usual cause is the license. EVE-NG does not supply one for Cisco IOL (IOS on Linux) images, so you generate a key for the hostname of your EVE-NG installation.
 
-## Step-by-step resolution
+## Generate the license key
 
-### 1. Establish SSH connection
+### 1. Connect over SSH
 
-Establish an SSH connection to the EVE-NG server and authenticate as the root user.
+SSH to the EVE-NG server and log in as root.
 
-### 2. Navigate to the IOL binary directory
+### 2. Go to the IOL directory
 
-Navigate to the directory containing the IOL images and license files:
+Go to the directory that holds the IOL images and license files:
 
 ```bash
 cd /opt/unetlab/addons/iol/bin/
 ```
 
-### 3. Create the license generator script
+### 3. Create the key generator script
 
-Create a Python script to generate a unique license key based on the virtual machine's ID. 
+Create a Python script that builds a license key from the host ID and the hostname.
 
 ```bash
 nano CiscoIOUKeygen.py
 ```
 
-Insert the following Python code into the file:
+Paste this code into the file:
 
 ```python
 import os
@@ -69,45 +65,45 @@ print(f"{hostname} = {iouLicense};")
 print("\n*********************************************************************")
 ```
 
-Save the file and exit the text editor.
+Save the file and exit the editor.
 
-### 4. Generate the license key
+### 4. Run the script
 
-Execute the script using Python 3:
+Run the script with Python 3:
 
 ```bash
 python3 CiscoIOUKeygen.py
 ```
 
-The script generates a block of text. Copy the specific line formatted as `your-hostname = 0123456789abcdef;`.
+The script prints a block of text. Copy the line that looks like `your-hostname = 0123456789abcdef;`.
 
 ![](images/Pasted-image-20260213043511.png)
 
-### 5. Create the iourc license file
+### 5. Create the iourc file
 
-Create a file named `iourc` within the same directory (`/opt/unetlab/addons/iol/bin/`) to store the generated key.
+Create a file named `iourc` in the same directory (`/opt/unetlab/addons/iol/bin/`) to hold the key.
 
 ```bash
 nano iourc
 ```
 
-Insert the script output, including the `[license]` header. Ensure the semicolon is included at the end of the line.
+Paste the script output, with the `[license]` header.
 
 ```plaintext
 [license]
 Controller = 0123456789abcdef;
 ```
 
-> **Note:** The semicolon at the end of the key line is strictly required.
+> **Note:** The key line must end with a semicolon.
 
-### 6. Apply file permissions
+### 6. Fix file permissions
 
-EVE-NG enforces strict file permission requirements. Execute the wrapper script to synchronize permissions across the environment.
+EVE-NG is strict about file permissions. Run its wrapper script to reset them:
 
 ```bash
 /opt/unetlab/wrappers/unl_wrapper -a fixpermissions
 ```
 
-## Validation
+## Check the node
 
-Return to the EVE-NG web interface and attempt to start the node again. The node icon should turn blue, indicating a successful boot. Console access will now be available for device configuration.
+Go back to the EVE-NG web interface and start the node again. The icon turns blue when the node boots, and the console opens.

@@ -5,27 +5,30 @@ sidebar:
   label: Group Policy Management
   order: 4
 ---
+## Before you begin
 
-![Lab Cover Image](images/LAB-2-Rajkumar-Neupane.pdf-0-1.png)
+- **Platform:** a Windows Server 2016 domain controller for `rajkumar.local`.
+- **Client:** one Windows 10 PC that is joined to the domain.
+- **Account:** a domain user account in the `CST170` OU, to test the policy.
 
-## Phase 1 GPO creation and linking
+## Task 1: Create the GPO and link it to the OU
 
 1. Log in to the Domain Controller.
-2. Open **Server Manager**. Click **Tools** and select **Group Policy Management**.
+1. Open **Server Manager**. Click **Tools** and select **Group Policy Management**.
 
    ![Step 1 - Open GPMC](images/LAB-2-Rajkumar-Neupane.pdf-1-1.png)
 
-3. Expand the console tree. Navigate to **Forest: rajkumar.local > Domains > rajkumar.local**.
-4. Locate the `CST170` Organizational Unit.
+1. Expand the console tree. Navigate to **Forest: rajkumar.local > Domains > rajkumar.local**.
+1. Locate the `CST170` Organizational Unit.
 
    ![Step 2 - Locate OU](images/LAB-2-Rajkumar-Neupane.pdf-2-1.png)
 
-5. Right-click the **CST170** OU. Select **Create a GPO in this domain, and Link it here...**.
-6. Enter `New Policy Rajkumar` as the GPO name. Click **OK**.
+1. Right-click the **CST170** OU. Select **Create a GPO in this domain, and Link it here...**.
+1. Enter `New Policy Rajkumar` as the GPO name. Click **OK**.
 
    ![Step 3 - Create and Link GPO](images/LAB-2-Rajkumar-Neupane.pdf-3-1.png)
 
-## Phase 2 Policy settings configuration
+## Task 2: Configure the policy setting
 
 1. Right-click the newly created GPO under the `CST170` OU. Select **Edit**.
 
@@ -37,7 +40,7 @@ sidebar:
 
     ![Step 5 - Configure Settings](images/LAB-2-Rajkumar-Neupane.pdf-5-1.png)
 
-## Phase 3 Enforcing and testing the policy
+## Task 3: Enforce the link
 
 1. Return to the Group Policy Management Console.
 1. Verify the GPO link status shows **Link Enabled** on the `CST170` OU.
@@ -46,9 +49,23 @@ sidebar:
     ![Step 6 - GPO Enforced](images/LAB-2-Rajkumar-Neupane.pdf-6-1.png)
     ![Step 6 - GPMC Verification](images/LAB-2-Rajkumar-Neupane.pdf-6-2.png)
 
-1. Log in to the Windows 10 client host. Use a domain user account from the `CST170` OU.
-1. Open the Command Prompt. Run the `gpupdate /force` command.
-1. Open the **Start Menu**. Click the **Power** icon.
-1. Verify the power options are removed and the restriction message appears.
+## Verify
 
-    ![Step 7 - Client Verification](images/LAB-2-Rajkumar-Neupane.pdf-7-1.png)
+1. Sign in to the Windows 10 client with a domain user account from the `CST170` OU.
+1. Open the Command Prompt and apply the policy.
+
+   ```bash
+   C:\> gpupdate /force
+   ```
+
+1. Open the **Start** menu and click the **Power** icon.
+
+   Expected result: the menu has no **Shut down**, **Restart** or **Sleep** command.
+
+   ![The Start menu power button on the client with the power commands removed](images/LAB-2-Rajkumar-Neupane.pdf-7-1.png)
+
+## Troubleshoot
+
+- **The power commands still appear:** sign out and sign in again. A user policy applies at sign-in.
+- **The policy does not reach the user:** run `gpresult /r` on the client. The GPO must be in the list of applied policies.
+- **The GPO is not in the list:** the user account is not in the `CST170` OU. Move the account into the OU.

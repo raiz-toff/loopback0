@@ -1,7 +1,7 @@
 ---
 title: "Marrow: A Network Diagram Tool I Built for My Own Labs"
 date: 2026-07-23
-description: "Marrow compiles a description of your network into a self-contained, interactive HTML diagram you host yourself — no login wall, no drawing by hand. Here's what it does and why I built it."
+description: "Marrow compiles a YAML description of a network into one interactive HTML diagram you host yourself. No login wall and no drawing by hand."
 tags: ["Marrow", "Side Project", "Networking", "Documentation", "Open Source", "Diagrams"]
 categories: ["Projects"]
 cover: "/blog/covers/marrow-bottle.png"
@@ -9,23 +9,23 @@ draft: false
 featured: true
 ---
 
-Marrow is open source. Its output can be embedded in documentation sites, wikis or static hosts. For full technical details, see the [documentation site](https://marrowdiagram.vercel.app) and the GitHub repository linked below.
+I got tired of spending hours dragging boxes and fixing bent lines by hand every time I built a new network lab. So I built Marrow. You describe the topology, the compiler works out the layout and the routing, and it outputs a single offline `.html` file.
 
-The following diagram demonstrates Marrow's compiled output. This topology was generated entirely from a text-based description without manual graphical placement:
+This is my home lab, compiled from a text description with nothing placed by hand:
 
 <Topology src="/projects/network-map/my-homelab.html" title="My home lab, compiled by Marrow" madeWithMarrow={false} />
 
-The generated HTML file is fully self-contained. It supports panning, zooming, node inspection, search functionality, and exporting to PNG or SVG formats. It operates entirely offline without external API dependencies or authentication requirements.
+You can pan, zoom, search, click a device to inspect it, and export a PNG or SVG. The file needs no server, no API and no login.
 
-## Core problem and objectives
+## Drawing tools go stale, and text tools give you a flat picture
 
-Traditional network documentation relies on manual drawing tools (e.g., draw.io, Lucidchart) or Domain-Specific Languages (e.g., Graphviz, Mermaid). Manual tools require significant effort to update when topologies change. DSLs are easily version-controlled but output static, non-interactive images.
+Drawing tools such as draw.io and Lucidchart make you move boxes again every time the lab changes. Graphviz and Mermaid keep the description in version control, but they output a static image.
 
-Marrow addresses these limitations by allowing users to maintain text-based network descriptions in version control while generating dynamic, interactive diagrams.
+I wanted the text file in Git and a diagram I could click on.
 
-## Structural declaration over graphical layout
+## You describe the network, not the drawing
 
-Marrow operates on declarative principles. Users define the components and their relationships rather than their graphical coordinates.
+A Marrow file lists the devices and how they connect. It has no coordinates.
 
 ```yaml
 marrow: 2
@@ -54,36 +54,32 @@ links:
     speed: 10G
 ```
 
-By specifying a device's **zone** and **tier**, the rendering engine automatically computes the optimal layout (e.g., layered, hub-and-spoke, ring, or mesh). 
+Each device gets a `zone` and a `tier`, and the compiler picks the layout from those: layered, hub-and-spoke, ring or mesh.
 
-The tool includes a built-in schema validator. It detects invalid references and syntax errors prior to compilation, providing specific line numbers and correction suggestions.
+`marrow validate` checks the file before a build. A bad reference or a syntax error comes back with the line number and a suggested fix.
 
-## Portable and self-contained output
+## One HTML file you can host anywhere
 
-The generated diagram artifacts are fully portable. The interactive HTML file operates independently of any hosting platform or proprietary viewer. 
+The diagram is a single HTML file. It does not depend on a hosting platform or a viewer app, so it can sit in a docs site, a wiki or any static host.
 
-Users can author the required YAML configurations manually or generate them programmatically. Marrow includes a Claude Code skill, enabling AI agents to design and validate network topologies autonomously.
+You can write the YAML yourself or have a script or an AI agent write it. The repository includes a Claude Code skill, so an agent can design a topology and validate it without help.
 
-## Project status and architecture
+## Where it stands
 
-Marrow is open-source software released under the MIT license. Key technical specifications include:
+Marrow is MIT licensed.
 
-- **Runtime:** Requires Node.js version 24 or higher.
-- **Iconography:** Includes over 1,120 built-in icons (Cisco-style, generic, and Kubernetes). Supports dynamic fetching for AWS, Azure, and GCP icon packs.
-- **Reliability:** Maintained with comprehensive test suites and CI pipelines.
-
-The official documentation site details the schema structure and architectural decisions.
+- It needs Node.js 24 or later.
+- It ships with over 1,120 icons: Cisco-style shapes, generic network icons and Kubernetes. AWS, Azure and GCP packs download on request.
+- It has a test suite and CI.
 
 <div className="my-10 flex justify-center rounded-xl py-12" style={{ background: "#09090b", border: "1px solid rgba(255,255,255,0.08)" }}>
   <img src="/img/marrow/wordmark-dark.svg" alt="Marrow" style={{ height: "45px", width: "auto" }} />
 </div>
 
-## Explore the project
-
-Review the documentation, CLI references, and design architecture:
+The schema and the design decisions are on the documentation site:
 
 <LinkCard title="marrowdiagram.vercel.app" href="https://marrowdiagram.vercel.app" />
 
-Access the source code repository:
+The source is on GitHub:
 
 <LinkCard title="github.com/raiz-toff/Marrow" href="https://github.com/raiz-toff/Marrow" />

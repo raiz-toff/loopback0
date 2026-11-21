@@ -5,11 +5,14 @@ sidebar:
   label: IPv4 Validator Script
   order: 8
 ---
+## Before you begin
 
+- **Platform:** Windows PowerShell on any Windows PC.
+- **Account:** a standard user account. The script needs no administrator rights.
 
-## Validation script
+## Script
 
-1. Execute the `ip_validator.ps1` script to perform validation. The script splits the input and checks numeric bounds.
+The script splits the input at each dot. It then checks that there are four parts and that each part is a number from 0 to 255.
 
 ```powershell
 # ip_validator.ps1
@@ -64,20 +67,48 @@ if ($octets.Count -eq 4) {
 }
 ```
 
-## Test cases
+## Run the script
 
-1. Input an address with letters in an octet. Observe the validation failure.
+1. Save the code as `ip_validator.ps1`.
+1. Open PowerShell in the folder that holds the file and run the script.
 
-   ![Test Case 1 - Invalid Characters](images/image1.png)
+   ```powershell
+   .\ip_validator.ps1
+   ```
 
-1. Input a valid IPv4 address. Observe the successful validation.
+1. Type an address at the prompt and press **Enter**.
 
-   ![Test Case 2 - Valid IP](images/image2.png)
+## Verify
 
-1. Input an address with an octet exceeding 255. Observe the out-of-range failure.
+1. Run the script once for each test case.
 
-   ![Test Case 3 - Out of Range](images/image3.png)
+   > **Note:** The screenshots show an earlier version of the script. Its messages have different wording, and the four results are the same.
 
-1. Input an address with an incorrect number of octets. Observe the format error.
+   | Input                        | Expected result          |
+   | ---------------------------- | ------------------------ |
+   | Letters in an octet          | Invalid, with the octet named |
+   | A correct address            | Valid                    |
+   | An octet greater than 255    | Invalid, out of range    |
+   | More or fewer than 4 octets  | Format error             |
 
-   ![Test Case 4 - Wrong Format](images/image4.png)
+   Letters in an octet:
+
+   ![The script rejects an address that has letters in an octet](images/image1.png)
+
+   A correct address:
+
+   ![The script accepts a correct IPv4 address](images/image2.png)
+
+   An octet greater than 255:
+
+   ![The script rejects an octet that is out of range](images/image3.png)
+
+   The wrong number of octets:
+
+   ![The script reports a format error for the wrong number of octets](images/image4.png)
+
+## Troubleshoot
+
+- **PowerShell refuses to run the file:** scripts are disabled. Run `Set-ExecutionPolicy -Scope Process RemoteSigned`, then run the script again.
+- **A symbol in an octet stops the script with an error:** the script tests for letters only. A symbol such as `!` fails the number conversion.
+- **An empty octet passes:** `1..2.3` counts as valid, because PowerShell converts an empty string to 0.

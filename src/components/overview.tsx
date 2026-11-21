@@ -32,7 +32,15 @@ export default function Overview() {
         <CurrentLocalTime timeZone={identity.timeZone} />
 
         <Item icon={<MapPinIcon />}>
-          {identity.location}
+          <a
+            href={identity.locationUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${identity.location}, open in Google Maps`}
+            className="link text-inherit hover:text-foreground"
+          >
+            {identity.location}
+          </a>
         </Item>
 
         <Item icon={<MailIcon />}>
@@ -43,13 +51,14 @@ export default function Overview() {
           <div className="group flex items-center">
             <Link 
               className="flex items-center font-medium text-foreground transition-colors" 
-              href="/docs"
+              href="/docs/labs"
             >
               Labs
               <span className="ml-1 text-muted-foreground transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true">→</span>
             </Link>
 
-            <div className="flex items-center overflow-hidden transition-all duration-500 max-w-0 opacity-0 group-hover:max-w-[150px] group-hover:opacity-100">
+            {/* Shown on hover and on keyboard focus, so a Tab stop is never invisible. */}
+            <div className="flex items-center overflow-hidden transition-all duration-500 max-w-0 opacity-0 group-hover:max-w-[150px] group-hover:opacity-100 group-focus-within:max-w-[150px] group-focus-within:opacity-100">
               <span className="mx-2 text-muted-foreground">·</span>
               <a 
                 className="whitespace-nowrap text-muted-foreground hover:text-foreground transition-colors" 

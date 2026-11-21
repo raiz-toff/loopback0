@@ -1,15 +1,13 @@
 import { getLayoutTabs, type LayoutTab } from '@fumadocs/base-ui/layouts/shared';
-import { Feather } from 'lucide-react';
 import { source } from './source';
 
-// Section switcher shown at the top of the sidebar in both the docs and the
-// blog layouts: Labs, Projects, CCNA Labs from the docs tree, plus Blog.
+// Section switcher shown at the top of the docs sidebar: Labs, Projects and CCNA Labs from the
+// docs tree. Blog is not a docs section; the site's top bar links to it.
 // Colours follow the coloured section icons on the Fumadocs docs site.
 const TAB_COLORS: Record<string, string> = {
   '/docs/labs': '#f59e0b', // amber / gold
   '/docs/projects': '#3b82f6', // blue
   '/docs/ccna-labs': '#06b6d4', // cyan
-  '/blog': '#a855f7', // violet
 };
 
 function tinted(icon: React.ReactNode, color: string) {
@@ -27,20 +25,11 @@ function tinted(icon: React.ReactNode, color: string) {
 }
 
 export function getSiteTabs(): LayoutTab[] {
-  const docTabs = getLayoutTabs(source.getPageTree(), {
+  return getLayoutTabs(source.getPageTree(), {
     transform(option) {
       if (option.unlisted) return null;
       const color = TAB_COLORS[option.url];
       return color ? { ...option, icon: tinted(option.icon, color) } : option;
     },
   });
-
-  const blogTab: LayoutTab = {
-    url: '/blog',
-    title: 'Blog',
-    description: 'Field notes and technical writeups',
-    icon: tinted(<Feather />, TAB_COLORS['/blog']),
-  };
-
-  return [...docTabs, blogTab];
 }

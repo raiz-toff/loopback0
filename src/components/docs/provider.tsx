@@ -25,6 +25,14 @@ const searchHotKey = [
 // LCP image for bandwidth.
 export function Provider({ children }: { children: ReactNode }) {
   return (
-    <RootProvider search={{ hotKey: searchHotKey, preload: false }}>{children}</RootProvider>
+    <RootProvider
+      // Fumadocs ships its own "D toggles the theme" hotkey. ThemeToggle already owns that key
+      // (with the reveal animation), and two handlers started two theme switches at once: the
+      // first view transition was cancelled and logged "Transition was skipped".
+      theme={{ hotKey: false }}
+      search={{ hotKey: searchHotKey, preload: false }}
+    >
+      {children}
+    </RootProvider>
   );
 }

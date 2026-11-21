@@ -14,10 +14,10 @@ needs: "A Proxmox VE host you can SSH into."
 
 ## Phase 1: Enable nested virtualization
 
-EVE-NG requires nested virtualization to execute node images.
+EVE-NG needs nested virtualization to run node images.
 
 1. SSH into the Proxmox host.
-2. Verify the current nested virtualization status by executing the command below:
+2. Check whether nested virtualization is on:
 
 ```bash
 cat /sys/module/kvm_intel/parameters/nested
@@ -27,7 +27,7 @@ cat /sys/module/kvm_intel/parameters/nested
 
 ![](images/Pasted-image-20260313021910.png)
 
-3. Enable nested virtualization by executing the appropriate commands for the processor type.
+3. If it is off, turn it on with the commands for your processor.
 
 **For Intel:**
 ```bash
@@ -43,8 +43,6 @@ modprobe -r kvm_amd
 modprobe kvm_amd
 ```
 
----
-
 ## Phase 2: Create the Proxmox VM
 
 1. Download the EVE-NG CE 6.2.0-4 ISO from the official website. Upload it to the Proxmox storage via the web interface or TFTP.
@@ -56,18 +54,18 @@ modprobe kvm_amd
 
 ![](images/Pasted-image-20260313022403.png)
 
-4. Retain the default settings in the **System** tab.
-5. Configure the **Disks** tab. Set the Bus/Device to `VirtIO Block`. Allocate a minimum of 50GB of storage.
+4. Keep the default settings in the **System** tab.
+5. Configure the **Disks** tab. Set the Bus/Device to `VirtIO Block`. Allocate at least 50 GB of storage.
 
-> **Note:** A storage allocation of 100GB or more is recommended for storing multiple node images.
+> **Note:** Allocate 100 GB or more if you plan to store several node images.
 
 ![](images/Pasted-image-20260313022502.png)
 
-6. Configure the **CPU** tab. Allocate a minimum of 4 cores. Set the CPU Type to `host`. This is mandatory for passing nested virtualization to the VM.
+6. Configure the **CPU** tab. Allocate at least 4 cores. Set the CPU Type to `host`. Without it, the VM does not get nested virtualization.
 
 ![](images/Pasted-image-20260313022529.png)
 
-7. Configure the **Memory** tab. Allocate a minimum of 8192 MB (8GB) of RAM. Ensure sufficient host resources are available to prevent boot failures.
+7. Configure the **Memory** tab. Allocate at least 8192 MB (8 GB) of RAM. The VM fails to boot if the host cannot spare that much.
 
 ![](images/Pasted-image-20260313022601.png)
 
@@ -76,8 +74,6 @@ modprobe kvm_amd
 ![](images/Pasted-image-20260313022804.png)
 
 9. Click **Finish**.
-
----
 
 ## Phase 3: Install EVE-NG 6.2.0-4
 
@@ -97,17 +93,17 @@ modprobe kvm_amd
 
 ![](images/Pasted-image-20260313023313.png)
 
-6. Log into the console using the default credentials. Do not access the web interface yet.
+6. Log in to the console with the default credentials. Do not access the web interface yet.
    - **Username:** `root`
    - **Password:** `eve`
 
-7. Complete the EVE-NG setup wizard by configuring the following parameters:
+7. Complete the EVE-NG setup wizard. It asks for:
    - Root password
    - Hostname and domain
    - Network settings (DHCP or static IP)
    - NTP and DNS servers
 
 8. Wait for the VM to reboot and apply the configuration.
-9. Access the assigned IP address via a web browser. Log in to the GUI using the default web credentials (`admin` / `eve`).
+9. Open the assigned IP address in a web browser. Log in to the GUI with the default web credentials (`admin` / `eve`).
 
 ![](images/Pasted-image-20260313023708.png)

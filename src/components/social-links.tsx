@@ -43,14 +43,14 @@ export default function SocialLinks() {
 
         <span className="mx-1 h-4 w-px bg-border/80" aria-hidden />
 
-        <Tooltip label="Share profile" side="top">
-          <ShareMenu
-            title={`${identity.name} — ${identity.role}`}
-            url="/"
-            triggerClassName={tileClass}
-            iconOnly
-          />
-        </Tooltip>
+        {/* ShareMenu draws its own tooltip; wrapping it in a second one stacked two on hover. */}
+        <ShareMenu
+          title={`${identity.name} — ${identity.role}`}
+          url="/"
+          triggerClassName={tileClass}
+          iconOnly
+          label="Share profile"
+        />
       </PanelContent>
 
     </Panel>

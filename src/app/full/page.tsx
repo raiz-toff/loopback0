@@ -9,12 +9,12 @@ import ProfileHeader from "@/components/profile-header";
 import Projects from "@/components/projects";
 import SectionNav from "@/components/section-nav";
 import SiteFooter from "@/components/site-footer";
-import SiteHeader from "@/components/site-header";
 import SocialLinks from "@/components/social-links";
 import TechStack from "@/components/tech-stack";
 import { PublishBottomNav } from "@/components/bottom-nav/context";
 import { HOME_SECTIONS } from "@/components/bottom-nav/home-sections";
 import type { Metadata } from "next";
+import { ViewTransition } from "react";
 import { siteOpenGraph } from "@/lib/site-metadata";
 import { ConductorStripe } from "@/components/conductor-stripe";
 
@@ -30,8 +30,10 @@ export const metadata: Metadata = {
 
 export default function FullHome() {
   return (
+    <ViewTransition name="home-view" share="home-swap" default="none">
+    {/* Shared with the other home view (same name), so switching zen/full cross-fades the page
+        instead of cutting; it never pairs on other navigations. CSS: globals.css, Step 6b. */}
     <div id="top" className="relative isolate flex-1">
-      <SiteHeader homeView="full" />
       <SectionNav />
       <PublishBottomNav sections={{ label: "Sections", spy: true, items: HOME_SECTIONS }} />
       <main className="max-w-screen overflow-x-clip px-2">
@@ -74,5 +76,6 @@ export default function FullHome() {
       </div>
       <SiteFooter />
     </div>
+    </ViewTransition>
   );
 }

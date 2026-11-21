@@ -12,58 +12,56 @@ tags:
   - layer2
 categories:
   - Networking
-links:
-  - name: Lab files on GitHub
-    url: https://github.com/raiz-toff/NetworkingLabFiles
-    icon: download
 demo: /projects/network-map/vlanlabconfig.html
 topology: "/projects/network-map/vlanlabconfig.html"
 ---
+## Before you begin
+
+- **Platform:** a Cisco 2960 switch in Cisco Packet Tracer.
+- **Hosts:** four PCs, each on its own access port.
+- **Cabling:** connect each PC to the switch with a straight-through Ethernet cable.
+
 ## Lab objectives
 
-- Connect the PCs to the switch with straight-through cables.
 - Verify the VLAN assignments.
 - Test connectivity inside each VLAN.
 - Confirm that traffic between VLANs fails without inter-VLAN routing.
 
-## Network setup overview
+## Topology and addressing
 
-| Device | VLAN                  | IP Address   | Port    | Cable Type       |
-| ------ | --------------------- | ------------ | ------- | ---------------- |
-| PC0    | VLAN 10 (SALES)       | `10.10.10.1` | `Fa0/1` | Straight-through |
-| PC1    | VLAN 10 (SALES)       | `10.10.10.2` | `Fa0/2` | Straight-through |
-| PC2    | VLAN 20 (ENGINEERING) | `10.10.10.3` | `Fa0/3` | Straight-through |
-| PC3    | VLAN 20 (ENGINEERING) | `10.10.10.4` | `Fa0/4` | Straight-through |
+| Device | Switch port | VLAN                  | IP address   |
+| ------ | ----------- | --------------------- | ------------ |
+| PC0    | `Fa0/1`     | VLAN 10 (SALES)       | `10.10.10.1` |
+| PC1    | `Fa0/2`     | VLAN 10 (SALES)       | `10.10.10.2` |
+| PC2    | `Fa0/3`     | VLAN 20 (Engineering) | `10.10.10.3` |
+| PC3    | `Fa0/4`     | VLAN 20 (Engineering) | `10.10.10.4` |
 
-**Core device**: Cisco 2960 Switch
+> **Note:** All four PCs share one subnet. Only the VLANs keep the two groups apart.
 
-> **Note:** Connect all PCs directly to the switch using straight-through Ethernet cables.
+## Configure the switch
 
-## Configuration steps
-
-1. Configure the VLANs on the switch.
+1. Create the two VLANs and name them.
 
    ```bash
    Switch(config)# vlan 10
    Switch(config-vlan)# name SALES
+   Switch(config-vlan)# exit
    Switch(config)# vlan 20
    Switch(config-vlan)# name Engineering
+   Switch(config-vlan)# exit
    ```
 
-1. Assign the access ports to the VLANs.
+1. Assign `Fa0/1` and `Fa0/2` to VLAN 10, and `Fa0/3` and `Fa0/4` to VLAN 20.
 
    ```bash
-   Switch(config)# interface fa0/1
-   Switch(config-if)# switchport mode access
-   Switch(config-if)# switchport access vlan 10
-
-   Switch(config)# interface fa0/2
-   Switch(config-if)# switchport mode access
-   Switch(config-if)# switchport access vlan 10
-
+   Switch(config)# interface range fa0/1 - 2
+   Switch(config-if-range)# switchport mode access
+   Switch(config-if-range)# switchport access vlan 10
+   Switch(config-if-range)# exit
    Switch(config)# interface range fa0/3 - 4
    Switch(config-if-range)# switchport mode access
    Switch(config-if-range)# switchport access vlan 20
+   Switch(config-if-range)# exit
    ```
 
 1. Shut down the unused ports to secure the switch.
@@ -72,22 +70,22 @@ topology: "/projects/network-map/vlanlabconfig.html"
    Switch(config)# interface range fa0/5 - 24
    Switch(config-if-range)# description Inactive ports
    Switch(config-if-range)# shutdown
-
+   Switch(config-if-range)# exit
    Switch(config)# interface range g0/1 - 2
    Switch(config-if-range)# shutdown
    ```
 
-## Verification commands
+## Verify
 
-1. Verify the VLAN assignment on the switch.
+1. Display the VLAN table.
 
    ```bash
    Switch# show vlan brief
    ```
 
-   **Output**:
+   Expected output: `Fa0/1` and `Fa0/2` under VLAN 10, and `Fa0/3` and `Fa0/4` under VLAN 20.
 
-   ```json
+   ```text
    VLAN Name                             Status    Ports
    ---- -------------------------------- --------- -------------------------------
    1    default                          active    Fa0/5, Fa0/6, Fa0/7, Fa0/8
@@ -104,67 +102,29 @@ topology: "/projects/network-map/vlanlabconfig.html"
    1005 trnet-default                    active
    ```
 
-## Testing network connectivity
+1. From each PC, open **Desktop > Command Prompt** and ping the other PCs.
 
-### Ping PC0 to PC1
+   Expected result: pings succeed inside a VLAN and fail between VLANs.
 
-1. Ping PC1 from PC0. Verify that communication succeeds because both PCs are in the Sales VLAN.
+   | From | To  | Path           | Result  |
+   | ---- | --- | -------------- | ------- |
+   | PC0  | PC1 | Inside VLAN 10 | Success |
+   | PC1  | PC0 | Inside VLAN 10 | Success |
+   | PC2  | PC3 | Inside VLAN 20 | Success |
+   | PC3  | PC2 | Inside VLAN 20 | Success |
+   | PC0  | PC2 | VLAN 10 to 20  | Failed  |
+   | PC1  | PC3 | VLAN 10 to 20  | Failed  |
 
-   ![PC0 to PC1](./images/access-image.png)
+   A ping inside VLAN 10 (PC0 to PC1):
 
-### Ping PC1 to PC0
+   ![PC0 pings PC1 and gets four replies](./images/access-image.png)
 
-1. Ping PC0 from PC1. Verify that communication succeeds because both PCs are in the Sales VLAN.
+   A ping across VLANs (PC0 to PC2) times out:
 
-   ![PC1 to PC0](./images/access-image1.png)
+   ![PC0 pings PC2 and every request times out](./images/access-image2.png)
 
-### Ping PC0 to PC2
+## Troubleshoot
 
-1. Ping PC2 from PC0. Verify that communication fails because the PCs reside in different VLANs.
-
-   ![PC0 to PC2](./images/access-image2.png)
-
-### Ping PC1 to PC3
-
-1. Ping PC3 from PC1. Verify that communication fails because the PCs reside in different VLANs.
-
-   ![PC1 to PC3](./images/access-image3.png)
-
-### Ping PC2 to PC3
-
-1. Ping PC3 from PC2. Verify that communication succeeds because both PCs are in the Engineering VLAN.
-
-   ![PC2 to PC3](./images/access-image4.png)
-
-### Ping PC3 to PC2
-
-1. Ping PC2 from PC3. Verify that communication succeeds because both PCs are in the Engineering VLAN.
-
-    ![PC3 to PC2](./images/access-image5.png)
-
-### Ping PC0 to PC2
-
-1. Ping PC2 from PC0. Verify that communication fails because the PCs reside in different VLANs.
-
-    ![PC0 to PC2 again](./images/access-image6.png)
-
-## Network ping results overview
-
-| Source | Destination | VLANs                      | Ping Result | Explanation                                                             |
-| ------ | ----------- | -------------------------- | ----------- | ----------------------------------------------------------------------- |
-| PC0    | PC1         | Sales VLAN                 | Success     | Both PCs are in the Sales VLAN. Direct communication succeeds.          |
-| PC0    | PC2         | Sales to HR                | Failed      | PCs are in different VLANs. Routing is not configured.                  |
-| PC1    | PC3         | Sales to Engineering       | Failed      | PCs are in different VLANs. Inter-VLAN routing is not available.        |
-| PC2    | PC3         | HR to Engineering          | Success     | PCs are in the Engineering VLAN. Direct communication succeeds.         |
-| PC0    | PC3         | Sales to Engineering       | Failed      | PCs are in different VLANs. Routing is required for communication.      |
-
-## Visual summary
-
-| Ping Pair     | VLAN Connection                       | Ping Outcome |
-| ------------- | ------------------------------------- | ------------ |
-| PC0 - PC1     | Same VLAN (Sales VLAN)                | Success      |
-| PC0 - PC2     | Different VLANs (Sales - HR)          | Failed       |
-| PC1 - PC3     | Different VLANs (Sales - Engineering) | Failed       |
-| PC2 - PC3     | Same VLAN (Engineering)               | Success      |
-
-Lab files are kept in the [NetworkingLabFiles repository](https://github.com/raiz-toff/NetworkingLabFiles).
+- **A ping inside one VLAN fails:** run `show vlan brief` and check that both ports sit in the same VLAN.
+- **A PC gets no replies from anyone:** run `show interfaces status`. If its port shows `disabled`, enter `no shutdown` on that port.
+- **A ping between VLANs succeeds:** check the PC addresses and ports against the addressing table. Without a router, traffic cannot cross VLANs.

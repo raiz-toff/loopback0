@@ -4,7 +4,6 @@ import Link from "next/link";
 import { story, workshopPhotos } from "@/data/profile";
 import { Panel, PanelContent, Separator } from "@/components/panel";
 import SiteFooter from "@/components/site-footer";
-import SiteHeader from "@/components/site-header";
 import { PublishBottomNav } from "@/components/bottom-nav/context";
 import { ProtectedEmail } from "@/components/protected-contact";
 import { WEBSITE_ID, jsonLd, personNode } from "@/lib/person-schema";
@@ -12,7 +11,7 @@ import { siteOpenGraph } from "@/lib/site-metadata";
 import { siteUrl } from "@/lib/shared";
 
 const description =
-  "From a chip-level repair bench in Kathmandu to a home lab in Toronto — the whole story, chapter by chapter.";
+  "How I got from a chip-level repair bench in Kathmandu to a home lab in Toronto.";
 
 // The layout's title template adds " · Rajkumar Neupane"; don't repeat the name here.
 export const metadata: Metadata = {
@@ -38,7 +37,6 @@ export default function StoryPage() {
   return (
     <div className="relative isolate flex-1">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(profileJsonLd) }} />
-      <SiteHeader />
       <PublishBottomNav
         sections={{
           label: "Chapters",

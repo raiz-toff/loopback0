@@ -14,6 +14,7 @@ import Tooltip from "@/components/tooltip";
 export function NavPill({ className }: ComponentProps<"a">) {
   return (
     <span
+      data-nav-pill=""
       className={cn(
         "inline-flex items-center gap-0 rounded-full border border-fd-border bg-fd-secondary/40 py-1.5 pr-1 pl-2.5 font-medium shadow-sm",
         className
@@ -46,7 +47,7 @@ export function NavPill({ className }: ComponentProps<"a">) {
       <span aria-hidden className="h-4 w-px bg-fd-border/80" />
       <Tooltip label="Labs, projects & CCNA notes" side="bottom">
       <Link
-        href="/docs"
+        href="/docs/labs"
         className="rounded-full pr-1.5 pl-2 text-sm font-semibold tracking-tight transition-colors hover:text-fd-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-primary"
       >
         {appName}

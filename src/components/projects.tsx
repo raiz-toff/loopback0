@@ -1,6 +1,16 @@
 import { projects } from "@/data/profile";
 import { Panel, PanelHeader, PanelTitle } from "./panel";
 import { PackageIcon } from "./icons";
+import { MarrowMark } from "./marrow-mark";
+
+/** Each project's own mark where it has one; projects without a mark keep the generic package. */
+const MARKS: Record<string, React.ReactNode> = {
+  // Marrow's fibre strand (18 x 9 pixels, drawn at 1px per pixel so it stays crisp).
+  Marrow: <MarrowMark className="h-[9px] w-[18px]" />,
+  // MileWage's coin, the small-size cut made for icons.
+  // eslint-disable-next-line @next/next/no-img-element
+  MileWage: <img src="/img/milewage/symbol-small.svg" alt="" width={16} height={16} className="size-4" />,
+};
 
 export default function Projects() {
   return (
@@ -19,7 +29,7 @@ export default function Projects() {
           >
             <div className="flex items-start pr-2">
               <span className="mx-4 mt-4 flex size-6 shrink-0 items-center justify-center rounded-md border border-muted-foreground/15 bg-muted ring-1 ring-line ring-offset-1 ring-offset-background [&_svg]:size-4 [&_svg]:text-muted-foreground">
-                <PackageIcon />
+                {MARKS[p.name] ?? <PackageIcon />}
               </span>
               <div className="min-w-0 flex-1 border-l border-dashed border-line p-4">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">

@@ -6,6 +6,7 @@ import { CheckIcon, CopyIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 import Tooltip from "@/components/tooltip";
+import { CopiedNote } from "@/components/copied-note";
 
 // shadcn/ui code-block (Base UI flavour) on this site's tokens. The MDX
 // integration in docs/mdx-code-block.tsx supplies Shiki-highlighted children;
@@ -103,8 +104,9 @@ function CodeBlockCopyButton({
   }, [copied]);
 
   return (
-    <>
-      <Tooltip label={copied ? "Copied" : "Copy code"} side="bottom" align="end">
+    <span className="relative inline-flex">
+      <CopiedNote show={copied} className="top-1/2 right-full bottom-auto left-auto mr-15 mb-0 -mt-2.5 [--copied-x:0%]" />
+      <Tooltip label="Copy code" side="bottom" align="end" className={cn(copied && "[&>[role=tooltip]]:hidden")}>
       <Button
         data-slot="code-block-copy-button"
         data-copied={copied || undefined}
@@ -128,7 +130,7 @@ function CodeBlockCopyButton({
       <span aria-live="polite" className="sr-only">
         {copied ? "Copied" : ""}
       </span>
-    </>
+    </span>
   );
 }
 

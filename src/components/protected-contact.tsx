@@ -7,6 +7,7 @@ import { getContactEmail } from "@/lib/contact";
 import { CheckIcon, CopyIcon } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import Tooltip from "@/components/tooltip";
+import { CopiedNote } from "@/components/copied-note";
 
 /**
  * Email contact that never puts the address in the page until a person asks.
@@ -83,7 +84,9 @@ export function ProtectedEmail({
       </a>
 
       {showCopy && (
-        <Tooltip label={copied ? "Copied" : "Copy"} side="top">
+        <span className="relative inline-flex">
+        <CopiedNote show={copied} />
+        <Tooltip label="Copy" side="top" className={cn(copied && "[&>[role=tooltip]]:hidden")}>
           <button
             type="button"
             onClick={handleCopy}
@@ -97,6 +100,7 @@ export function ProtectedEmail({
             {copied ? <CheckIcon className="size-3.5 text-led-green" /> : <CopyIcon className="size-3.5" />}
           </button>
         </Tooltip>
+        </span>
       )}
     </span>
   );

@@ -20,7 +20,7 @@ Use this when no switch port is free. The laptop acts as a Layer 3 NAT router, n
 
 ## Prerequisites
 
-Verify the following hardware and network parameters before applying the routing rules:
+You need:
 
 - A Linux host laptop connected to an upstream network via Wi-Fi (e.g., `wlan0` or `wlo1`).
 - A Proxmox VE server connected directly to the laptop's RJ45 Ethernet port (e.g., `eth0` or `enp3s0`).
@@ -97,7 +97,7 @@ sudo iptables -A FORWARD -i eth0 -o wlan0 -j ACCEPT
 sudo iptables -A FORWARD -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
 ```
 
-> **Note:** Executing `iptables -F` clears all active firewall rules in the filter table. If the host laptop runs Docker, libvirt, or custom firewall chains, omit the flush commands and append only the `POSTROUTING` and `FORWARD` rules.
+> **Note:** Running `iptables -F` clears all active firewall rules in the filter table. If the host laptop runs Docker, libvirt, or custom firewall chains, omit the flush commands and append only the `POSTROUTING` and `FORWARD` rules.
 
 Test connectivity from the Proxmox VE shell by pinging an external IP address and resolving a domain name:
 
@@ -110,8 +110,8 @@ ping -c 4 deb.debian.org
 
 Runtime `sysctl` and `iptables` changes reset when the host laptop reboots. Make both settings permanent using the steps below:
 
-- **Kernel forwarding persistence:** Open `/etc/sysctl.conf` (or create `/etc/sysctl.d/99-ipforward.conf`) and set `net.ipv4.ip_forward=1`.
-- **Firewall rule persistence:** Install `iptables-persistent` on Debian or Ubuntu hosts to save and reload the active netfilter tables automatically at boot.
+- For forwarding, open `/etc/sysctl.conf` (or create `/etc/sysctl.d/99-ipforward.conf`) and set `net.ipv4.ip_forward=1`.
+- For the firewall rules, install `iptables-persistent` on Debian or Ubuntu. It saves the active netfilter tables and reloads them at boot.
 
 ```bash
 sudo apt update

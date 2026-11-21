@@ -9,46 +9,38 @@ featured: false
 draft: false
 ---
 
-Hosting a local GitLab instance enables experimentation with pipelines, automation, and registry configurations without consuming cloud resources. 
+A local GitLab server lets me practise pipelines, automation and registry configuration without using cloud resources.
 
 ![Server running Proxmox VE](./images/server.jpg)
 ![Proxmox Node Dashboard](images/image-1.png)
 
-## Architecture decision: VM vs. LXC
+## A VM, not an LXC container
 
-Many community tutorials recommend deploying GitLab within a Proxmox LXC container to conserve resources. However, this approach often introduces systemd and permission complexities. 
+Many tutorials put GitLab in a Proxmox LXC container to save resources. That often brings systemd and permission problems.
 
 <Callout type="warn" title="Gotcha">
-**Goal:** Install GitLab inside a Proxmox LXC container.
-
-**Reality:** GitLab is highly resource-intensive. Running its omnibus package inside an unprivileged LXC container causes complex mounting and systemd failures.
-
-**Fix:** Deploying GitLab on a standard Virtual Machine (VM) provides a cleaner environment and resolves systemd integration issues natively.
+The plan was GitLab inside an LXC container. GitLab is heavy, and its omnibus package fails on mounts and systemd in an unprivileged container. A standard virtual machine has neither problem.
 </Callout>
 
-## Hardware allocation
+## Double the minimum hardware
 
-GitLab documentation specifies a minimum requirement of 4GB RAM, 2 vCPUs, and 25GB of storage. To ensure stable operation for omnibus services, these allocations were doubled for this deployment.
+GitLab's documentation gives a minimum of 4 GB RAM, 2 vCPUs and 25 GB of storage. I doubled all three so the omnibus services stay stable.
 
 ![Gitlab VM Specification](./images/image.png)
 
-> **Note:** GitLab requires a significant amount of time to execute initial startup and reconfiguration tasks. 
+> **Note:** GitLab takes a long time on first startup and on each reconfigure.
 
-## Network configuration
+## A static IP address for the VM
 
-For a persistent local server, relying on DHCP assignments creates instability for Git remotes.
+Git remotes break when the server's address changes, so DHCP is a poor fit for a server that stays up.
 
 <Callout type="warn" title="Gotcha">
-**Goal:** Ensure persistent local domain resolution to the GitLab instance using a host file.
-
-**Reality:** DHCP assigned a new IP address upon reboot, breaking DNS resolution and server access.
-
-**Fix:** Assign a static IP address to the GitLab VM via Proxmox network interface settings and update local host files accordingly.
+I pointed a local name at the GitLab server in a hosts file. After a reboot DHCP gave the VM a new address, and the name stopped resolving. The fix was a static IP address on the VM, set in the Proxmox network settings, and an updated hosts file.
 </Callout>
 
-## Project migration and remotes
+## Two remotes for one project
 
-Managing multiple Git remotes for a single repository requires a structured approach. Designate one remote as the primary upstream (e.g., `origin` pointing to the local GitLab server) and configure secondary remotes (e.g., `production` pointing to GitHub) for release deployments.
+One repository pushes to both servers. `origin` points to the local GitLab server and is the main remote. A second remote, `production`, points to GitHub for releases.
 
 ![GitLab Dashboard after repository setup](images/image-3.png)
 ![Git remotes configured for the Portfolio project](images/image-4.png)

@@ -12,6 +12,7 @@ import { PageComments } from '@/components/comments/page-comments';
 import { RelatedPages } from '@/components/related-pages';
 import { isRealUpdate, relatedPages } from '@/lib/related';
 import { HISTORY_START, relatedCandidates } from '@/lib/related-data';
+import { ReadingStripe } from '@/components/reading-stripe';
 import {
   BlogBackLink,
   BlogBody,
@@ -64,6 +65,7 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
   return (
     <>
       <BlogPage toc={page.data.toc}>
+        <ReadingStripe />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}

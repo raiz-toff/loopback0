@@ -11,60 +11,32 @@ sidebar:
   <LinkButton href="/blog/marrow" variant="secondary" icon="right-arrow" size="medium">Read the Design Post</LinkButton>
 </div>
 
----
+## A diagram it compiled
 
-## Interactive topology preview
+This is my home lab, compiled from one YAML file. Pan, zoom, search for a device, or click one to open the inspector. It all runs in the browser.
 
-The topology below is an embedded Marrow compilation of an enterprise home lab. It is compiled directly from a YAML definition and runs entirely client-side with full pan, zoom, device search, and inspector support:
+<Topology src="/projects/network-map/my-homelab.html" title="My home lab, compiled by Marrow" madeWithMarrow={false} />
 
-<Topology src="/projects/network-map/my-homelab.html" title="Interactive Marrow Topology Preview" madeWithMarrow={false} />
+## Why it compiles the diagram
 
----
+Drawing tools need every box placed by hand, and the drawing goes stale when the network changes. Text-to-diagram tools such as Graphviz and Mermaid stay in version control, but they output a static picture that knows nothing about interfaces, VLANs or trunks.
 
-## Declarative topology compilation
+In Marrow you describe the network and the compiler draws it.
 
-Traditional network documentation relies either on manual drag-and-drop drafting tools or general-purpose diagram engines. Manual tools degrade quickly as networks evolve, while general DSLs output non-interactive static images lacking vendor networking semantics.
+- Each device declares a tier (`core`, `distribution`, `access`, `endpoint`) and a zone, not pixel coordinates.
+- The compiler places devices with the Eclipse Layout Kernel (`elkjs`) and routes links with `libavoid-js`.
+- Links carry interface names, IP addresses, VLAN tags, trunks, port channels and encapsulation types.
+- The output is one HTML file with no dependencies. It works offline.
 
-Marrow separates the structural declaration from the spatial rendering:
+## What it can do
 
-* **Tiers & Zones:** Devices declare their architectural role (`core`, `distribution`, `access`, `endpoint`) and logical zone rather than pixel coordinates.
-* **Automated Layout:** The compiler uses the Eclipse Layout Kernel (`elkjs`) and orthogonal wire routing (`libavoid-js`) to generate collision-free layouts.
-* **Network-Aware Semantics:** First-class support for interface endpoints, IP addresses, VLAN tags, trunking, port channels (LAG), and encapsulation types.
-* **Self-Contained Output:** Compiles to zero-dependency standalone HTML documents that work completely offline.
+- `marrow build` writes the interactive HTML diagram. The viewer exports SVG and PNG, and `marrow snapshot` writes a PNG from the command line.
+- Built-in icon packs cover Cisco-style network shapes, Kubernetes and two generic sets. `marrow icons fetch` adds AWS, Azure and Google Cloud.
+- Click a device to see its interfaces, addresses and neighbours, and its configuration when the YAML includes one.
+- `marrow validate` checks the YAML and the layout before a build. It catches overlapping nodes, link ends that touch nothing and paths that cannot be routed.
+- React components for Next.js and MDX sites install from a `shadcn`-compatible registry: `<MarrowEmbed />`, `<CableBadge />` and `<DeviceLink />`.
 
----
-
-## Core architecture
-
-Marrow is engineered as a monorepo containing modular TypeScript packages:
-
-```text
-tools/Marrow/packages/
-├── cli          # Command-line interface (build, validate, export, serve)
-├── schema       # Zod schemas and validation diagnostics
-├── model        # Normalized in-memory graph representation
-├── layout       # elkjs and libavoid-js automated routing engine
-├── render-svg   # Headless vector and icon sprite generation
-├── runtime      # Client-side pan, zoom, search, and inspector engine
-├── site         # Responsive viewer shell and export compiler
-└── ui           # Composable React and shadcn component registry
-```
-
----
-
-## Key capabilities
-
-* **Dual Output Modes:** Build full interactive canvas studios (`marrow build`) or emit standalone, tight-bounding-box SVGs (`marrow export --format svg`) for inline documentation.
-* **Vendor Icon Packs:** Integrated vector iconography for Cisco, Juniper, Fortinet, and generic enterprise infrastructure.
-* **Device Inspector:** Click any node to inspect configured interfaces, IP assignments, connected neighbors, and full Cisco IOS configuration scripts.
-* **Marrow UI Registry:** A `shadcn`-compatible component library providing `<MarrowEmbed />`, `<CableBadge />`, and documentation primitives for Next.js and MDX sites.
-* **Geometry Linter:** Built-in validation catching overlapping nodes, disconnected edge terminals, and unroutable paths prior to artifact generation.
-
----
-
-## Authoring syntax example
-
-Topologies are written as concise YAML files:
+## What the YAML looks like
 
 ```yaml
 marrow: 2
@@ -97,12 +69,25 @@ links:
     status: up
 ```
 
----
+## Packages
 
-## Project links & resources
+Marrow is a monorepo of TypeScript packages.
 
-<div class="not-content" style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem;">
-  <LinkButton href="https://marrowdiagram.vercel.app" icon="external" size="large">Documentation Site</LinkButton>
-  <LinkButton href="https://github.com/raiz-toff/Marrow" variant="secondary" icon="github" size="large">GitHub (raiz-toff/Marrow)</LinkButton>
-  <LinkButton href="/blog/marrow" variant="secondary" icon="right-arrow" size="large">Technical Retrospective</LinkButton>
-</div>
+```text
+packages/
+├── schema       # YAML parsing and strict validation
+├── diagnostics  # Error and warning format, codes and suggestions
+├── model        # Normalized in-memory topology
+├── icons        # Icon packs, search and suggestions
+├── layout       # Placement (elkjs) and link routing (libavoid-js)
+├── lint         # Geometry linter
+├── scene        # Geometry contract: boxes and polylines
+├── visual       # Theme tokens and generated node and edge CSS
+├── metrics      # Text measurement
+├── render-svg   # Scene to SVG
+├── runtime      # Viewer client: camera, inspector, search, minimap, export
+├── site         # Single-file and multi-page compiler
+├── server       # Dev server with live reload
+├── cli          # The marrow command
+└── ui           # React components and the shadcn registry
+```

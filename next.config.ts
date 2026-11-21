@@ -14,13 +14,21 @@ const PUBLIC_ASSET_CACHE =
 // markdown content negotiation (proxy.ts), and OG generation need a server.
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  allowedDevOrigins: ["10.10.30.38"],
+  // Dev-only: hosts this machine is reached by when previewing from a phone or
+  // another device. Set DEV_ALLOWED_ORIGINS in .env.local (comma-separated); the
+  // addresses stay out of this public repo.
+  allowedDevOrigins: (process.env.DEV_ALLOWED_ORIGINS ?? "").split(",").map((h) => h.trim()).filter(Boolean),
   images: {
     // AVIF first (~20% smaller than WebP); browsers without it get WebP.
     formats: ["image/avif", "image/webp"],
     // Optimized variants are keyed by source URL + width; 31 days instead of
     // the 4-hour default avoids re-encoding multi-MB originals.
     minimumCacheTTL: 2678400,
+  },
+  // There is no resume page: links to /resume download the PDF (components/resume-links.tsx).
+  // A visit that reaches the server anyway (no JS, a new tab, an old bookmark) lands on home.
+  async redirects() {
+    return [{ source: "/resume", destination: "/", permanent: false }];
   },
   async rewrites() {
     return {

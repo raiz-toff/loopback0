@@ -20,18 +20,19 @@ tech_stack:
   - Packet Tracer
 status: active
 ---
+## Before you begin
+
+- **Platform:** one Cisco switch and one PC in Cisco Packet Tracer.
+- **Access:** connect to the switch through its console port.
+- **Cabling:** connect `Admin-PC` to `Gi0/1` on the switch with a straight-through cable.
 
 ## Lab objectives
 
-- Configure hostnames and privileged EXEC passwords.
-- Configure legal warning banners on login.
-- Secure console and VTY lines with timeout limits.
-- Generate RSA keys and enable SSHv2.
-- Test remote access from a management workstation.
+- Add a legal warning banner at login.
+- Set an inactivity timeout on the console and VTY lines.
+- Test SSH from the management PC.
 
-## Topology
-
-The topology models a direct point-to-point management access segment. A management workstation (`Admin-PC`) connects directly to `Switch-1` over an access link:
+## Topology and addressing
 
 <DeviceLink
   from={{ name: "Admin-PC", role: "host", port: "NIC", ip: "192.168.1.50", status: "up", icon: "/icons/cisco/pc.svg" }}
@@ -40,142 +41,177 @@ The topology models a direct point-to-point management access segment. A managem
   variant="card"
 />
 
+| Device     | Interface | IP address     |
+| ---------- | --------- | -------------- |
+| `Switch-1` | `Vlan1`   | `192.168.1.2`  |
+| `Admin-PC` | `NIC`     | `192.168.1.50` |
 
-## Addressing table
-
-| Device | Interface | IP Address | Subnet Mask | Default Gateway |
-| :--- | :--- | :--- | :--- | :--- |
-| `Switch-1` | `Vlan1` | `192.168.1.2` | `255.255.255.0` | `192.168.1.1` |
-| `Admin-PC` | `NIC` | `192.168.1.50` | `255.255.255.0` | `192.168.1.1` |
-
----
+> **Note:** Both devices use the mask `255.255.255.0` and the default gateway `192.168.1.1`.
 
 ## Task 1: Configure basic system settings
 
-Access the CLI of `Switch-1` through the console connection.
+1. Enter privileged EXEC mode, then global configuration mode.
 
-1. Enter privileged EXEC mode.
-2. Enter global configuration mode.
-3. Configure the device hostname as `SW1`.
-4. Configure an encrypted privileged EXEC password.
-5. Encrypt all plain text passwords in the configuration.
-6. Configure a login banner to warn unauthorized users.
+   ```bash
+   Switch> enable
+   Switch# configure terminal
+   ```
 
-```bash
-enable
-configure terminal
-hostname SW1
-enable secret Cisco12345!
-service password-encryption
-banner motd # AUTHORIZED ACCESS ONLY. VIOLATORS WILL BE PROSECUTED. #
-```
+1. Set the hostname to `SW1`.
 
----
+   ```bash
+   Switch(config)# hostname SW1
+   ```
 
-## Task 2: Harden console and terminal lines
+1. Set an encrypted password for privileged EXEC mode.
 
-Configure the console port to prevent brute-force attacks and session hijacking.
+   ```bash
+   SW1(config)# enable secret Cisco12345!
+   ```
+
+1. Encrypt the plain text passwords in the configuration.
+
+   ```bash
+   SW1(config)# service password-encryption
+   ```
+
+1. Add a login banner that warns unauthorized users.
+
+   ```bash
+   SW1(config)# banner motd # AUTHORIZED ACCESS ONLY. VIOLATORS WILL BE PROSECUTED. #
+   ```
+
+## Task 2: Harden the console line
 
 1. Enter console line configuration mode.
-2. Configure a local console password.
-3. Enable password checking at login.
-4. Set an inactivity timeout of 5 minutes.
-5. Enable synchronous logging to prevent output interruptions.
 
-```bash
-line console 0
- password ConsolePass123!
- login
- exec-timeout 5 0
- logging synchronous
-exit
-```
+   ```bash
+   SW1(config)# line console 0
+   ```
 
----
+1. Set a console password and require it at login.
 
-## Task 3: Configure secure management interface (SVI)
+   ```bash
+   SW1(config-line)# password ConsolePass123!
+   SW1(config-line)# login
+   ```
 
-Configure `Vlan1` to enable IP reachability for management traffic.
+1. Close an idle console session after 5 minutes.
 
-1. Enter interface configuration mode for `Vlan1`.
-2. Assign the IP address `192.168.1.2` with subnet mask `255.255.255.0`.
-3. Activate the interface.
-4. Set the default gateway to `192.168.1.1`.
+   ```bash
+   SW1(config-line)# exec-timeout 5 0
+   ```
 
-```bash
-interface Vlan1
- ip address 192.168.1.2 255.255.255.0
- no shutdown
-exit
-ip default-gateway 192.168.1.1
-```
+1. Stop log messages from interrupting typed commands.
 
----
+   ```bash
+   SW1(config-line)# logging synchronous
+   SW1(config-line)# exit
+   ```
+
+## Task 3: Configure the management interface
+
+1. Assign the management address to `Vlan1` and enable the interface.
+
+   ```bash
+   SW1(config)# interface Vlan1
+   SW1(config-if)# ip address 192.168.1.2 255.255.255.0
+   SW1(config-if)# no shutdown
+   SW1(config-if)# exit
+   ```
+
+1. Set the default gateway.
+
+   ```bash
+   SW1(config)# ip default-gateway 192.168.1.1
+   ```
 
 ## Task 4: Configure SSHv2 and local authentication
 
-Disable insecure Telnet access and force SSHv2 encryption.
+1. Set the IP domain name. The switch needs it to generate RSA keys.
 
-1. Configure the IP domain name as `lab.local`.
-2. Create a local administrator account with privilege level 15.
-3. Generate RSA cryptographic keys with a 2048-bit modulus.
-4. Set the SSH version to 2.
-5. Configure lines `vty 0 15` to require SSH and local login credentials.
-6. Set the VTY inactivity timeout to 5 minutes.
+   ```bash
+   SW1(config)# ip domain-name lab.local
+   ```
 
-```bash
-ip domain-name lab.local
-username admin privilege 15 secret AdminSSH2026!
-crypto key generate rsa modulus 2048
-ip ssh version 2
+1. Create a local administrator account with privilege level 15.
 
-line vty 0 15
- transport input ssh
- login local
- exec-timeout 5 0
- logging synchronous
-exit
-```
+   ```bash
+   SW1(config)# username admin privilege 15 secret AdminSSH2026!
+   ```
 
----
+1. Generate RSA keys with a 2048-bit modulus.
 
-## Task 5: Verify configurations and test connectivity
+   ```bash
+   SW1(config)# crypto key generate rsa modulus 2048
+   ```
 
-1. Save the running configuration to the startup configuration.
-2. Open the command prompt on `Admin-PC`.
-3. Test network layer reachability with a ping command.
-4. Initiate an SSH session to `192.168.1.2`.
-5. Authenticate with username `admin` and password `AdminSSH2026!`.
+1. Allow SSH version 2 only.
 
-```text
-PC> ping 192.168.1.2
-Pinging 192.168.1.2 with 32 bytes of data:
-Reply from 192.168.1.2: bytes=32 time<1ms TTL=255
-Reply from 192.168.1.2: bytes=32 time<1ms TTL=255
+   ```bash
+   SW1(config)# ip ssh version 2
+   ```
 
-PC> ssh -l admin 192.168.1.2
-Open SSH to 192.168.1.2
-Password: 
-SW1#
-```
+1. Allow only SSH on the VTY lines and use the local accounts. Telnet stops working.
 
----
+   ```bash
+   SW1(config)# line vty 0 15
+   SW1(config-line)# transport input ssh
+   SW1(config-line)# login local
+   SW1(config-line)# exec-timeout 5 0
+   SW1(config-line)# logging synchronous
+   SW1(config-line)# exit
+   ```
 
-## Task 6: Verification checklist
+1. Save the configuration.
 
-Run the following commands on `SW1` to verify configuration integrity:
+   ```bash
+   SW1(config)# end
+   SW1# copy running-config startup-config
+   ```
 
-```bash
-show ip interface brief
-show ip ssh
-show line vty 0 15
-show running-config | section line
-```
+## Verify
 
-Validate expected output for SSH:
+1. Check that SSH version 2 is enabled.
 
-```text
-SW1# show ip ssh
-SSH Enabled - version 2.0
-Authentication timeout: 120 secs; Authentication retries: 3
-```
+   ```bash
+   SW1# show ip ssh
+   ```
+
+   Expected output: the first line reports version 2.0.
+
+   ```text
+   SSH Enabled - version 2.0
+   Authentication timeout: 120 secs; Authentication retries: 3
+   ```
+
+1. Check the management interface.
+
+   ```bash
+   SW1# show ip interface brief
+   ```
+
+   Expected output: `Vlan1` has the address `192.168.1.2` and shows `up` for status and protocol.
+
+1. On `Admin-PC`, open **Desktop > Command Prompt** and ping the switch.
+
+   ```bash
+   C:\> ping 192.168.1.2
+   ```
+
+   Expected result: the switch replies.
+
+1. Open an SSH session from `Admin-PC`. Log in as `admin` with the password `AdminSSH2026!`.
+
+   ```bash
+   C:\> ssh -l admin 192.168.1.2
+   ```
+
+   Expected result: the banner appears, then the `SW1` prompt after the password.
+
+## Troubleshoot
+
+- **The key generation fails:** the switch needs a hostname other than `Switch` and a domain name. Do tasks 1 and 4 in order.
+- **The ping fails:** run `show ip interface brief`. If `Vlan1` is down, check the cable on `Gi0/1` and enter `no shutdown`.
+- **SSH rejects the login:** check the account with `show running-config | include username`. The VTY lines need `login local`.
+- **Telnet still connects:** the VTY lines need `transport input ssh`. Run `show running-config | section line vty`.

@@ -5,11 +5,24 @@ sidebar:
   label: AD Admin Script (Advanced)
   order: 9
 ---
+## Before you begin
 
+- **Platform:** a Windows Server 2016 domain controller for the domain `Rajkumar.com`.
+- **Access:** an elevated PowerShell session with a domain administrator account.
+- **Module:** the `ActiveDirectory` PowerShell module. A domain controller has it installed.
 
-## Administration script
+## Script
 
-1. Execute the `directory_admin_advanced.ps1` script to launch the interactive menu. Ensure you run the script in an elevated session on the Domain Controller.
+The script shows a menu of eleven choices in a loop. Each choice calls one function.
+
+| Choice | Action                  | Choice | Action               |
+| ------ | ----------------------- | ------ | -------------------- |
+| 1      | Create a user           | 7      | List users in a group |
+| 2      | Create a group          | 8      | Reset a user password |
+| 3      | Add a server role       | 9      | Disable a user       |
+| 4      | Delete a user           | 10     | Enable a user        |
+| 5      | Delete a group          | 11     | Exit                 |
+| 6      | Add a user to a group   |        |                      |
 
 ```powershell
 # directory_admin_advanced.ps1
@@ -178,19 +191,44 @@ do {
 } while ($choice -ne 11)
 ```
 
-## Execution steps
+## Run the script
 
-1. Run the script and observe the console menu.
-1. Select option `1` to create a new user account.
-1. Input the requested username and password values.
-1. Verify the green success confirmation output.
+1. Save the code as `directory_admin_advanced.ps1` on the domain controller.
+1. Run the script in the elevated session. The menu appears.
 
-   ![User Account Created](images/image1.png)
+   ```powershell
+   .\directory_admin_advanced.ps1
+   ```
 
-1. Select option `2` to create a security group.
-1. Input the required group name.
-1. Verify the green success confirmation output.
+1. Enter `1` to create a user account. Type the user name and a password that meets the domain policy.
 
-   ![Security Group Created](images/image2.png)
+1. Enter `2` to create a security group. Type the group name.
 
-1. Repeat the process for the remaining administrative operations. Verify the coloured console feedback.
+   ![The script creates the group Rajkumar and prints its success message](images/image2.png)
+
+1. Enter the number of each remaining action in turn. Read the coloured message after each one.
+1. Enter `11` to exit the script.
+
+## Verify
+
+1. Enter `7` in the menu and type the group name.
+
+   Expected result: the script lists every user that choice `6` added to the group.
+
+1. Check a disabled account. Replace `<name>` with the user name.
+
+   ```powershell
+   Get-ADUser -Identity <name>
+   ```
+
+   Expected output: `Enabled` is `False` after choice `9`, and `True` after choice `10`.
+
+## Troubleshoot
+
+- **PowerShell does not recognise the AD commands:** the `ActiveDirectory` module is not loaded. Run `Import-Module ActiveDirectory`.
+- **The script prints success after a red error:** the functions have no error handling. Read the red text; the action failed.
+
+  ![A weak password: New-ADUser reports a password policy error, and the script still prints its success message](images/image1.png)
+
+- **A user creation or password reset fails:** the password does not meet the domain password policy. Use a longer, complex password.
+- **A delete or a group change fails with "cannot find an object":** the name is wrong. Check it with `Get-ADUser` or `Get-ADGroup`.

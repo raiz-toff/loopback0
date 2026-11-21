@@ -17,7 +17,7 @@ const NAV_ITEMS = [
 ];
 
 const EXTERNAL_LINKS = [
-  { href: "/docs", label: "Lab Notes (Docs)" },
+  { href: "/docs/labs", label: "Lab Notes (Docs)" },
   { href: "/blog", label: "Technical Blog" },
   { href: "/gallery", label: "Gallery" },
   { href: "/resume", label: "Resume" },

@@ -76,10 +76,10 @@ export function getNavGroups(): NavGroup[] {
     {
       id: 'docs',
       label: 'Labs',
-      href: '/docs',
+      href: '/docs/labs',
       items: sections,
       aside: recentLabs.length ? { label: 'Recent labs', items: recentLabs } : undefined,
-      footer: { title: 'Browse all docs', href: '/docs' },
+      footer: { title: 'Browse all labs', href: '/docs/labs' },
     },
     {
       id: 'blog',

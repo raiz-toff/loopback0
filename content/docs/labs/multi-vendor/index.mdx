@@ -1,5 +1,5 @@
 ---
-title: Multi-vendor Network 
+title: Multi-vendor Network
 description: "Run CDP and LLDP side by side in a multi-vendor network, and keep Cisco-to-Cisco discovery isolated from third-party links."
 date: 2025-10-16
 draft: false
@@ -13,228 +13,255 @@ categories:
   - Networking
   - Lab
 links:
-  - name: Lab files on GitHub
-    url: https://github.com/raiz-toff/NetworkingLabFiles
+  - name: CML lab file on GitHub
+    url: https://github.com/raiz-toff/loopback0/blob/main/content/docs/labs/multi-vendor/MultivendorLabCml.yaml
     icon: github
 topology: "/projects/network-map/multivendor.html"
 ---
-## Scenario overview
+## Before you begin
 
-Configure CDP on routers and switches that connect to Cisco equipment. Configure LLDP on ports facing third-party or open-standard devices. Configure discovery protocols per interface to control link behavior.
+- **Platform:** Cisco Modeling Labs (CML).
+- **Routers:** three Cisco IOL routers with four Ethernet ports each.
+- **Switches:** two Cisco IOL-L2 switches.
+- **Lab file:** import the [CML lab file](https://github.com/raiz-toff/loopback0/blob/main/content/docs/labs/multi-vendor/MultivendorLabCml.yaml) to start with the same nodes and links.
+- **Hostnames:** set the hostname on each device to its node name. The neighbour tables show these names.
 
-## Implementation summary
+## Topology
 
-| Device | Cisco Zones (CDP) | Multi-Vendor Zones (LLDP) | Protocol Behavior | Notes / Purpose |
-| ------ | ----------------- | ------------------------- | ----------------- | --------------- |
-| Router1 | `e0/1`, `e0/2` | `e0/0`, `e0/3` | CDP enabled on Cisco zones. LLDP transmit-only on multi-vendor links. | Prevents overlap. Shares link info with non-Cisco devices. |
-| Router2 | `e0/0`, `e0/2` | `e0/1`, `e0/3` | CDP and LLDP separated by interface. | Enforces protocol boundaries. Avoids duplicate discovery. |
-| Router3 | — | All Ethernet ports | LLDP transmit-only on `e0/2`. CDP active on select links. | Ensures LLDP visibility. Maintains backward Cisco compatibility. |
-| Switch1 | `e0/0`, `e0/1` | `e0/2` (receive-only) | CDP for Cisco links. LLDP receive-only on multi-vendor port. | Bridges Cisco and multi-vendor zones. |
-| Switch2 | — | `e0/0` to `e0/3` | LLDP transmit/receive on all. CDP disabled. | Creates pure LLDP environment for testing. |
+![Router1 and Switch1 form the Cisco zone, Switch2 and Router3 the multi-vendor zone, and Router2 joins both](images/topologydiagrammultivendorneighbor.png)
 
-## Network topology result
+| Link                                | Protocol | Direction                          |
+| ----------------------------------- | -------- | ---------------------------------- |
+| Router1 `e0/1` to Switch1 `e0/1`    | CDP      | Both ways                          |
+| Router1 `e0/2` to Router2 `e0/2`    | CDP      | Both ways                          |
+| Router2 `e0/0` to Switch1 `e0/0`    | CDP      | Both ways                          |
+| Router2 `e0/1` to Switch2 `e0/1`    | LLDP     | Both ways                          |
+| Router2 `e0/3` to Router3 `e0/3`    | LLDP     | Both ways                          |
+| Router3 `e0/0` to Switch2 `e0/0`    | LLDP     | Both ways                          |
+| Router1 `e0/3` to Switch2 `e0/3`    | LLDP     | One way: Router1 sends only        |
+| Router3 `e0/2` to Switch1 `e0/2`    | LLDP     | One way: Router3 sends only        |
 
-Verify that the topology cleanly divides discovery domains.
-- Ensure CDP zones handle internal Cisco-to-Cisco connectivity.
-- Ensure LLDP zones handle external or third-party interoperability points.
+> **Note:** Each port runs one protocol only. A port in the Cisco zone runs CDP with LLDP off, and a port in the multi-vendor zone runs LLDP with CDP off.
 
-![Topology DIAGRAM](images/topologydiagrammultivendorneighbor.png)
+## Configure Router1
 
-## Device configurations
+1. Enable CDP and LLDP globally.
 
-### Configure Router1
+   ```bash
+   Router1(config)# cdp run
+   Router1(config)# lldp run
+   ```
 
-1. Configure CDP on `e0/1` and `e0/2` (Cisco zone).
-1. Configure LLDP on `e0/0` (Tx/Rx) and `e0/3` (Tx only).
+1. Run CDP only on the two ports that face the Cisco zone.
 
-```bash
-conf t
-! --- Enable CDP globally
-cdp run
-! --- Enable LLDP globally
-lldp run
+   ```bash
+   Router1(config)# interface range Ethernet0/1 - 2
+   Router1(config-if-range)# cdp enable
+   Router1(config-if-range)# no lldp transmit
+   Router1(config-if-range)# no lldp receive
+   Router1(config-if-range)# exit
+   ```
 
-! --- CDP-enabled interfaces
-int e0/1
- cdp enable
- no lldp transmit
- no lldp receive
-exit
+1. Send LLDP on `e0/3` toward Switch2, and do not listen.
 
-int e0/2
- cdp enable
- no lldp transmit
- no lldp receive
-exit
+   ```bash
+   Router1(config)# interface Ethernet0/3
+   Router1(config-if)# no cdp enable
+   Router1(config-if)# lldp transmit
+   Router1(config-if)# no lldp receive
+   Router1(config-if)# exit
+   ```
 
-! --- Unused Port 
-int e0/0
- no cdp enable
- no lldp transmit
- no lldp receive
-exit
-! --- LLDP-enabled interface
-int e0/3
- no cdp enable
- lldp transmit
- no lldp receive
-exit
-```
+1. Turn both protocols off on the unused port `e0/0`.
 
-### Configure Router2
+   ```bash
+   Router1(config)# interface Ethernet0/0
+   Router1(config-if)# no cdp enable
+   Router1(config-if)# no lldp transmit
+   Router1(config-if)# no lldp receive
+   Router1(config-if)# exit
+   ```
 
-1. Configure CDP on `e0/0` and `e0/2`.
-1. Configure LLDP on `e0/1` and `e0/3`.
+## Configure Router2
 
-```bash
-conf t
-cdp run
-lldp run
+1. Enable CDP and LLDP globally.
 
-! --- CDP zone
-int e0/0
- cdp enable
- no lldp transmit
- no lldp receive
-exit
+   ```bash
+   Router2(config)# cdp run
+   Router2(config)# lldp run
+   ```
 
-int e0/2
- cdp enable
- no lldp transmit
- no lldp receive
-exit
+1. Run CDP only on `e0/0` and `e0/2`, the Cisco zone.
 
-! --- LLDP zone
-int e0/1
- no cdp enable
- lldp transmit
- lldp receive
-exit
+   ```bash
+   Router2(config)# interface Ethernet0/0
+   Router2(config-if)# cdp enable
+   Router2(config-if)# no lldp transmit
+   Router2(config-if)# no lldp receive
+   Router2(config-if)# exit
+   Router2(config)# interface Ethernet0/2
+   Router2(config-if)# cdp enable
+   Router2(config-if)# no lldp transmit
+   Router2(config-if)# no lldp receive
+   Router2(config-if)# exit
+   ```
 
-int e0/3
- no cdp enable
- lldp transmit
- lldp receive
-exit
-```
+1. Run LLDP only on `e0/1` and `e0/3`, the multi-vendor zone.
 
-### Configure Router3
+   ```bash
+   Router2(config)# interface Ethernet0/1
+   Router2(config-if)# no cdp enable
+   Router2(config-if)# lldp transmit
+   Router2(config-if)# lldp receive
+   Router2(config-if)# exit
+   Router2(config)# interface Ethernet0/3
+   Router2(config-if)# no cdp enable
+   Router2(config-if)# lldp transmit
+   Router2(config-if)# lldp receive
+   Router2(config-if)# exit
+   ```
 
-1. Disable CDP globally.
-1. Configure LLDP on all Ethernet ports (Tx/Rx), except `e0/2` (Tx only).
+## Configure Router3
 
-```bash
-conf t
-no cdp run
-lldp run
+1. Disable CDP globally and enable LLDP.
 
-! --- LLDP on all Ethernet
-int e0/0
- lldp transmit
- lldp receive
-exit
-! --- UNused Port
-int e0/1
- no lldp transmit
- no lldp receive
-exit
+   ```bash
+   Router3(config)# no cdp run
+   Router3(config)# lldp run
+   ```
 
-int e0/2
- lldp transmit
- no lldp receive
-exit
+1. Send and receive LLDP on `e0/0` and `e0/3`.
 
-int e0/3
- lldp transmit
- lldp receive
-exit
+   ```bash
+   Router3(config)# interface Ethernet0/0
+   Router3(config-if)# lldp transmit
+   Router3(config-if)# lldp receive
+   Router3(config-if)# exit
+   Router3(config)# interface Ethernet0/3
+   Router3(config-if)# lldp transmit
+   Router3(config-if)# lldp receive
+   Router3(config-if)# exit
+   ```
 
-! --- CDP kept for Serial interfaces in CML entering Serial interface of this device is not permit
-int range s1/0 - 1/3
- no lldp transmit
- no lldp receive
-exit
+1. Send LLDP on `e0/2` toward Switch1, and do not listen.
 
-end
-wr
-```
+   ```bash
+   Router3(config)# interface Ethernet0/2
+   Router3(config-if)# lldp transmit
+   Router3(config-if)# no lldp receive
+   Router3(config-if)# exit
+   ```
 
-### Configure Switch1
+1. Turn LLDP off on the unused port `e0/1` and on the serial ports.
 
-1. Configure CDP on `e0/0` and `e0/1`.
-1. Configure LLDP receive-only on `e0/2`.
+   ```bash
+   Router3(config)# interface Ethernet0/1
+   Router3(config-if)# no lldp transmit
+   Router3(config-if)# no lldp receive
+   Router3(config-if)# exit
+   Router3(config)# interface range Serial1/0 - 3
+   Router3(config-if-range)# no lldp transmit
+   Router3(config-if-range)# no lldp receive
+   Router3(config-if-range)# exit
+   ```
 
-```bash
-conf t
-cdp run
-lldp run
+## Configure Switch1
 
-! --- Cisco zone (CDP)
-int e0/0
- cdp enable
- no lldp transmit
- no lldp receive
-exit
+1. Enable CDP and LLDP globally.
 
-int e0/1
- cdp enable
- no lldp transmit
- no lldp receive
-exit
+   ```bash
+   Switch1(config)# cdp run
+   Switch1(config)# lldp run
+   ```
 
-! --- Multi-vendor receive-only LLDP
-int e0/2
- no cdp enable
- no lldp transmit
- lldp receive
-exit
+1. Run CDP only on `e0/0` and `e0/1`, the Cisco zone.
 
-! --- Disable LLDP entirely on e0/3
-int e0/3
- no cdp enable
- no lldp transmit
- no lldp receive
-exit
+   ```bash
+   Switch1(config)# interface range Ethernet0/0 - 1
+   Switch1(config-if-range)# cdp enable
+   Switch1(config-if-range)# no lldp transmit
+   Switch1(config-if-range)# no lldp receive
+   Switch1(config-if-range)# exit
+   ```
 
-end
-wr
-```
+1. Listen for LLDP on `e0/2` from Router3, and do not send.
 
-### Configure Switch2
+   ```bash
+   Switch1(config)# interface Ethernet0/2
+   Switch1(config-if)# no cdp enable
+   Switch1(config-if)# no lldp transmit
+   Switch1(config-if)# lldp receive
+   Switch1(config-if)# exit
+   ```
 
-1. Disable CDP globally.
-1. Configure LLDP on all interfaces (Tx/Rx), except `e0/3` (Rx-only).
+1. Turn both protocols off on the unused port `e0/3`.
 
-```bash
-conf t
-no cdp run
-lldp run
+   ```bash
+   Switch1(config)# interface Ethernet0/3
+   Switch1(config-if)# no cdp enable
+   Switch1(config-if)# no lldp transmit
+   Switch1(config-if)# no lldp receive
+   Switch1(config-if)# exit
+   ```
 
-! --- LLDP full Tx/Rx
-int range e0/0 - 2
- no cdp enable
- lldp transmit
- lldp receive
-exit
+## Configure Switch2
 
-! --- LLDP Rx-only
-int e0/3
- no cdp enable
- no lldp transmit
- lldp receive
-exit
+1. Disable CDP globally and enable LLDP.
 
-end
-```
+   ```bash
+   Switch2(config)# no cdp run
+   Switch2(config)# lldp run
+   ```
 
-## Summary table
+1. Send and receive LLDP on `e0/0`, `e0/1` and `e0/2`.
 
-| Device | CDP Interfaces | LLDP Interfaces | Special Cases |
-| ------ | -------------- | --------------- | ------------- |
-| Router1 | `e0/1`, `e0/2` | `e0/0` (Tx/Rx), `e0/3` (Tx only) | — |
-| Router2 | `e0/0`, `e0/2` | `e0/1`, `e0/3` | — |
-| Router3 | `e0/1`, Serial | `e0/0`, `e0/1`, `e0/3` | `e0/2` Tx only |
-| Switch1 | `e0/0`, `e0/1` | `e0/2` Rx only | — |
-| Switch2 | — | `e0/0` to `e0/2` (Tx/Rx) | `e0/3` Rx only |
+   ```bash
+   Switch2(config)# interface range Ethernet0/0 - 2
+   Switch2(config-if-range)# no cdp enable
+   Switch2(config-if-range)# lldp transmit
+   Switch2(config-if-range)# lldp receive
+   Switch2(config-if-range)# exit
+   ```
 
-Lab files are kept in the [NetworkingLabFiles repository](https://github.com/raiz-toff/NetworkingLabFiles).
+1. Listen for LLDP on `e0/3` from Router1, and do not send.
+
+   ```bash
+   Switch2(config)# interface Ethernet0/3
+   Switch2(config-if)# no cdp enable
+   Switch2(config-if)# no lldp transmit
+   Switch2(config-if)# lldp receive
+   Switch2(config-if)# exit
+   ```
+
+## Verify
+
+1. Display the CDP neighbours on each device.
+
+   ```bash
+   Router1# show cdp neighbors
+   ```
+
+1. Display the LLDP neighbours on each device.
+
+   ```bash
+   Router1# show lldp neighbors
+   ```
+
+   Expected result: each device lists only the neighbours in this table. LLDP can need 30 seconds to show a new neighbour.
+
+   | Device  | CDP neighbours    | LLDP neighbours           |
+   | ------- | ----------------- | ------------------------- |
+   | Router1 | Switch1, Router2  | None                      |
+   | Router2 | Switch1, Router1  | Switch2, Router3          |
+   | Router3 | CDP is off        | Switch2, Router2          |
+   | Switch1 | Router1, Router2  | Router3                   |
+   | Switch2 | CDP is off        | Router1, Router2, Router3 |
+
+   > **Note:** The two one-way links show in one table only. Switch2 lists Router1, but Router1 does not list Switch2. Switch1 lists Router3, but Router3 does not list Switch1.
+
+## Troubleshoot
+
+- **A CDP neighbour is missing:** run `show cdp interface` on both ends. CDP must be enabled on both ports.
+- **An LLDP neighbour is missing on a two-way link:** run `show lldp interface` for that port. Both transmit and receive must be enabled.
+- **A one-way link shows a neighbour on both ends:** the sender needs `no lldp receive`. The listener needs `no lldp transmit`.
+- **A neighbour stays after you disable a protocol:** the entry remains until its hold time ends. Wait, then check again.

@@ -854,30 +854,6 @@ a.seg-node:hover {
   }
 }
 
-/* Print layout for /resume: one compact letter-size document, no site chrome. */
-@media print {
-  @page {
-    size: letter;
-    margin: 10mm 12mm;
-  }
-  nav,
-  .fixed {
-    display: none !important;
-  }
-  #resume-paper {
-    zoom: 0.7;
-  }
-  #resume-paper a {
-    text-decoration: none;
-  }
-  #resume-paper .relative {
-    break-inside: avoid;
-  }
-  #resume-paper h2 {
-    break-after: avoid;
-  }
-}
-
 /* fuma-comment: use the site's zinc tokens instead of the widget's own greys.
    Unlayered and after the preset's `.dark` block, so these win in both themes. */
 :root,
@@ -904,4 +880,485 @@ a.seg-node:hover {
 .rn-comments form:not(:focus-within):not(:has([aria-expanded="true"])):has(.is-editor-empty)
   :is(button[aria-label^="Toggle"], button[aria-label="Add emoji"], .w-px) {
   display: none;
+}
+
+
+/* ── Design system ────────────────────────────────────────────────────────
+   PersonalDesignSystem (raiz-toff/PersonalDesignSystem v0.2.x) laid over the
+   site. It began as a preview behind ?ds=1; since 2026-11-21 the root layout
+   always sets html[data-ds], so these rules are the site's design. The
+   selector is kept so the layer stays easy to find and to lift out.
+   Step 1: surfaces, text, borders and fonts. Links, accents and decoration
+   come in later steps. */
+html[data-ds] {
+  --font-geist-sans: var(--font-figtree);
+  --font-geist-mono: var(--font-jetbrains-mono);
+  --background: #f8f8f6;
+  --foreground: #09090b;
+  --muted: #efefec;
+  --muted-foreground: #71717a;
+  --border: #e2e2de;
+  --color-fd-background: #f8f8f6;
+  --color-fd-foreground: #09090b;
+  --color-fd-card: #efefec;
+  --color-fd-card-foreground: #09090b;
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: #09090b;
+  --color-fd-muted: #efefec;
+  --color-fd-muted-foreground: #71717a;
+  --color-fd-secondary: #efefec;
+  --color-fd-secondary-foreground: #09090b;
+  --color-fd-border: #e2e2de;
+}
+html[data-ds].dark {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --muted: #18181b;
+  --muted-foreground: #8e8e98;
+  --border: #27272a;
+  --color-fd-background: #09090b;
+  --color-fd-foreground: #fafafa;
+  --color-fd-card: #18181b;
+  --color-fd-card-foreground: #fafafa;
+  --color-fd-popover: #18181b;
+  --color-fd-popover-foreground: #fafafa;
+  --color-fd-muted: #18181b;
+  --color-fd-muted-foreground: #8e8e98;
+  --color-fd-secondary: #18181b;
+  --color-fd-secondary-foreground: #fafafa;
+  --color-fd-border: #27272a;
+}
+
+/* Step 2: signals. Night for links, the primary action and focus; Saffron for
+   selected text; status lights on the Leaf, Saffron and Glacier ramps.
+   fumadocs' "accent" is a hover background, so it maps to the state layer,
+   never to Saffron (DESIGN.md, library adapter rule). */
+html[data-ds] {
+  --link: #0a71b1;
+  --ring: #348dcf;
+  --selection: #fece92;
+  --selection-foreground: #051220;
+  --led-green: #048233;
+  --led-amber: #db8f03;
+  --led-teal: #087988;
+  --color-fd-primary: #0a71b1;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-accent: color-mix(in srgb, #09090b 8%, transparent);
+  --color-fd-accent-foreground: #09090b;
+  --color-fd-ring: #348dcf;
+}
+html[data-ds].dark {
+  --link: #58a9e9;
+  --ring: #58a9e9;
+  --selection: #fece92;
+  --selection-foreground: #051220;
+  --led-green: #4cbc64;
+  --led-amber: #f2af54;
+  --led-teal: #4eb2c2;
+  --color-fd-primary: #58a9e9;
+  --color-fd-primary-foreground: #001324;
+  --color-fd-accent: color-mix(in srgb, #fafafa 8%, transparent);
+  --color-fd-accent-foreground: #fafafa;
+  --color-fd-ring: #58a9e9;
+}
+
+/* Step 2: links in running text are underlined in Night (DESIGN.md, links). */
+html[data-ds] .prose a:not([data-link-button], [class*="not-prose"], [class*="not-prose"] *, .not-content *):not(:is(h1, h2, h3, h4, h5, h6) a) {
+  color: var(--link);
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* Step 3: decoration out. The conductor stripe goes; the hatching stays. Monospace is for code
+   only, so labels move to Figtree. The navbar mark shows its real colours (the small tile file
+   under 32px) instead of being filled with the primary colour.
+   Owner's choices (2026-11-21), do not remove again: the coloured wire tips on the hatched
+   divider bands stay (his own detail, `stripe-divider` above), and the reading-progress strip
+   keeps the conductor colours. */
+html[data-ds] [data-conductor-stripe]:not(.reading-stripe) {
+  display: none;
+}
+html[data-ds] .font-mono:not(pre, pre *, code, code *, kbd, kbd *) {
+  font-family: var(--font-figtree), system-ui, sans-serif;
+  letter-spacing: 0;
+}
+html[data-ds] a[aria-label="Home"] > span[aria-hidden="true"] {
+  background: url(/favicon.svg) center / contain no-repeat !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+/* Step 4: project pages. Buttons look the same in any library: pill shape,
+   weight 700 (DESIGN.md, Components). Secondary buttons are a hairline on the
+   page, not a filled card. */
+html[data-ds] [data-link-button] {
+  border-radius: 9999px;
+  font-weight: 700;
+  padding-inline: 1.25rem;
+}
+html[data-ds] [data-link-button].border {
+  background: transparent;
+}
+
+/* Step 4: the MileWage cover is real app screens (Play Store screenshots from
+   the MileWage repo) instead of the pre-system pixel-art cover. Preview only:
+   the swap happens here, so production keeps the old file until approved. */
+html[data-ds] img:is([src*="covers/milewage.png"], [src*="covers%2Fmilewage.png"]) {
+  content: url(/blog/covers/milewage-app.png);
+}
+html[data-ds].dark img:is([src*="covers/milewage.png"], [src*="covers%2Fmilewage.png"]) {
+  content: url(/blog/covers/milewage-app-dark.png);
+}
+
+/* Step 4: the tunit cover is a Plotter drawing (one binary, four tests) in the
+   system's ink with one Saffron part, instead of the pre-system pixel nameplate. */
+html[data-ds] [data-nameplate="tunit"] {
+  background: #f8f8f6 url(/blog/covers/tunit-plotter.png) center / cover no-repeat !important;
+}
+html[data-ds].dark [data-nameplate="tunit"] {
+  background: #09090b url(/blog/covers/tunit-plotter-dark.png) center / cover no-repeat !important;
+}
+html[data-ds] [data-nameplate="tunit"] > * {
+  visibility: hidden;
+}
+
+/* Step 5a: one streamlined navbar (dev preview). Four plain links, search and
+   theme on every page; on phones the links move to a bottom tab bar. No
+   dropdowns, nothing hover-only, every target at least 44px. It replaces the
+   home header, the fumadocs header, the docs RN pill and the old phone bar. */
+.ds-nav { display: none; }
+html[data-ds] .ds-top {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: 56px;
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+}
+html[data-ds] { --fd-banner-height: 56px; }
+html[data-ds] .ds-top-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  /* Edge to edge, the same on every page (a centred box matched no page's column). The visible
+     logo and the visible theme icon sit the same --bar-edge from the screen edges; on docs pages
+     that edge lines up with the sidebar's items. The insets are the transparent space inside
+     the 44px targets: 3px beside the logo image, 24px beside the theme icon. */
+  --bar-edge: 20px;
+  padding: 0;
+}
+/* The insets live on the items, not the bar, so the grid's side columns stay equal and the
+   links stay truly centred. */
+html[data-ds] .ds-home { margin-left: calc(var(--bar-edge) - 3px); }
+html[data-ds] .ds-tools { margin-right: max(0px, calc(var(--bar-edge) - 24px)); }
+@media (min-width: 768px) { html[data-ds] .ds-top-inner { --bar-edge: 24px; } }
+html[data-ds] .ds-home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+html[data-ds] .ds-home img { height: 26px; width: auto; }
+html[data-ds] .ds-links { display: none; align-items: center; gap: 2px; margin-left: 8px; }
+html[data-ds] .ds-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  gap: 7px;
+  border-radius: 9999px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  transition: color 150ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms cubic-bezier(0.2, 0, 0, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+/* The same Lucide icons as the phone tabs, at 16px beside the label, in the full view only: the
+   zen view keeps the plain text links (owner's choice, 2026-11-21). */
+html[data-ds] .ds-link-icon { display: none; width: 16px; height: 16px; flex-shrink: 0; }
+html[data-ds][data-home-view="full"] .ds-link-icon { display: block; }
+html[data-ds] .ds-link:active { background: color-mix(in srgb, var(--foreground) 10%, transparent); }
+html[data-ds] .ds-link[aria-current="page"] { color: var(--foreground); }
+/* The pill (and its focus ring) is 36px; this keeps the touch target at 44px. */
+html[data-ds] .ds-link::before { content: ""; position: absolute; inset: -4px 0; }
+html[data-ds] .ds-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--link);
+}
+@media (hover: hover) {
+  html[data-ds] .ds-link:hover { color: var(--foreground); background: color-mix(in srgb, var(--foreground) 8%, transparent); }
+}
+html[data-ds] .ds-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 0; }
+html[data-ds] .ds-home:focus-visible,
+html[data-ds] .ds-tab:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+html[data-ds] .ds-tools { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+html[data-ds] .ds-tools > * { min-height: 44px; min-width: 44px; }
+
+/* Phone: bottom tabs within thumb reach, clear of the home indicator. */
+html[data-ds] .ds-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 60;
+  padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+  background: var(--background);
+  border-top: 1px solid var(--border);
+}
+html[data-ds] .ds-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-ds] .ds-tab:active { background: color-mix(in srgb, var(--foreground) 10%, transparent); }
+html[data-ds] .ds-tab-icon { width: 24px; height: 24px; }
+html[data-ds] .ds-tab[aria-current="page"] { color: var(--link); }
+@media (min-width: 640px) {
+  html[data-ds] .ds-links { display: flex; }
+  html[data-ds] .ds-tabs { display: none; }
+  /* Three columns: logo far left, links truly centred (equal side columns, whatever the logo
+     and tools measure), tools far right (owner's choice, 2026-11-21). */
+  html[data-ds] .ds-top-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  html[data-ds] .ds-home { justify-self: start; }
+  html[data-ds] .ds-links { margin-left: 0; }
+  html[data-ds] .ds-tools { justify-self: end; margin-left: 0; }
+}
+/* The tools sit at the screen edge: their tooltips open leftward instead of centred, so they
+   never run off screen. */
+html[data-ds] .ds-tools [role="tooltip"] { left: auto; right: 0; translate: none !important; transform: none; }
+/* The arrow sits under the centre of the 44px button the tooltip is anchored to. */
+html[data-ds] .ds-tools [role="tooltip"] > span[aria-hidden] { left: auto; right: 18px; translate: none !important; }
+/* One tooltip at a time: while the pointer is on one tool, the other tools' tooltips stay hidden
+   (a focused tool would otherwise show its tooltip beside the hovered one). */
+html[data-ds] .ds-tools:has(> :hover) > :not(:hover) [role="tooltip"] { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-ds] .ds-link { transition: none; }
+}
+
+/* Hide what the new bar replaces. */
+html[data-ds] body > div header.sticky.top-0:not(.ds-top),
+html[data-ds] #nd-nav,
+html[data-ds] [aria-label="Mobile bottom navigation"],
+html[data-ds] #nd-sidebar a[aria-label="Home"],
+html[data-ds] #nd-sidebar a[href="/docs"].rounded-full,
+html[data-ds] #nd-subnav a[aria-label="Home"],
+html[data-ds] #nd-subnav a[href="/docs"].rounded-full {
+  display: none !important;
+}
+@media (max-width: 639px) {
+  html[data-ds] body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  /* The docs "on this page" bar (fumadocs, fixed to bottom: 0) sits on top of the tab bar
+     (65px: 56px tab + 8px padding + 1px border) instead of under it, as one flat stack. */
+  html[data-ds] div.fixed:has(> div > #flux-layout-slot) {
+    bottom: calc(65px + env(safe-area-inset-bottom));
+    box-shadow: none;
+  }
+  html[data-ds] body:has(#flux-layout-slot) { padding-bottom: calc(128px + env(safe-area-inset-bottom)); }
+  /* Its second row (section switcher, GitHub, search, sidebar toggle, theme) repeats the top bar
+     and the tabs; the page list moves to the top bar's Pages button. */
+  html[data-ds] div.fixed:has(> div > #flux-layout-slot) > div:nth-child(2) { display: none; }
+  html[data-ds] body:has(button[aria-controls="nd-sidebar"]) .ds-pages { display: inline-flex; }
+  /* While the page list is open, the row comes back with only the section switcher
+     (Labs, Projects, CCNA Labs) at the foot of the list. */
+  html[data-ds] body:has(button[aria-controls="nd-sidebar"][aria-expanded="true"]) div.fixed:has(> div > #flux-layout-slot) > div:nth-child(2) { display: flex; }
+  html[data-ds] div.fixed:has(> div > #flux-layout-slot) > div:nth-child(2) > div:not(:first-child) { display: none; }
+  /* Overview pages have no "on this page" list: no empty strip either. */
+  html[data-ds] body:not(:has(button[aria-controls="nd-sidebar"][aria-expanded="true"])) div.fixed:has(> div > #flux-layout-slot:empty) { display: none; }
+  html[data-ds] div.fixed:has(> div > #flux-layout-slot) > div:first-child:has(> #flux-layout-slot:empty) { display: none; }
+  html[data-ds] body:has(#flux-layout-slot:empty) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+}
+/* The docs page list on phones: a solid page, not a blurred see-through layer. */
+html[data-ds] div.fixed:has(> div > #nd-sidebar) { background: var(--background); backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-ds] .ds-pages { display: none; align-items: center; justify-content: center; color: var(--muted-foreground); }
+html[data-ds] .ds-tools button { min-height: 44px; min-width: 44px; border-radius: 9999px; border-color: transparent; background-color: transparent; box-shadow: none; }
+html[data-ds] [data-nav-pill] { display: none !important; }
+
+/* Step 5b: fixes from the phone review. The aurora behind docs and blog pages is a blurred,
+   primary-tinted haze (blue once primary is Night); the system bans blur and decorative
+   backgrounds, so the page stays plain. Link buttons keep their own colours: filled is Night
+   with its foreground, outline is ink, neither underlined. */
+html[data-ds] body:has([data-fd-zone])::before,
+html[data-ds] body:has([data-fd-zone])::after { display: none; }
+html[data-ds] [data-link-button] { text-decoration: none; min-height: 44px; }
+html[data-ds] [data-link-button]:not(.border) { background: var(--color-fd-primary); color: var(--color-fd-primary-foreground); }
+html[data-ds] [data-link-button].border { color: var(--color-fd-foreground); border-color: var(--color-fd-border); }
+@media (hover: hover) {
+  html[data-ds] [data-link-button]:not(.border):hover { background: color-mix(in srgb, var(--color-fd-primary) 90%, var(--color-fd-foreground)); }
+  html[data-ds] [data-link-button].border:hover { background: var(--color-fd-accent); }
+}
+
+/* Step 5c: one line weight in the top bar tools. The search icon (24 grid at 16px), the view
+   switch (16 grid at 16px) and the Pages icon (24 grid at 20px) drew 1.33, 1.4-1.6 and 1.25px
+   lines; every stroke now renders at 1.5px whatever its grid. The filled theme icon is unchanged. */
+html[data-ds] .ds-tools svg :is(path, circle, rect, line, polyline) {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.5px;
+}
+/* The view switch drew in near-black (foreground at 80%) beside the grey search icon, which read
+   as heavier; it takes the search colour. */
+html[data-ds] .ds-tools button[aria-label^="Home page view"] { color: var(--muted-foreground); }
+
+/* Step 6a: the zen home, lighter. Each list keeps three rows (the rest stay one tap away behind
+   the section's "all" link), and on phones a row is only its name and date. */
+html[data-ds] .zen-extra { display: none; }
+html[data-ds] li:not(.zen-extra):not(:has(~ li:not(.zen-extra))) { border-bottom-width: 0; }
+@media (max-width: 639px) {
+  html[data-ds] .zen-desc { display: none; }
+}
+
+/* Step 6b: switching zen and full. While the other view loads, the page dims (a calm "working"
+   signal in place of a skeleton). When it arrives, the shared "home-view" ViewTransition in both
+   pages cross-fades: both fades start together (so the screen never dips to blank) and the new
+   page settles up 6px.
+   The group takes the new size at once, so neither snapshot stretches. */
+html[data-ds] #top { transition: opacity 150ms ease-out; }
+html[data-ds][data-home-switching] #top { opacity: 0.45; }
+::view-transition-group(.home-swap) { animation: none; }
+html[data-ds]::view-transition-old(.home-swap) { animation: 200ms ease-out both home-out; }
+html[data-ds]::view-transition-new(.home-swap) { animation: 280ms cubic-bezier(0.2, 0, 0, 1) both home-in; }
+html:not([data-ds])::view-transition-old(.home-swap),
+html:not([data-ds])::view-transition-new(.home-swap) { animation: none; }
+@keyframes home-out { to { opacity: 0; } }
+@keyframes home-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-ds] #top { transition: none; }
+  ::view-transition-old(.home-swap),
+  ::view-transition-new(.home-swap) { animation: none; }
+}
+
+/* ── Small details (2026-11-21) ───────────────────────────────────────────── */
+
+/* Reading progress: the conductor stripe pinned to the top, filled by scrolling (pure CSS). */
+/* Starts empty: if the scroll timeline is inactive (a page too short to scroll), it stays empty
+   instead of falling back to a full stripe. */
+.reading-stripe { position: fixed; inset-inline: 0; top: 0; z-index: 70; pointer-events: none; display: none; clip-path: inset(0 100% 0 0); }
+@supports (animation-timeline: scroll()) {
+  .reading-stripe { display: grid; animation: reading-fill linear both; animation-timeline: scroll(root block); }
+}
+@keyframes reading-fill { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* Handwritten "copied!" beside a copy button. */
+.copied-note { --copied-x: -50%; opacity: 0; transform: translate(var(--copied-x), 4px) rotate(-4deg); transition: opacity 150ms ease-out, transform 200ms ease-out; }
+.copied-note.is-shown { opacity: 1; transform: translate(var(--copied-x), 0) rotate(-4deg); }
+@media (prefers-reduced-motion: reduce) { .copied-note { transition: none; } }
+
+/* Lab steps: the step number is a button that ticks the step off. */
+.prose ol.lab-steps { list-style: none; padding-inline-start: 2.25rem; }
+.prose ol.lab-steps > li.lab-step { position: relative; padding-inline-start: 0; }
+.prose ol.lab-steps > li.lab-step::marker { content: none; }
+.lab-step-mark {
+  position: absolute; left: -2.25rem; top: 0.1rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.5rem; height: 1.5rem; border-radius: 9999px;
+  border: 1px solid var(--color-fd-border); background: var(--color-fd-card);
+  color: var(--color-fd-muted-foreground); font-size: 0.75rem; font-variant-numeric: tabular-nums; line-height: 1;
+  cursor: pointer; transition: background-color 150ms, color 150ms, border-color 150ms;
+}
+/* A 44px hit area around the 24px mark. */
+.lab-step-mark::after { content: ""; position: absolute; inset: -10px; }
+.lab-step-mark svg { width: 0.875rem; height: 0.875rem; }
+/* The mark holds both the number and the check; the list's script picks one by class. */
+.lab-step-mark .lab-step-check { display: none; }
+.lab-step.is-done > .lab-step-mark .lab-step-num { display: none; }
+.lab-step.is-done > .lab-step-mark .lab-step-check { display: block; }
+.lab-step.is-done > .lab-step-mark { background: var(--color-fd-primary); border-color: var(--color-fd-primary); color: var(--color-fd-primary-foreground); }
+.lab-step.is-done > :not(.lab-step-mark) { opacity: 0.6; }
+@media (hover: hover) { .lab-step-mark:hover { color: var(--color-fd-foreground); border-color: var(--color-fd-foreground); } }
+.lab-step-mark:focus-visible { outline: 2px solid var(--color-fd-ring); outline-offset: 2px; }
+
+/* Resume links download the PDF in place (components/resume-links.tsx). */
+a[data-resume-state="loading"] { cursor: progress; opacity: 0.6; }
+a[data-resume-state="error"]::after { content: " · try again"; font-size: 0.85em; color: var(--muted-foreground); }
+
+/* ── Keyboard and focus (audit, 2026-11-21) ────────────────────────────────── */
+
+/* The fixed bars must never cover what the keyboard or a section link scrolls to: the top bar
+   on every screen, the bottom tabs on phones, and the docs contents bar above them. */
+html[data-ds] { scroll-padding-top: 72px; scroll-padding-bottom: 96px; }
+@media (max-width: 639px) {
+  html[data-ds] { scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  html[data-ds]:has(#flux-layout-slot:not(:empty)) { scroll-padding-bottom: calc(144px + env(safe-area-inset-bottom)); }
+}
+/* The padding above already clears the top bar, so a section target only needs a little air on
+   top of it (the older per-element margins assumed no padding and stacked to 180px). */
+html[data-ds] [id],
+html[data-ds] :is(h1, h2, h3, h4, h5, h6) { scroll-margin-top: 1.5rem; }
+
+/* Phones: the closed docs page list is only faded out, so its links still took Tab stops.
+   Hidden from the keyboard and screen readers until it opens. */
+html[data-ds] div.fixed.pointer-events-none:has(> div > #nd-sidebar) { visibility: hidden; }
+
+/* Scrollable blocks (wide code, wide tables) take keyboard focus so arrow keys can scroll them;
+   they get the same ring as every other control. */
+html[data-ds] :is(pre, div, table):is([class*="overflow-auto"], [class*="overflow-x-auto"]):focus-visible,
+html[data-ds] pre:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Heading link buttons are invisible until hover; keyboard focus shows them too. */
+html[data-ds] :is(h1, h2, h3, h4, h5, h6) :is(a, button):focus-visible { opacity: 1; }
+
+/* Zen home: sections that read as sections (owner's choice, option B, 2026-11-21). The list was
+   a wall of equal rows; the section titles are heavier, and the hatched bands between sections
+   are taller and drawn darker so each one marks a clear break. */
+html[data-ds] .zen-home {
+  /* The owner's two dials for the bands between sections: the line colour and how strong it is. */
+  --zen-hatch-color: var(--foreground);
+  --zen-hatch-opacity: 15%; /* owner's pick, 2026-11-21: neutral at 15% (he tried 80% and rejected it) */
+}
+html[data-ds] .zen-home [data-slot="panel"][id] > header h2 { font-weight: 600; }
+html[data-ds] .zen-home .stripe-divider { height: 44px; }
+html[data-ds] .zen-home .stripe-divider::before {
+  --pattern-foreground: color-mix(in srgb, var(--zen-hatch-color) var(--zen-hatch-opacity), transparent);
+}
+
+/* Section colour (owner's request, 2026-11-21). Each docs section has its own colour (Labs
+   amber, Projects blue, CCNA Labs cyan; `--section-color` from components/docs/section-theme.tsx).
+   It shows as ONE soft glow in the page's top-left corner. The top bar and the docs layout both
+   paint the same gradient with `background-attachment: fixed`, so it is measured from the
+   screen, not from each box: the glow runs across the two without a seam and fades to nothing
+   before it reaches the sidebar's right edge or the fold. No blur, no hard edge. Desktop only;
+   pages without a section colour get no glow. The old page-wide aurora stays off. */
+@media (min-width: 768px) {
+  html[data-ds] {
+    --section-glow: radial-gradient(
+      ellipse 440px 420px at 0 0,
+      color-mix(in oklab, var(--section-color, transparent) 15%, transparent) 0%,
+      color-mix(in oklab, var(--section-color, transparent) 9%, transparent) 30%,
+      color-mix(in oklab, var(--section-color, transparent) 4%, transparent) 58%,
+      color-mix(in oklab, var(--section-color, transparent) 1%, transparent) 82%,
+      transparent 100%
+    );
+  }
+  /* Painted on the top bar and on the docs layout itself (not on the sidebar box), so the glow
+     also fills the gap between the sidebar and the content card; the card covers the rest. */
+  html[data-ds] .ds-top,
+  html[data-ds] #fd-spacious-layout {
+    background-image: var(--section-glow);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+  }
 }

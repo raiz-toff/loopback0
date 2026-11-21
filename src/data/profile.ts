@@ -6,12 +6,14 @@ export const identity = {
   // A headline (target role plus the credential behind it), not a job title held.
   role: "CCNA · Network Support & NOC",
   location: "Toronto, Canada",
+  // Google Maps, the city of Toronto (a city-level place, never a street address).
+  locationUrl: "https://maps.app.goo.gl/3Ez7DL1N6Hgpd1Sp8",
   origin: "Kathmandu, Nepal",
   timeZone: "America/Toronto",
   status: "",
   // Email: CONTACT_EMAIL env var, served by POST /api/contact on click. No phone on the public site.
   flipSentences: [
-    "Depot diagnostics by day. Enterprise labs by night.",
+    "I test hardware at work and run a Cisco lab at home.",
     "CCNA · CCST certified · Toronto.",
   ],
   // Short teaser for the homepage panel. The full narrative lives at /story.
@@ -29,11 +31,11 @@ export type StoryChapter = {
 export const story: StoryChapter[] = [
   {
     id: "foundation",
-    title: "The Foundation",
+    title: "Board Repair in Kathmandu",
     paragraphs: [
-      "My start in IT wasn't with simulators. It was with a multimeter and a soldering iron in Kathmandu, where I spent 10 months at Kantipur Technical Institute learning chip-level repair. At first, just prying open a customer's laptop case scared me. I was always worried about snapping a ribbon cable.",
-      "Diagnosing a dead board meant relying entirely on PDF schematics. You can't guess how power flows through a circuit; you trace the voltage with a multimeter until you find the point where it drops.",
-      "We worked on real customer laptops, not practice kits. After a repair, either the board powered on, or it stayed dead on the mat.",
+      "I started in IT with a multimeter and a soldering iron in Kathmandu, where I spent 10 months at Kantipur Technical Institute learning chip-level repair. At first, just prying open a customer's laptop case scared me. I was always worried about snapping a ribbon cable.",
+      "To diagnose a dead board I followed the PDF schematic and traced the voltage with a multimeter until I found the point where it dropped.",
+      "We worked on practice kits and on real customer laptops. My blood used to pump whenever I was on a customer's board. After a repair, either the board powered on, or it stayed dead on the mat.",
     ],
   },
   {
@@ -50,7 +52,7 @@ export const story: StoryChapter[] = [
     paragraphs: [
       "In September 2023 I moved to Toronto for the networking diploma at Canadore College. The coursework gave me the theory, but I knew I needed brute-force repetition to pass the CCNA.",
       "I couldn't afford physical Catalyst switches back then, so I installed Proxmox on an old decommissioned desktop and ran everything virtually. For the CCNA I studied 19 days straight, 10 to 12 hours a day, and completed over 300 lab topologies. I passed on the first attempt.",
-      "The lab has grown since. A MikroTik hAP ax2 and a Cisco Catalyst 3560-CX now sit in front of the Proxmox host, which runs EVE-NG, Cisco CML, GitLab, and Zabbix with Grafana. I break and rebuild topologies on it, and the ones I finish writing up go into my lab notes.",
+      "The lab has grown since. A MikroTik hAP ax2 and a Cisco Catalyst 3560-CX now sit in front of the Proxmox host, which runs EVE-NG, Cisco CML, GitLab, and Prometheus with Grafana. I break and rebuild topologies on it, and the ones I finish writing up go into my lab notes.",
       "By day, I work the depot floor at Geek Squad City in Brampton as a product tester. It's high-volume hardware triage: diagnostics across Windows, macOS, Android and iOS, then QA checks before a device is recertified.",
     ],
   },
@@ -72,8 +74,8 @@ export const workshopPhotos: { src: string; alt: string; caption: string }[] = [
 ];
 
 export const links = {
-  // The docs merged into this site — lab notes live at /docs now.
-  labs: "/docs",
+  // The docs merged into this site. Lab notes live at /docs/labs (the /docs hub is retired).
+  labs: "/docs/labs",
   projects: "/docs/projects",
   blog: "/blog",
   github: "https://github.com/raiz-toff",
@@ -81,7 +83,6 @@ export const links = {
   credly: "https://www.credly.com/users/rajkumarneupane",
   gallery: "/gallery",
   resume: "/resume",
-  resumeHtml: "/resume",
 };
 
 export const socialLinks: { name: string; handle: string; href: string }[] = [
@@ -110,7 +111,7 @@ export type ExperiencePosition = {
   /** Shown verbatim, so the narrative periods stay intact. */
   period: string;
   employmentType?: string;
-  kind: "server" | "grad" | "briefcase" | "wrench" | "tester";
+  kind: "server" | "grad" | "briefcase" | "wrench" | "tester" | "scooter" | "handshake" | "clipboard" | "chip";
   notes: string[];
   skills?: string[];
   /** Projects that came out of this role, linked to their overview page. */
@@ -141,15 +142,15 @@ export const experience: ExperienceCompany[] = [
     positions: [
       {
         title: "Product Tester (Hardware Diagnostics & QA)",
-        period: "August 2026 — present",
+        period: "Aug 2026 — present",
         employmentType: "Contract (6-Month)",
         kind: "tester",
         expanded: true,
         notes: [
-          "Diagnose, test, and troubleshoot hardware and software issues across diverse consumer electronics including computers, smartphones, tablets, and smart home network devices.",
-          "Perform operating system diagnostics and cross-platform troubleshooting on Windows, macOS, Android, and iOS environments.",
-          "Implement data sanitation procedures, performing secure factory resets and data wipes in strict compliance with PIPEDA privacy regulations.",
-          "Conduct component-level replacements, upgrades, and diagnostic hardware testing; record root-cause failure codes in the service-order system before devices are recertified.",
+          "Diagnose, test and troubleshoot hardware and software faults on computers, smartphones, tablets and smart home network devices.",
+          "Run operating system diagnostics on Windows, macOS, Android and iOS.",
+          "Run secure factory resets and data wipes that meet PIPEDA privacy rules.",
+          "Replace and upgrade components, test the hardware, and record root-cause failure codes in the service-order system before a device is recertified.",
         ],
         skills: [
           "Hardware Diagnostics",
@@ -165,6 +166,8 @@ export const experience: ExperienceCompany[] = [
   {
     id: "home-lab",
     org: "Home Lab",
+    // The owner's own RN mark (the square tile the browser tab uses): the lab is his own operation.
+    logo: "/favicon.svg",
     where: "Toronto",
     current: true,
     positions: [
@@ -175,7 +178,7 @@ export const experience: ExperienceCompany[] = [
         kind: "server",
         expanded: false,
         notes: [
-          "Proxmox VE host running EVE-NG, Cisco CML, GitLab, and Zabbix with Grafana, behind a MikroTik hAP ax2 and a Cisco Catalyst 3560-CX.",
+          "Proxmox VE host running EVE-NG, Cisco CML, GitLab, and Prometheus with Grafana, behind a MikroTik hAP ax2 and a Cisco Catalyst 3560-CX.",
           "Lab configs versioned in a local GitLab instance with CI/CD pipelines.",
         ],
         projects: [
@@ -191,7 +194,7 @@ export const experience: ExperienceCompany[] = [
           "EVE-NG",
           "Cisco CML",
           "GitLab CI/CD",
-          "Zabbix",
+          "Prometheus",
           "Grafana",
         ],
       },
@@ -200,13 +203,14 @@ export const experience: ExperienceCompany[] = [
   {
     id: "doordash",
     org: "DoorDash",
+    logo: "/img/doordash-logo.svg",
     where: "Greater Toronto Area",
     positions: [
       {
         title: "Delivery Driver",
         period: "2025 — 2026",
         employmentType: "Independent contractor",
-        kind: "briefcase",
+        kind: "scooter",
         notes: [
           "Completed 8,000+ deliveries across the GTA while job-searching after graduation.",
           "Built Comma to replace spreadsheet tracking of shifts, dead miles, expenses, and HST set-asides; used it daily for six months.",
@@ -245,7 +249,7 @@ export const experience: ExperienceCompany[] = [
         employmentType: "Diploma",
         kind: "grad",
         notes: [
-          "Routing & switching from Packet Tracer through real racks — CST 115, 215, 250.",
+          "Routing and switching, from Packet Tracer to real racks (CST 115, 215, 250).",
           "Windows Server, Active Directory, and Linux administration coursework.",
         ],
         skills: [
@@ -260,7 +264,7 @@ export const experience: ExperienceCompany[] = [
         title: "Peer Technical Mentor (Volunteer)",
         period: "Oct 2023 — Apr 2025",
         employmentType: "Volunteer",
-        kind: "grad",
+        kind: "handshake",
         notes: [
           "Walked classmates through VLAN segmentation, OSPF, STP convergence, and ACLs on the physical Cisco racks.",
           "Helped with VMware and VirtualBox setups, Linux server administration, and Windows Server configuration.",
@@ -272,15 +276,16 @@ export const experience: ExperienceCompany[] = [
   {
     id: "nepamed",
     org: "Nepamed Healthcare",
+    logo: "/img/nepamed-logo.svg",
     where: "Kathmandu",
     positions: [
       {
         title: "Operations Coordinator",
         period: "Sep 2022 — Aug 2023",
         employmentType: "Full-time",
-        kind: "briefcase",
+        kind: "clipboard",
         notes: [
-          "Coordinated regional logistics and supply chain workflows.",
+          "Coordinated regional logistics and supply chain operations.",
         ],
         skills: ["Logistics", "Supply Chain", "Operations"],
       },
@@ -297,7 +302,7 @@ export const experience: ExperienceCompany[] = [
         title: "Chip-Level Repair Technician (Trainee)",
         period: "2021 — 2022 · 10 months",
         employmentType: "Trainee",
-        kind: "wrench",
+        kind: "chip",
         notes: [
           "Performed component-level soldering and hardware diagnostics on dead motherboards.",
           "Used PDF schematics to trace voltage drops and isolate power faults across circuits.",
@@ -421,7 +426,7 @@ export const topoNodes: TopoNode[] = [
   { id: "eve", label: "EVE-NG", kind: "vm", detail: "Multi-vendor topologies", x: 800, y: 48 },
   { id: "cml", label: "Cisco CML", kind: "vm", detail: "CCNA prep, automated provisioning", x: 820, y: 150 },
   { id: "git", label: "GitLab", kind: "vm", detail: "Local CI/CD, lab configs as code", x: 800, y: 252 },
-  { id: "mon", label: "Zabbix + Grafana", kind: "endpoint", detail: "Infrastructure monitoring and alerting", x: 610, y: 268 },
+  { id: "mon", label: "Prometheus + Grafana", kind: "endpoint", detail: "Infrastructure monitoring and alerting", x: 610, y: 268 },
 ];
 
 export const topoLinks: TopoLink[] = [
@@ -445,35 +450,35 @@ export type LogEntry = {
 
 export const labLog: LogEntry[] = [
   {
-    date: "jan 2026",
+    date: "Jan 2026",
     title: "Inter-VLAN routing",
-    blurb: "Traditional router-on-a-stick, both verified end to end with passing pings.",
+    blurb: "A port per VLAN, then router-on-a-stick, both verified with pings.",
     href: "/docs/labs/vlan-labs/intervlan-routing",
     image: "/img/lab-log/intervlan-routing.svg",
   },
   {
-    date: "nov 2025",
+    date: "Nov 2025",
     title: "Access port VLANs",
     blurb: "VLANs configured on a Cisco 2960, access ports assigned, segmentation verified.",
     href: "/docs/labs/vlan-labs/access-vlan",
     image: "/img/lab-log/access-vlan.png",
   },
   {
-    date: "jan 2026",
+    date: "Jan 2026",
     title: "CDP & LLDP across vendors",
     blurb: "Discovery protocols traced across Cisco and non-Cisco gear in EVE-NG.",
     href: "/docs/labs/multi-vendor",
     image: "/img/lab-log/multi-vendor.jpg",
   },
   {
-    date: "feb 2026",
-    title: "PowerShell remoting at scale",
-    blurb: "Software deployed to domain-joined hosts; AD user lifecycle scripted end to end.",
+    date: "Feb 2026",
+    title: "Software deployment with PowerShell",
+    blurb: "Installs pushed from a domain controller to member PCs with remoting and silent installers.",
     href: "/docs/labs/windows-powershell/centralized-deployment",
     image: "/img/lab-log/remoting.jpg",
   },
   {
-    date: "dec 2025",
+    date: "Dec 2025",
     title: "Router-on-a-stick",
     blurb: "802.1Q subinterfaces routing between VLANs over a single trunk.",
     href: "/docs/labs/office-setup",
@@ -500,7 +505,7 @@ export const techStack: StackItem[] = [
   { name: "Windows Server", role: "ad ds · gpo · dhcp", href: "https://www.microsoft.com/en-us/windows-server" },
   { name: "Python", role: "scripting", href: "https://www.python.org/" },
   { name: "PowerShell", role: "ad · remoting", href: "https://learn.microsoft.com/en-us/powershell/" },
-  { name: "Zabbix", role: "monitoring", href: "https://www.zabbix.com/" },
+  { name: "Prometheus", role: "monitoring", href: "https://prometheus.io/" },
   { name: "Grafana", role: "dashboards", href: "https://grafana.com/" },
   { name: "Docker", role: "containers", href: "https://www.docker.com/" },
   { name: "Git / GitLab", role: "configs as code", href: "https://about.gitlab.com/" },
@@ -513,7 +518,10 @@ export type Project = {
   stack: string;
   description: string;
   source?: string;
+  /** The project's documentation; may be its own site. */
   docs?: string;
+  /** The project's page on this site, for in-site links (falls back to `docs`). */
+  page?: string;
 };
 
 export const projects: Project[] = [
@@ -524,7 +532,8 @@ export const projects: Project[] = [
     description:
       "A declarative network topology compiler. Compiles YAML network descriptions into self-contained, interactive HTML diagrams and SVG components.",
     source: "https://github.com/raiz-toff/Marrow",
-    docs: "/docs/projects/marrow",
+    docs: "https://marrowdiagram.vercel.app/",
+    page: "/docs/projects/marrow",
   },
   {
     name: "MileWage",

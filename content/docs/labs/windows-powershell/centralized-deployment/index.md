@@ -5,13 +5,27 @@ sidebar:
   label: Centralized Deployment
   order: 5
 ---
+## Before you begin
 
+- **Platform:** one Windows Server 2016 domain controller and two Windows 10 PCs in Oracle VM VirtualBox.
+- **Domain:** all three machines belong to the domain `Rajkumar.com`.
+- **Account:** a domain account with administrator rights on both PCs.
 
-![Network Layout Diagram](images/image1.png)
+## Topology and addressing
 
-## Automated deployment script
+![The server at 10.3.1.1 with Host A PC1 at 10.3.1.2 and Host B PC2 at 10.3.1.3 in the domain Rajkumar.com](images/image2.png)
 
-1. Review the installation script. The script copies binaries to the target `C:\Temp` directory and executes them silently.
+| Machine | Role              | IP address |
+| ------- | ----------------- | ---------- |
+| Server  | Domain controller | `10.3.1.1` |
+| PC1     | Workstation       | `10.3.1.2` |
+| PC2     | Workstation       | `10.3.1.3` |
+
+> **Note:** The three machines share one VirtualBox internal network, `10.3.1.0/24`.
+
+## Script
+
+The script copies each installer to `C:\Temp` on a workstation, runs it silently, then deletes the copy.
 
 ```powershell
 $HostsList = Get-Content "C:\Remote Install\livepc.txt"
@@ -42,28 +56,47 @@ foreach ($Machine in $HostsList) {
 }
 ```
 
-## Deployment steps
+## Run the script
 
-1. Check the initial state of the target workstations. Verify the existence of the `C:\Temp` directory.
+1. On the server, put both installers and the host list in `C:\Remote Install`. Write one workstation name on each line of `livepc.txt`.
 
-   ![PC1 Temp Folder Check](images/image4.png)
-   ![PC2 Temp Folder Check](images/image5.png)
+   ![The Remote Install folder with the WinRAR installer, the AnyDesk installer and livepc.txt](images/image3.png)
 
-1. Enable Windows Remote Management (WinRM) on all target workstations. Execute the command in an elevated PowerShell session.
+1. Check for the `C:\Temp` folder on each workstation. PC1 has the folder and PC2 does not, so the script creates it on PC2.
+
+   ![The C drive on PC1, with a Temp folder](images/image4.png)
+   ![The C drive on PC2, with no Temp folder](images/image5.png)
+
+1. On each workstation, enable Windows Remote Management in an elevated PowerShell session.
 
    ```powershell
    Enable-PSRemoting -Force
    ```
 
-   ![WinRM Verification](images/image6.png)
-   ![Service Initialization](images/image7.png)
+1. Run the script on the server. Read the console output for each workstation.
 
-1. Execute the deployment script from the Domain Controller. Verify the console output for each target workstation.
+   ![The script reports that the path exists on PC1, copies the files and starts the installation](images/image6.png)
 
-   ![PC1 Installation Details](images/image8.png)
-   ![PC2 Installation Details](images/image9.png)
+## Verify
 
-1. Log in to the target workstations. Open the **Control Panel**.
-1. Verify the applications appear in the installed programs list.
+1. While the script runs, open `C:\Temp` on a workstation.
 
-   ![Successful Setup Control Panel](images/image10.png)
+   Expected result: the folder holds both installers.
+
+   ![The Temp folder on a workstation with the AnyDesk and WinRAR installers](images/image9.png)
+
+1. When the script ends, open `C:\Temp` again.
+
+   Expected result: the folder is empty. The script deletes the installers after it runs them.
+
+   ![The Temp folder on a workstation, empty after the installation](images/image8.png)
+
+1. Open **Control Panel > Programs and Features** on each workstation.
+
+   Expected result: WinRAR and AnyDesk are in the list of installed programs.
+
+## Troubleshoot
+
+- **`Invoke-Command` fails on a workstation:** run `Test-WSMan` with its name from the server. If it fails, run `Enable-PSRemoting -Force` on the workstation.
+- **The copy fails with an access error:** the account needs administrator rights on the workstation to open `\\<name>\c$`.
+- **A workstation is skipped:** check its name in `livepc.txt`. Run `Test-Connection` with that name.

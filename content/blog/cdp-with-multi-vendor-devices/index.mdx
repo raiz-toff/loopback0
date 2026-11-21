@@ -10,15 +10,15 @@ tags:
 draft: false
 ---
 
-## Overview
+## CDP is Cisco-only by habit, not by design
 
-The Cisco Discovery Protocol (CDP) advertises information about directly connected devices in Cisco networks. It shares details such as platform type, software version, and IP addressing. Although industry documentation describes CDP as a Cisco-only protocol, this restriction primarily stems from vendor implementation and operational practices rather than protocol design.
+Cisco Discovery Protocol (CDP) tells a directly connected neighbour a device's platform, software version and IP addressing. Documentation calls it a Cisco-only protocol. That limit comes from which vendors implement it and how networks are run, not from the protocol design.
 
-Non-Cisco devices or Linux systems capable of decoding Ethernet frames can potentially read CDP advertisements. They can also transmit CDP frames that Cisco devices accept. This functionality presents a potential Layer 2 security concern due to the detailed network information CDP exposes. Technical barriers to non-Cisco participation are minimal. The primary limitations are a lack of native support and Cisco-specific enforcement mechanisms.
+Any device that can decode Ethernet frames can read CDP advertisements, and that includes a Linux host. It can also send CDP frames that a Cisco device accepts. Little stands in the way: other vendors do not ship native CDP support, and Cisco has some enforcement features of its own.
 
-This post examines CDP from a protocol and security perspective. It analyzes whether the security of CDP relies on technical controls, vendor boundaries, or best-practice configurations such as disabling CDP on untrusted interfaces.
+CDP gives away a lot about the network, so this is a Layer 2 security risk. The usual control is to turn CDP off on untrusted interfaces. I ran CDP and LLDP side by side across vendors in the [multi-vendor lab](/docs/labs/multi-vendor).
 
-### Scenario
+### Who can read a CDP frame
 ```mermaid
 flowchart TD
     A["Cisco Switch A<br>(CDP Enabled)"]:::cisco

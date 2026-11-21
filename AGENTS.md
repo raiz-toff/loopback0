@@ -28,6 +28,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - This repo is PUBLIC. Never commit phone numbers, home address, resumes, or secrets. Personal files live in the gitignored `/private/` folder.
 - `gitConfig` in `src/lib/shared.ts` drives every "Edit on GitHub" / "Report an issue" link.
 
+# Agent guides: one file per kind of task
+
+- Rules for one kind of task live in `agents/`, not in this file. Start at `agents/README.md`: it shows the tree and says which file to read.
+- Before you write or edit a lab guide, read `agents/lab-guides.md`. It holds the owner's choices and the lab layout.
+- Do not add task rules to this file. Add or edit a guide in `agents/`, then list it in the index.
+- `agents/` is for every tool. Do not put a guide in a tool's own folder, such as `.claude/`.
+- Each tool's entry file (`CLAUDE.md`, `GEMINI.md`) only loads this file. Keep it to that one line.
+
 # Landing pages: the first screen is the pitch
 
 Links shared on social sites open on the shared URL, usually in a phone's in-app browser. The home page (`/`) is not shared, so it is not a landing page.

@@ -22,6 +22,8 @@ export type ShareMenuProps = {
   align?: "start" | "end";
   triggerClassName?: string;
   iconOnly?: boolean;
+  /** The trigger's tooltip and accessible name. */
+  label?: string;
 };
 
 const itemClass =
@@ -35,6 +37,7 @@ export default function ShareMenu({
   align = "end",
   triggerClassName,
   iconOnly,
+  label = "Share this page",
 }: ShareMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -86,10 +89,10 @@ export default function ShareMenu({
 
   return (
     <div ref={rootRef} className="relative">
-      <Tooltip label="Share this page" side="top" className={iconOnly ? undefined : "contents"}>
+      <Tooltip label={label} side="top" className={iconOnly ? undefined : "contents"}>
       <button
         type="button"
-        aria-label="Share this page"
+        aria-label={label}
         aria-expanded={isOpen}
         onClick={() => {
           click();

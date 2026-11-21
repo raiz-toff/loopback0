@@ -23,7 +23,7 @@ const GROUPS: { label: string; index: string; names: string[] }[] = [
     names: [
       "Python",
       "PowerShell",
-      "Zabbix",
+      "Prometheus",
       "Grafana",
       "Docker",
       "Git / GitLab",

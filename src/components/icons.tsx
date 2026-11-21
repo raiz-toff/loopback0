@@ -36,6 +36,64 @@ export function BriefcaseIcon(props: IconProps) {
   );
 }
 
+/** A motor scooter (Lucide "moped"), for delivery work. */
+export function ScooterIcon(props: IconProps) {
+  return (
+    <LucideIcon {...props}>
+      <path d="m18.16 14.12-2.927-8.447A1 1 0 0 0 14.288 5H13" />
+      <path d="M19 10a7 7 0 0 0-6.928 6" />
+      <path d="M2 10h5.5a3 3 0 0 1 2.747 1.795l1.669 3.803A1 1 0 0 1 11.01 17H8" />
+      <circle cx="19" cy="17" r="3" />
+      <circle cx="5" cy="17" r="3" />
+    </LucideIcon>
+  );
+}
+
+/** A handshake (Lucide "handshake"), for mentoring and volunteer work. */
+export function HandshakeIcon(props: IconProps) {
+  return (
+    <LucideIcon {...props}>
+      <path d="m11 17 2 2a1 1 0 1 0 3-3" />
+      <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" />
+      <path d="m21 3 1 11h-2" />
+      <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" />
+      <path d="M3 4h8" />
+    </LucideIcon>
+  );
+}
+
+/** A clipboard with a checklist (Lucide "clipboard-list"), for operations work. */
+export function ClipboardListIcon(props: IconProps) {
+  return (
+    <LucideIcon {...props}>
+      <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+      <path data-list-line="" d="M12 11h4" />
+      <path data-list-line="" d="M12 16h4" />
+      <path d="M8 11h.01" />
+      <path d="M8 16h.01" />
+    </LucideIcon>
+  );
+}
+
+/** A circuit chip (Lucide "microchip"), for board-level repair. */
+export function ChipIcon(props: IconProps) {
+  return (
+    <LucideIcon {...props}>
+      <path d="M10 12h4" />
+      <path d="M10 17h4" />
+      <path d="M10 7h4" />
+      <path d="M18 12h2" />
+      <path d="M18 18h2" />
+      <path d="M18 6h2" />
+      <path d="M4 12h2" />
+      <path d="M4 18h2" />
+      <path d="M4 6h2" />
+      <rect x="6" y="2" width="12" height="20" rx="2" />
+    </LucideIcon>
+  );
+}
+
 export function MapPinIcon(props: IconProps) {
   return (
     <LucideIcon {...props}>
@@ -128,8 +186,8 @@ export function ServerIcon(props: IconProps) {
     <LucideIcon {...props}>
       <rect width="20" height="8" x="2" y="2" rx="2" ry="2" />
       <rect width="20" height="8" x="2" y="14" rx="2" ry="2" />
-      <line x1="6" x2="6.01" y1="6" y2="6" />
-      <line x1="6" x2="6.01" y1="18" y2="18" />
+      <line data-led="" x1="6" x2="6.01" y1="6" y2="6" />
+      <line data-led="" x1="6" x2="6.01" y1="18" y2="18" />
     </LucideIcon>
   );
 }

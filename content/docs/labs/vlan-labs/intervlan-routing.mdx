@@ -1,6 +1,6 @@
 ---
-title: Inter-VLan Routing
-description: Implementing and verifying Inter-VLAN routing using traditional and Router-on-a-Stick methods.
+title: Inter-VLAN Routing
+description: "Route between VLANs two ways: one router interface per VLAN, then router-on-a-stick."
 date: 2026-01-06T11:00:36.000Z
 draft: false
 image: "./images/intervlan-image.png"
@@ -19,273 +19,284 @@ tags:
   - PacketTracer
 categories:
   - Networking
-timeline:
-  - date: "2026-01-04"
-    title: "Phase 1: Lab Planning & Topology Design"
-    summary: "Designed the network topology on draw.io and identified the required VLANs, subnets, and devices."
-    steps:
-      - "Identified 3 VLANs needed: Management, Sales, Engineering"
-      - "Planned IP addressing scheme for each VLAN subnet"
-      - "Drew topology in draw.io with 2 switches and 1 router"
-    tags: ["planning", "topology"]
-  - date: "2026-01-05"
-    title: "Phase 2: Switch Configuration & VLAN Setup"
-    summary: "Configured VLANs on both switches and set up trunk links between them."
-    steps:
-      - "Created VLANs 10, 20, 30 on both switches"
-      - "Assigned access ports to respective VLANs"
-      - "Configured 802.1Q trunk between Switch1 and Switch2"
-      - "Verified VLAN database with show vlan brief"
-    tags: ["switching", "vlan", "trunk"]
-  - date: "2026-01-06"
-    title: "Phase 3: Router-on-a-Stick Configuration"
-    summary: "Configured sub-interfaces on the router for inter-VLAN routing."
-    steps:
-      - "Created sub-interfaces G0/0.10, G0/0.20, G0/0.30"
-      - "Assigned IP gateway addresses to each sub-interface"
-      - "Enabled 802.1Q encapsulation on each sub-interface"
-      - "Verified routing table with show ip route"
-    tags: ["routing", "roas", "cisco"]
-  - date: "2026-01-06"
-    title: "Phase 4: Testing & Verification"
-    summary: "End-to-end connectivity testing between all VLANs."
-    steps:
-      - "Pinged from VLAN 10 host to VLAN 20 host - SUCCESS"
-      - "Pinged from VLAN 20 host to VLAN 30 host - SUCCESS"
-      - "Verified ARP tables on all devices"
-      - "Captured traffic to confirm 802.1Q tagging"
-      - "Documented final configuration"
-    tags: ["testing", "verification"]
 ---
-## Stage 1: Initial switch setup
+## Before you begin
 
-1. Reset all switches and routers to the factory default state.
-1. Run `show vlan brief` to verify the VLAN database. Ensure only default VLANs exist.
+- **Platform:** one router, one Layer 3 switch and two access switches in Cisco Packet Tracer.
+- **Hosts:** six PCs, three on SW1 and three on SW3.
+- **Start state:** reset every switch and the router to the factory default.
+- **Check:** run `show vlan brief` on each switch. Only the default VLANs must exist.
 
-### Switch configuration
+## Topology and addressing
 
-1. Run `show interfaces switchport` to check the default switchport settings.
-1. Configure trunk links between the switches.
+| Device | Connects to   | VLAN       | IP address    |
+| ------ | ------------- | ---------- | ------------- |
+| ENG1   | SW1 `Fa0/1`   | 10 (ENG)   | `10.10.10.10` |
+| ENG2   | SW1 `Fa0/2`   | 10 (ENG)   | `10.10.10.11` |
+| SALES3 | SW1 `Fa0/3`   | 20 (SALES) | `10.10.20.12` |
+| SALES1 | SW3 `Fa0/1`   | 20 (SALES) | `10.10.20.10` |
+| SALES2 | SW3 `Fa0/2`   | 20 (SALES) | `10.10.20.11` |
+| ENG3   | SW3 `Fa0/3`   | 10 (ENG)   | `10.10.10.12` |
 
-   ```bash
-   interface Gi0/1
-   switchport mode trunk
-   switchport trunk native vlan 199
-   ```
+| Link         | From        | To          |
+| ------------ | ----------- | ----------- |
+| Trunk        | SW1 `Gi0/1` | SW2 `Gi0/1` |
+| Trunk        | SW2 `Gi0/2` | SW3 `Gi0/2` |
+| To R1        | SW2 `Fa0/1` | R1 `Fa0/0`  |
+| To R1        | SW2 `Fa0/2` | R1 `Fa0/1`  |
 
-1. Configure VTP on the switches. Set SW1 as the server, SW2 as transparent, and SW3 as client.
+> **Note:** The gateways are `10.10.10.1` for ENG and `10.10.20.1` for SALES. Every subnet uses the mask `255.255.255.0`.
 
-   **On SW1:**
+## Task 1: Configure the trunks, VTP and VLANs
 
-   ```bash
-   vtp mode server
-   vtp domain FLACKBOX
-   ```
-
-   **On SW2:**
-
-   ```bash
-   vtp mode transparent
-   vtp domain FLACKBOX
-   ```
-
-   **On SW3:**
+1. Configure the trunk on SW1. Use VLAN 199 as the native VLAN.
 
    ```bash
-   vtp mode client
-   vtp domain FLACKBOX
+   SW1(config)# interface gi0/1
+   SW1(config-if)# switchport mode trunk
+   SW1(config-if)# switchport trunk native vlan 199
+   SW1(config-if)# exit
    ```
 
-1. Create VLANs on the VTP server (SW1).
+1. Configure both trunks on SW2. A Layer 3 switch needs the encapsulation command first.
 
    ```bash
-   vlan 10
-   name ENG
-   vlan 20
-   name SALES
-   vlan 199
-   name NATIVE
+   SW2(config)# interface range gi0/1 - 2
+   SW2(config-if-range)# switchport trunk encapsulation dot1q
+   SW2(config-if-range)# switchport mode trunk
+   SW2(config-if-range)# switchport trunk native vlan 199
+   SW2(config-if-range)# exit
    ```
 
-1. Verify the VLAN propagation. Ensure VLANs automatically sync to SW3. Ensure SW2 remains unchanged.
-1. Set the trunk native VLAN on all trunk ports for security.
+1. Configure the trunk on SW3.
 
    ```bash
-   switchport trunk native vlan 199
+   SW3(config)# interface gi0/2
+   SW3(config-if)# switchport mode trunk
+   SW3(config-if)# switchport trunk native vlan 199
+   SW3(config-if)# exit
    ```
 
-1. Configure access ports for the PCs on SW3.
+1. Set the VTP mode on each switch. All three switches use the domain `FLACKBOX`.
 
    ```bash
-   interface range f0/1 - 2
-   switchport mode access
-   switchport access vlan 10
-   interface f0/3
-   switchport mode access
-   switchport access vlan 20
+   SW1(config)# vtp mode server
+   SW1(config)# vtp domain FLACKBOX
    ```
-
-1. Resolve any native VLAN mismatch errors. Match the native VLAN (199) on both sides of the trunk links. Resolve any STP blocking issues.
-
-### Verification
-
-1. Run `show vlan brief` to verify the VLANs.
-1. Run `show interfaces trunk` to verify the trunk status.
-1. Ping `Eng3` from `Eng1`. Ping `Sales3` from `Sales1`. Verify that intra-VLAN connectivity succeeds.
-
-## Stage 2: Traditional inter-VLAN routing
-
-Use separate physical interfaces on router R1 to route between VLANs.
-
-### Router R1 configuration
-
-1. Enable and assign IP addresses to the physical interfaces.
-
-   **For ENG VLAN (`FastEthernet0/0`):**
 
    ```bash
-   interface FastEthernet0/0
-   ip address 10.10.10.1 255.255.255.0
-   no shutdown
+   SW2(config)# vtp mode transparent
+   SW2(config)# vtp domain FLACKBOX
    ```
-
-   **For Sales VLAN (`FastEthernet0/1`):**
 
    ```bash
-   interface FastEthernet0/1
-   ip address 10.10.20.1 255.255.255.0
-   no shutdown
+   SW3(config)# vtp mode client
+   SW3(config)# vtp domain FLACKBOX
    ```
 
-> **Note:** Ensure both interfaces are UP and functioning.
-
-### Switch SW2 configuration
-
-1. Verify the VLAN configuration. Ensure VLAN 10 (ENG) and VLAN 20 (Sales) exist.
+1. Create the VLANs on SW1, the VTP server.
 
    ```bash
-   vlan 10
-   name ENG
-   vlan 20
-   name Sales
+   SW1(config)# vlan 10
+   SW1(config-vlan)# name ENG
+   SW1(config-vlan)# exit
+   SW1(config)# vlan 20
+   SW1(config-vlan)# name SALES
+   SW1(config-vlan)# exit
+   SW1(config)# vlan 199
+   SW1(config-vlan)# name NATIVE
+   SW1(config-vlan)# exit
    ```
 
-1. Assign the appropriate VLANs to the access ports.
+1. Assign the access ports on SW1.
 
    ```bash
-   interface Fa0/1
-   switchport mode access
-   switchport access vlan 10
-
-   interface Fa0/2
-   switchport mode access
-   switchport access vlan 20
+   SW1(config)# interface range fa0/1 - 2
+   SW1(config-if-range)# switchport mode access
+   SW1(config-if-range)# switchport access vlan 10
+   SW1(config-if-range)# exit
+   SW1(config)# interface fa0/3
+   SW1(config-if)# switchport mode access
+   SW1(config-if)# switchport access vlan 20
+   SW1(config-if)# exit
    ```
 
-1. Configure the trunk port to the other switch.
+1. Assign the access ports on SW3.
 
    ```bash
-   interface Gig0/1
-   switchport trunk native vlan 199
-   switchport mode trunk
+   SW3(config)# interface range fa0/1 - 2
+   SW3(config-if-range)# switchport mode access
+   SW3(config-if-range)# switchport access vlan 20
+   SW3(config-if-range)# exit
+   SW3(config)# interface fa0/3
+   SW3(config-if)# switchport mode access
+   SW3(config-if)# switchport access vlan 10
+   SW3(config-if)# exit
    ```
 
-> **Note:** Ensure VLAN interfaces `Vlan10` and `Vlan20` are UP.
+### Verify task 1
 
-### Verification steps
-
-1. Test connectivity from `Eng1` (`Fa0/1`) to R1's VLAN 20 interface (`10.10.20.1`).
-1. Test connectivity from `Eng1` to `Sales1` across the VLANs.
-
-   ![Inter-VLAN Connectivity Test 1](./images/intervlan-image1.png)
-   ![Inter-VLAN Connectivity Test 2](./images/intervlan-image2.png)
-   ![Inter-VLAN Connectivity Test 3](./images/intervlan-image3.png)
-   ![Inter-VLAN Connectivity Test 4](./images/intervlan-image4.png)
-
-## Stage 3: Router-on-a-stick inter-VLAN routing
-
-Use 802.1Q sub-interfaces on router R1 to route between VLANs.
-
-### Router R1 configuration
-
-1. Clear existing IP addresses from the physical interface `FastEthernet0/0`.
-1. Configure sub-interfaces on `FastEthernet0/0` with 802.1Q encapsulation.
-
-   **For VLAN 10 (ENG):**
+1. Display the VLAN table on SW3.
 
    ```bash
-   interface FastEthernet0/0.10
-   encapsulation dot1Q 10
-   ip address 10.10.10.1 255.255.255.0
+   SW3# show vlan brief
    ```
 
-   **For VLAN 20 (Sales):**
+   Expected output: VLANs 10, 20 and 199 appear on SW3. SW3 learned them from SW1 through VTP.
+
+1. Display the VLAN table on SW2.
+
+   Expected output: SW2 shows only its default VLANs. A transparent switch forwards VTP but does not apply it.
+
+1. Display the trunks on each switch.
 
    ```bash
-   interface FastEthernet0/0.20
-   encapsulation dot1Q 20
-   ip address 10.10.20.1 255.255.255.0
+   SW2# show interfaces trunk
    ```
 
-> **Note:** Ensure both sub-interfaces are UP. `FastEthernet0/0` now acts as an 802.1Q trunk.
+   Expected output: each trunk port shows status `trunking` and native VLAN `199`.
 
-### Switch SW2 configuration
+1. Ping inside each VLAN across the three switches.
 
-1. Ensure the required VLANs exist.
+   Expected result: both pings succeed. Each VLAN spans the trunks.
+
+   | From   | To     | Path           | Result  |
+   | ------ | ------ | -------------- | ------- |
+   | ENG1   | ENG3   | Inside VLAN 10 | Success |
+   | SALES1 | SALES3 | Inside VLAN 20 | Success |
+
+   ![ENG1 pings ENG3 at 10.10.10.12 and gets four replies](./images/intervlan-image1.png)
+
+## Task 2: Route with one interface for each VLAN
+
+1. Assign an address to each physical interface on R1.
 
    ```bash
-   vlan 10
-   name ENG
-   vlan 20
-   name Sales
-   vlan 199
-   name NATIVE
+   R1(config)# interface FastEthernet0/0
+   R1(config-if)# ip address 10.10.10.1 255.255.255.0
+   R1(config-if)# no shutdown
+   R1(config-if)# exit
+   R1(config)# interface FastEthernet0/1
+   R1(config-if)# ip address 10.10.20.1 255.255.255.0
+   R1(config-if)# no shutdown
+   R1(config-if)# exit
    ```
 
-1. Assign the access ports.
+1. Create the VLANs on SW2. A transparent switch does not learn them from VTP.
 
    ```bash
-   interface Fa0/1
-   switchport mode access
-   switchport access vlan 10
-
-   interface Fa0/2
-   switchport mode access
-   switchport access vlan 20
+   SW2(config)# vlan 10
+   SW2(config-vlan)# name ENG
+   SW2(config-vlan)# exit
+   SW2(config)# vlan 20
+   SW2(config-vlan)# name SALES
+   SW2(config-vlan)# exit
+   SW2(config)# vlan 199
+   SW2(config-vlan)# name NATIVE
+   SW2(config-vlan)# exit
    ```
 
-1. Configure the `Fa0/1` interface (connected to R1) as an 802.1Q trunk.
+1. Put each port that faces R1 in one VLAN.
 
    ```bash
-   interface Fa0/1
-   switchport trunk encapsulation dot1q
-   switchport mode trunk
-   switchport trunk allowed vlan 10,20
+   SW2(config)# interface fa0/1
+   SW2(config-if)# switchport mode access
+   SW2(config-if)# switchport access vlan 10
+   SW2(config-if)# exit
+   SW2(config)# interface fa0/2
+   SW2(config-if)# switchport mode access
+   SW2(config-if)# switchport access vlan 20
+   SW2(config-if)# exit
    ```
 
-> **Note:** Ensure the trunk is operational and forwarding VLAN 10 and 20 traffic.
+### Verify task 2
+
+1. From each PC, open **Desktop > Command Prompt** and ping its gateway.
+
+   Expected result: each PC reaches its gateway. The first ping can time out while ARP resolves.
+
+   | From   | To                    | Result  |
+   | ------ | --------------------- | ------- |
+   | ENG1   | `10.10.10.1` (ENG)    | Success |
+   | ENG1   | `10.10.20.1` (SALES)  | Success |
+   | SALES1 | `10.10.20.1` (SALES)  | Success |
+
+   ![ENG1 pings both gateways; the first attempt times out, then every ping succeeds](./images/intervlan-image3.png)
+
+1. Ping SALES1 from ENG1.
+
+   Expected result: the ping succeeds. R1 routes between its two interfaces.
+
+## Task 3: Route with router-on-a-stick
+
+1. Remove the address from `FastEthernet0/0` on R1 and shut down `FastEthernet0/1`.
+
+   ```bash
+   R1(config)# interface FastEthernet0/0
+   R1(config-if)# no ip address
+   R1(config-if)# exit
+   R1(config)# interface FastEthernet0/1
+   R1(config-if)# shutdown
+   R1(config-if)# exit
+   ```
+
+   > **Note:** The address on `FastEthernet0/1` overlaps the new SALES sub-interface. R1 rejects the overlap while that interface is up.
+
+1. Create one 802.1Q sub-interface for each VLAN.
+
+   ```bash
+   R1(config)# interface FastEthernet0/0.10
+   R1(config-subif)# encapsulation dot1Q 10
+   R1(config-subif)# ip address 10.10.10.1 255.255.255.0
+   R1(config-subif)# exit
+   R1(config)# interface FastEthernet0/0.20
+   R1(config-subif)# encapsulation dot1Q 20
+   R1(config-subif)# ip address 10.10.20.1 255.255.255.0
+   R1(config-subif)# exit
+   ```
+
+1. Change `Fa0/1` on SW2 from an access port to a trunk toward R1.
+
+   ```bash
+   SW2(config)# interface fa0/1
+   SW2(config-if)# switchport trunk encapsulation dot1q
+   SW2(config-if)# switchport mode trunk
+   SW2(config-if)# switchport trunk allowed vlan 10,20
+   SW2(config-if)# exit
+   ```
 
 1. Set the default gateway on SW2.
 
    ```bash
-   ip default-gateway 10.10.10.1
+   SW2(config)# ip default-gateway 10.10.10.1
    ```
 
-### Verification steps
+### Verify task 3
 
-1. Ping `10.10.20.1` from `Eng1` (VLAN 10).
-1. Ping `Sales1` from `Eng1`.
+1. Display the trunks on SW2.
 
-   ![Router-on-a-Stick Test 1](./images/intervlan-image5.png)
+   ```bash
+   SW2# show interfaces trunk
+   ```
 
-1. Ping `Sales3` from `Eng1`.
+   Expected output: `Fa0/1` shows status `trunking` and allowed VLANs `10,20`.
 
-   ![Router-on-a-Stick Test 2](./images/intervlan-image6.png)
+1. Ping between the VLANs.
 
-1. Ping `Eng1` from `Sales1`.
+   Expected result: every ping succeeds. A TTL of 127 in the replies shows that R1 routed the packets.
 
-   ![Router-on-a-Stick Test 3](./images/intervlan-image7.png)
+   | From   | To     | Path                | Result  |
+   | ------ | ------ | ------------------- | ------- |
+   | ENG1   | SALES3 | VLAN 10 to VLAN 20  | Success |
+   | SALES1 | ENG1   | VLAN 20 to VLAN 10  | Success |
 
-## Conclusion
+   ![ENG1 pings SALES3 at 10.10.20.12; the replies arrive with TTL 127](./images/intervlan-image6.png)
 
-This lab implemented VLAN segmentation with VTP across multiple switches. It configured inter-VLAN routing using separate physical interfaces. It implemented Router-on-a-Stick using sub-interfaces. It resolved native VLAN mismatches and verified connectivity across all VLANs.
+   ![SALES1 pings ENG1 at 10.10.10.10; the replies arrive with TTL 127](./images/intervlan-image7.png)
+
+## Troubleshoot
+
+- **SW3 does not learn the VLANs:** run `show vtp status` on SW1 and SW3. The domain names must match exactly.
+- **A switch logs a native VLAN mismatch:** set `switchport trunk native vlan 199` on both ends of that trunk.
+- **A PC cannot reach its gateway in task 3:** run `show interfaces trunk` on SW2. `Fa0/1` must be trunking with VLANs 10 and 20 allowed.
+- **The first ping times out, then the rest succeed:** this is ARP. Run the ping again.

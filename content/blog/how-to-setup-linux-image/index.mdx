@@ -11,23 +11,23 @@ categories: ["Eve ng", "LabSimulation"]
 
 ![](images/Pasted-image-20260214123348.png)
 
-## Server connection
+## Connect to the server
 
-2. Establish an SFTP connection to the EVE-NG server to upload the image. Windows users can use tools like Nemo or FileZilla. Linux and macOS users can use the native terminal.
+2. Open an SFTP connection to the EVE-NG server. Windows users can use tools like Nemo or FileZilla. Linux and macOS users can use the native terminal.
 
 ![](images/Pasted-image-20260214123606.png)
 
-3. Authenticate with the EVE-NG server. The default credentials are:
+3. Log in to the EVE-NG server. The default credentials are:
    - **Username:** `root`
    - **Password:** `eve`
 
-## Image directory creation
+## Create the image directory
 
-4. Create a directory for the image on the EVE-NG server. EVE-NG requires a specific naming convention for QEMU images. Consult the [EVE-NG naming documentation](https://www.eve-ng.net/index.php/documentation/qemu-image-namings/) for correct prefixes.
+4. Create a directory for the image on the EVE-NG server. EVE-NG expects QEMU image folders to follow a naming convention. See the [EVE-NG naming documentation](https://www.eve-ng.net/index.php/documentation/qemu-image-namings/) for the prefixes.
 
 ![](images/Pasted-image-20260214124045.png)
 
-5. Navigate to the QEMU addons directory and create the appropriately named folder. For a Linux image, the prefix must be `linux-`.
+5. Go to the QEMU addons directory and create the folder. For a Linux image, the prefix must be `linux-`.
 
 ```bash
 cd /opt/unetlab/addons/qemu/
@@ -35,18 +35,18 @@ mkdir linux-lite
 cd linux-lite
 ```
 
-## Image upload and configuration
+## Upload the image and start the node
 
-6. Transfer the downloaded ISO file to the newly created directory via the SFTP connection.
+6. Copy the ISO file into the new directory over SFTP.
 
 ![](images/Pasted-image-20260214124142.png)
 ![](images/Pasted-image-20260214124538.png)
 
-7. Rename the uploaded ISO file to `cdrom.iso`. EVE-NG requires this exact filename to boot from the image.
+7. Rename the uploaded ISO file to `cdrom.iso`. EVE-NG boots only from a file with this exact name.
 
 ```bash
 mv uploaded_image.iso cdrom.iso
 ```
 
 8. Open the EVE-NG web interface. Add a new node and select the Linux template. 
-9. Start the node and open the VNC console. Complete the standard OS installation process.
+9. Start the node and open the VNC console. Install the OS as usual.

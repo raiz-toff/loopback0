@@ -5,10 +5,15 @@ sidebar:
   label: AD Admin (Basic)
   order: 7
 ---
+## Before you begin
 
-## Administration script
+- **Platform:** a Windows Server domain controller.
+- **Access:** an elevated PowerShell session with a domain administrator account.
+- **Module:** the `ActiveDirectory` PowerShell module. A domain controller has it installed.
 
-1. Execute the `directory_admin_basic.ps1` script to launch the interactive menu. Ensure you run the script in an elevated session.
+## Script
+
+The script shows a menu in a loop. Each choice calls one function: create a user, create a group, or install a server role.
 
 ```powershell
 # directory_admin_basic.ps1
@@ -81,11 +86,51 @@ do {
 } while ($choice -ne 4)
 ```
 
-## Execution steps
+> **Note:** The script reads the password as plain text. Outside a lab, read it with `Read-Host -AsSecureString`.
 
-1. Start an elevated PowerShell session on the Domain Controller. Verify the `ActiveDirectory` module is installed.
-1. Run the script to display the console menu.
-1. Enter `1` to create a user account. Provide the username and password prompts.
-1. Enter `2` to create a security group. Provide the requested group name.
-1. Enter `3` to install a Windows Server role. Specify the feature name, such as `AD-Domain-Services`.
-1. Enter `4` to exit the administration script.
+## Run the script
+
+1. Save the code as `directory_admin_basic.ps1` on the domain controller.
+1. Run the script in the elevated session. The menu appears.
+
+   ```powershell
+   .\directory_admin_basic.ps1
+   ```
+
+1. Enter `1` to create a user account. Type the user name and the password.
+1. Enter `2` to create a security group. Type the group name.
+1. Enter `3` to install a server role. Type the feature name, for example `AD-Domain-Services`.
+1. Enter `4` to exit the script.
+
+## Verify
+
+1. Check the new user account. Replace `<name>` with the user name.
+
+   ```powershell
+   Get-ADUser -Identity <name>
+   ```
+
+   Expected output: the account, with `Enabled` set to `True`.
+
+1. Check the new group.
+
+   ```powershell
+   Get-ADGroup -Identity <name>
+   ```
+
+   Expected output: the group, with `GroupScope` set to `Global` and `GroupCategory` set to `Security`.
+
+1. Check the server role.
+
+   ```powershell
+   Get-WindowsFeature -Name <role>
+   ```
+
+   Expected output: the role, with `Installed` in the **Install State** column.
+
+## Troubleshoot
+
+- **PowerShell does not recognise `New-ADUser`:** the `ActiveDirectory` module is not loaded. Run `Import-Module ActiveDirectory`.
+- **The user creation fails with a password error:** the password does not meet the domain password policy. Use a longer, complex password.
+- **A command fails with an access error:** the session is not elevated. Open PowerShell with **Run as administrator**.
+- **The script prints success after a red error:** the functions have no error handling. Read the red text; the action failed.

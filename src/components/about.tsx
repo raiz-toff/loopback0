@@ -18,15 +18,15 @@ export default function About({ className }: { className?: string } = {}) {
             I’m Rajkumar Neupane, a CCNA- and CCST-certified networking graduate in Toronto, looking for a network support or NOC role.
           </li>
           <li className="pl-1">
-            Product tester at Geek Squad City by day, doing hardware diagnostics and QA. By night, I build and break routing topologies on a MikroTik and Cisco Catalyst home lab with Proxmox, EVE-NG and Cisco CML.
+            I test and diagnose hardware at Geek Squad City. After work I build and break routing topologies on a MikroTik and Cisco Catalyst home lab with Proxmox, EVE-NG and Cisco CML.
           </li>
           <li className="pl-1">
-            Passed the CCNA on the first attempt after 300+ practice labs in 19 days. The ones I’ve written up are at{" "}
+            I passed the CCNA on the first attempt after 300+ practice labs in 19 days. The ones I’ve written up are at{" "}
             <Link
-              href="/docs"
+              href="/docs/labs"
               className="font-medium underline decoration-border underline-offset-3 transition-colors hover:text-foreground hover:decoration-foreground"
             >
-              /docs
+              /docs/labs
             </Link>
             . Before networking, I spent 10 months on chip-level board repair with a <SolderingIronText /> in Kathmandu.
           </li>

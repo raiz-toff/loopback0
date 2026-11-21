@@ -43,7 +43,9 @@ export default function Tooltip({
           "rounded-xl bg-white text-zinc-900 border border-zinc-200/80 shadow-[0_4px_12px_rgba(0,0,0,0.12)] px-2.5 py-1.5",
           "opacity-0 scale-95 transition-all duration-150 ease-out",
           "[@media(hover:hover)]:group-hover/tooltip:opacity-100 [@media(hover:hover)]:group-hover/tooltip:scale-100",
-          "group-focus-within/tooltip:opacity-100 group-focus-within/tooltip:scale-100",
+          // Keyboard focus only: a mouse click also focuses the button, and focus-within kept
+          // the tooltip open after the pointer had left.
+          "group-has-[:focus-visible]/tooltip:opacity-100 group-has-[:focus-visible]/tooltip:scale-100",
           "[@media(hover:none)]:hidden",
           alignClass,
           isTop

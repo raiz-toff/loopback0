@@ -49,7 +49,7 @@ function buildCommands(close: () => void): Command[] {
     { group: "Links", label: "GitHub", hint: "raiz-toff", action: open(links.github) },
     { group: "Links", label: "LinkedIn", hint: "rjneupane", action: open(links.linkedin) },
     { group: "Links", label: "Credly", hint: "verify badges", action: open(links.credly) },
-    { group: "Links", label: "Labs", hint: "rajkumarneupane.com/docs", action: visit(links.labs) },
+    { group: "Links", label: "Labs", hint: "rajkumarneupane.com/docs/labs", action: visit(links.labs) },
     { group: "Links", label: "Blog", hint: "rajkumarneupane.com/blog", action: visit("/blog") },
     { group: "Links", label: "Gallery", hint: "rajkumarneupane.com/gallery", action: visit("/gallery") },
     {
@@ -94,6 +94,13 @@ export default function CommandMenu({
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  // True when the last cursor move came from the keyboard: only then does the list scroll to
+  // follow it (a hover must never scroll the list under the pointer).
+  const movedByKeys = useRef(false);
+  // Where the pointer last really was. Scrolling the list under a resting pointer makes the
+  // browser report it over a new row; without this check that row would steal the highlight.
+  const lastPointer = useRef({ x: -1, y: -1 });
   const [click] = useClickSound();
 
   // Soft click on selection, whether picked by mouse or the Enter key.
@@ -133,6 +140,8 @@ export default function CommandMenu({
 
   useEffect(() => {
     if (isOpen) {
+      // forget where the pointer was the last time the menu was open
+      lastPointer.current = { x: -1, y: -1 };
       inputRef.current?.focus();
       const origOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
@@ -142,13 +151,44 @@ export default function CommandMenu({
     }
   }, [isOpen]);
 
+  // Keep the highlighted row in view when the keyboard moves it.
+  useEffect(() => {
+    if (!movedByKeys.current) return;
+    movedByKeys.current = false;
+    const list = listRef.current;
+    if (!list) return;
+    if (cursor === 0) {
+      // the first row has a group label above it: show that too
+      list.scrollTop = 0;
+      return;
+    }
+    list.querySelector('[role="option"][aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+  }, [cursor]);
+
+  const moveCursor = (next: (current: number) => number) => {
+    movedByKeys.current = true;
+    setCursor((c) => Math.max(0, Math.min(next(c), filtered.length - 1)));
+  };
+
   const onInputKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setCursor((c) => Math.min(c + 1, filtered.length - 1));
+      moveCursor((c) => c + 1);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setCursor((c) => Math.max(c - 1, 0));
+      moveCursor((c) => c - 1);
+    } else if (e.key === "PageDown") {
+      e.preventDefault();
+      moveCursor((c) => c + 5);
+    } else if (e.key === "PageUp") {
+      e.preventDefault();
+      moveCursor((c) => c - 5);
+    } else if (e.key === "Home" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      moveCursor(() => 0);
+    } else if (e.key === "End" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      moveCursor(() => filtered.length - 1);
     } else if (e.key === "Enter") {
       e.preventDefault();
       select(filtered[cursor]);
@@ -222,6 +262,7 @@ export default function CommandMenu({
               </div>
 
               <ul
+                ref={listRef}
                 id="command-results-list"
                 role="listbox"
                 aria-label="Search results"
@@ -246,10 +287,15 @@ export default function CommandMenu({
                         role="option"
                         aria-selected={i === cursor}
                         onClick={() => select(cmd)}
-                        onMouseEnter={() => {
-                          if (typeof window !== "undefined" && window.matchMedia("(hover: hover)").matches) {
-                            setCursor(i);
-                          }
+                        onPointerMove={(e) => {
+                          // only a pointer that really moved selects a row
+                          if (e.pointerType !== "mouse") return;
+                          const last = lastPointer.current;
+                          if (e.clientX === last.x && e.clientY === last.y) return;
+                          lastPointer.current = { x: e.clientX, y: e.clientY };
+                          // the first report after opening only records where the pointer rests
+                          if (last.x === -1) return;
+                          if (i !== cursor) setCursor(i);
                         }}
                         className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-md px-2.5 py-2.5 text-left text-sm ${
                           i === cursor ? "bg-muted" : ""

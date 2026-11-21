@@ -6,10 +6,8 @@ tags: ["ICMP", "Networking", "Curiosity"]
 description: "Two directly connected router interfaces with different subnet masks can still ping each other. A short lab note on why."
 ---
 
-## ICMP behavior across different subnet masks
+The ping succeeds because each device forwards traffic to its default gateway when the destination appears to be in a different subnet. If the gateway resolves the MAC address with ARP, the ICMP echo request and reply complete.
 
-The ping succeeds because devices forward traffic to their default gateways when destinations appear to be in different subnets. If the gateway correctly resolves the MAC address via ARP, the ICMP echo request and reply sequence will complete successfully.
+> **Note:** On a point-to-point link the ping depends on ARP resolving, not on the two subnet masks matching.
 
-> **Note:** This behavior highlights the importance of ARP resolution over strict subnet mask matching in point-to-point topologies.
-
-📄 **[View the full lab notes (PDF)](/blog/ICMPBehavior.pdf)**
+[Read the full lab notes (PDF)](/blog/ICMPBehavior.pdf)

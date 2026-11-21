@@ -106,7 +106,7 @@ export default function SiteFooter() {
                   href={links.labs}
                   className="text-foreground underline decoration-muted-foreground/40 decoration-1 underline-offset-4 transition-colors hover:decoration-foreground"
                 >
-                  rajkumarneupane.com/docs
+                  rajkumarneupane.com/docs/labs
                 </a>
               </div>
 

@@ -5,39 +5,16 @@ sidebar:
   label: PowerShell GUI Dashboard
   order: 6
 ---
+## Before you begin
 
-<a href="https://github.com/raiz-toff/POWERSHELL_SCRIPTING/tree/main" class="gh-pill" target="_blank" rel="noopener noreferrer">
-  <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
-    <path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
-  </svg>
-  raiz-toff / POWERSHELL_SCRIPTING
-</a>
+- **Platform:** a Windows Server domain controller.
+- **Account:** an administrator account. The wrapper asks for its credentials before the dashboard opens.
+- **Files:** save the dashboard as `C:\Users\Administrator\Desktop\main.ps1`. The wrapper starts that file.
+- **Source:** the full dashboard, about 5,600 lines, is in the [POWERSHELL_SCRIPTING repository](https://github.com/raiz-toff/POWERSHELL_SCRIPTING/tree/main).
 
-<style>{`
-  .gh-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    margin-bottom: 1.25rem;
-    padding: 2px 9px;
-    border: 1px solid var(--color-fd-border);
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--color-fd-muted-foreground) !important;
-    text-decoration: none !important;
-    transition: color 0.15s, border-color 0.15s;
-  }
-  .gh-pill:hover {
-    color: var(--color-fd-foreground) !important;
-    border-color: color-mix(in oklab, var(--color-fd-primary) 40%, var(--color-fd-border));
-  }
-  .gh-pill svg { width: 11px; height: 11px; flex-shrink: 0; }
-`}</style>
+## Script
 
-## Credential wrapper deployment
-
-1. Execute the `Verify-AdminCredentials.ps1` script to test administrative privileges. The wrapper requires valid credentials before loading the GUI.
+The wrapper asks for credentials and tests them with a harmless command. It starts the dashboard only when the test succeeds.
 
 ```powershell
 # Verify-AdminCredentials.ps1
@@ -76,36 +53,44 @@ Function Verify-AdminCredentials {
 Verify-AdminCredentials
 ```
 
-## Execution steps
+## Run the script
 
-1. Run the credential script in an elevated session. Provide valid administrator credentials when the prompt appears.
+1. Run the wrapper in an elevated PowerShell session. Type the administrator credentials at the prompt.
 
-   ![Credentials Authentication Prompt](images/image1.png)
+   ![The PowerShell credential request that asks for administrator credentials](images/image1.png)
 
-1. Verify the main dashboard loads successfully after authentication. The dashboard provides tabs for user management, alerts, and system checks.
+1. Read the console. The wrapper confirms the sign-in, then starts the main script.
 
-   ![Main GUI Code](images/image2.png)
+   ![The console prints "Authentication successful. Access granted." and starts the main script](images/image2.png)
 
-1. Navigate to the **User Account Management** tab. Create, enable, or search for Active Directory user accounts.
+1. Wait for the **IT Management Dashboard** window. It has one button for each tool.
 
-   ![User Search](images/image3.png)
+   ![The IT Management Dashboard with ten buttons, from User Account Management to Scheduled Tasks Management](images/image3.png)
 
-1. Navigate to the **System Health Checks** tab. Review live CPU, RAM, and disk statistics.
+1. Click **System Health Checks**, then click a check such as **Check CPU Usage**. Read the result in the output box.
 
-   ![Stats Console](images/image4.png)
+   ![The System Health Checks window with CPU, memory and disk figures and recent events](images/image4.png)
 
-1. Navigate to the **Password Reset** and **Time Tracking Reminders** tabs. Securely reset user passwords and configure session limits.
+1. Click **User Account Management**. The **Admin Dashboard** window opens with the user tools.
 
-   ![Account Controls](images/image5.png)
+   ![The Admin Dashboard with buttons for user statistics, users, roles, login attempts, account control and notifications](images/image5.png)
 
-1. Navigate to the **Reporting & Logging** tab. Audit application logs and review system events.
+1. Open the **AD Notification Tool**. Type a user name and a message, then send a desktop or email notification.
 
-   ![Alerts and Logging](images/image6.png)
+   ![The AD Notification Tool with fields for the user name and the message](images/image6.png)
 
-## Source code repository
+## Verify
 
-1. Access the full 5,600-line dashboard repository on GitHub.
+1. Run the wrapper again and type a wrong password.
 
-<LinkButton href="https://github.com/raiz-toff/POWERSHELL_SCRIPTING/tree/main" icon="github" iconPlacement="start">
-  Check the repo
-</LinkButton>
+   Expected result: the wrapper prints an authentication error, and the dashboard does not open.
+
+1. Click **System Health Checks**, then **Check Disk Space**.
+
+   Expected result: the output box shows the free space and the total space of drive `C:`.
+
+## Troubleshoot
+
+- **The wrapper passes but no window opens:** `main.ps1` is not at the path in the script. Change the path, or move the file.
+- **PowerShell refuses to run the file:** scripts are disabled. Run `Set-ExecutionPolicy -Scope Process RemoteSigned`.
+- **The Active Directory tools show errors:** the `ActiveDirectory` module is missing. Run the dashboard on a domain controller.

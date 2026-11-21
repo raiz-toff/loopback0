@@ -17,6 +17,8 @@ import { createRelativeLink } from '@fumadocs/base-ui/mdx';
 import { githubFileUrl, githubIssueUrl, siteUrl } from '@/lib/shared';
 import { WEBSITE_ID, jsonLd, personRef } from '@/lib/person-schema';
 import { Topology } from '@/components/docs/topology';
+import { LabSteps } from '@/components/docs/lab-steps';
+import { ReadingStripe } from '@/components/reading-stripe';
 import { CautionFrame } from '@/components/docs/hazard';
 import { Lightbox } from '@fumadocs/base-ui/components/image-zoom';
 import { PageComments } from '@/components/comments/page-comments';
@@ -35,6 +37,10 @@ export default async function Page(props: PageProps<'/docs/[...slug]'>) {
   // frontmatter lists `covers`, a checklist of what the lab covers.
   const isLab = page.slugs[0] === 'labs' || page.slugs[0] === 'ccna-labs';
   const tags = page.data.tags ?? [];
+  // Overview pages (a folder's index with pages under it) list labs rather than tell one: no
+  // reading progress there.
+  const isOverview =
+    page.path.endsWith('index.mdx') && source.getPages().some((p) => p.url.startsWith(`${page.url}/`));
   const covers = page.data.covers ?? [];
   const built = page.data.date
     ? new Date(page.data.date).toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
@@ -75,7 +81,7 @@ export default async function Page(props: PageProps<'/docs/[...slug]'>) {
       },
       {
         '@type': 'BreadcrumbList',
-        itemListElement: [{ name: 'Docs', url: '/docs' }, ...trail.map((p) => ({ name: p.data.title, url: p.url }))].map(
+        itemListElement: trail.map((p) => ({ name: p.data.title, url: p.url })).map(
           (crumb, i) => ({ '@type': 'ListItem', position: i + 1, name: crumb.name, item: abs(crumb.url) }),
         ),
       },
@@ -85,6 +91,7 @@ export default async function Page(props: PageProps<'/docs/[...slug]'>) {
   return (
     <DocsPage toc={page.data.toc} full={page.data.full}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(docJsonLd) }} />
+      {isLab && !isOverview ? <ReadingStripe /> : null}
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       {isLab && (built || updated || tags.length > 0) ? (
@@ -130,6 +137,8 @@ export default async function Page(props: PageProps<'/docs/[...slug]'>) {
           components={getMDXComponents({
             // this allows you to link to other pages with relative file paths
             a: createRelativeLink(source, page),
+            // Lab guides: numbered steps the reader can tick off as they work.
+            ...(isLab ? { ol: LabSteps } : {}),
           })}
         />
         </Lightbox>

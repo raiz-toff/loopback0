@@ -11,9 +11,9 @@ tags:
 categories: []
 ---
 
-## Kiosk mode setup script
+## The setup script
 
-The following script automates the deployment. Save this to a file on the Fedora Server, make it executable, and execute it with root privileges. It automates user creation and systemd service configuration.
+Save this script on the Fedora Server, make it executable and run it as root. It creates the kiosk user, installs the packages and sets up the systemd service.
 
 ```bash
 #!/bin/bash
@@ -35,7 +35,7 @@ echo "=========================================="
 # 2. INTERACTIVE: Confirm or change variables
 KIOSK_USER="kioskuser"
 KIOSK_UID=1001
-TARGET_URL="http://appli.lan:3000/"
+TARGET_URL="http://dashboard.example:3000/"
 
 echo ""
 read -p "The default target URL is set to '$TARGET_URL'. Do you want to change it? (y/N): " change_url
@@ -165,58 +165,50 @@ else
 fi
 ```
 
----
+## Run the script
 
-## System requirements and preparation
+The script changes system configuration and installs packages, so run it as root on a Fedora Server.
 
-The script modifies system-level configurations and installs packages, requiring execution on a Fedora Server instance with root privileges.
-
-1. Transfer the script onto the target machine (e.g., as `setup-kiosk.sh`).
-2. Grant execution permissions:
+1. Copy the script to the machine, for example as `setup-kiosk.sh`.
+2. Make it executable:
    ```bash
    chmod +x setup-kiosk.sh
    ```
-3. Execute the script using `sudo`:
+3. Run it with `sudo`:
    ```bash
    sudo ./setup-kiosk.sh
    ```
 
----
+The script asks for the target URL at the start. The default is `http://dashboard.example:3000/`. At the end it asks whether to start the service now.
 
-## Script execution breakdown
+## What the script does
 
-The script automates several core phases during execution:
+### The kiosk user
+It creates an unprivileged user, `kioskuser` with UID `1001`, to run the graphical session and the browser. Kiosk processes stay separate from admin accounts.
 
-### User creation
-It generates a dedicated, unprivileged user (`kioskuser` with UID `1001`) to run the graphical session and browser. This isolates kiosk processes from administrative functions.
+### Packages
+The script installs the minimum needed for an X session:
+- `xorg-x11-server-Xorg` and `xorg-x11-xinit` for the display.
+- `xset` to turn off power saving and the screensaver.
+- `openbox` as a bare window manager.
+- `chromium` to show the page.
 
-### Dependency installation
-The script installs the minimum components required to bootstrap an X server environment:
-- `xorg-x11-server-Xorg` and `xorg-x11-xinit` for display management.
-- `xset` to disable power saving features and screensavers.
-- `openbox` for barebones window management.
-- `chromium` for rendering web content.
+### Xwrapper and the mouse
+By default only a user logged in at the console can start X. The script sets `allowed_users=anybody` and `needs_root_rights=yes` in `/etc/X11/Xwrapper.config`, so a systemd service can start X with no terminal login.
 
-### Xwrapper and mouse configuration
-By default, X runs only through active console users. The script modifies `/etc/X11/Xwrapper.config` with `allowed_users=anybody` and `needs_root_rights=yes`. This allows a systemd service to spawn the environment without requiring a terminal login.
+It also writes `/etc/X11/xorg.conf.d/99-disable-pointer.conf`, which tells X to ignore every pointer device. Nobody can click a link on the kiosk.
 
-Additionally, it writes a custom configuration to `/etc/X11/xorg.conf.d/99-disable-pointer.conf`. This instructs the X window system to ignore all pointer inputs, effectively disabling mouse clicks for security.
+### Chromium at startup
+Openbox runs whatever is in `~/.config/openbox/autostart`. The script writes two things there:
+- `xset s off` and `xset -dpms`, which stop the screen from blanking.
+- Chromium in kiosk mode, with the first-run wizard, info bars and translation prompt turned off.
 
-### Autostarting Chromium 
-Openbox executes components defined within `~/.config/openbox/autostart`. The script populates this file to:
-- Suppress screen blanks using `xset s off` and `xset -dpms`.
-- Start Chromium in kiosk mode, suppressing popups, translation prompts, and setup wizards.
+### The systemd service
+`kiosk.service` starts the kiosk at every boot. It runs as `kioskuser`, hides the cursor (`-nocursor`) and restarts if it fails.
 
-### Systemd service creation
-A dedicated `kiosk.service` is created to ensure the environment initializes upon system reboot. The service runs under the `kioskuser` account, hides the cursor (`-nocursor`), and automatically restarts upon failure.
+## Change the URL later
 
----
-
-## Final launch and configuration overrides
-
-Upon completion, the script prompts for a target URL definition. The default is `http://appli.lan:3000/`. After validation, it requests confirmation to start the `systemd` service immediately.
-
-To modify the URL subsequently, edit the target address inside `/home/kioskuser/.config/openbox/autostart` and restart the service:
+Edit the address in `/home/kioskuser/.config/openbox/autostart` and restart the service:
 
 ```bash
 sudo systemctl restart kiosk.service

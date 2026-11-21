@@ -41,7 +41,7 @@ export function NameplateCover({ name, label }: { name: string; label: string })
   const nameWidth = Math.min(57, name.length * 9.5);
   const labelWidth = Math.min(57, label.length * 2.9);
   return (
-    <div className="relative aspect-[1200/630] w-full overflow-hidden [container-type:inline-size]" style={{ background: PAPER }}>
+    <div data-nameplate={name} className="relative aspect-[1200/630] w-full overflow-hidden [container-type:inline-size]" style={{ background: PAPER }}>
       <RNMark className="absolute top-[13cqw] left-[6.5cqw] h-auto w-[25cqw]" />
       <div className="absolute top-[14.5cqw] left-[36cqw]">
         <PixelText text={name} className="block h-auto" style={{ width: `${nameWidth}cqw` }} />

@@ -1,24 +1,28 @@
 import type { Metadata } from "next";
-import { Caveat, Geist, Geist_Mono } from "next/font/google";
+import { Caveat, Figtree, Geist, Geist_Mono, JetBrains_Mono } from "next/font/google";
 import { Provider } from "@/components/docs/provider";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { author, siteUrl, siteDescription } from "@/lib/shared";
 import { siteOpenGraph, siteTitle } from "@/lib/site-metadata";
-import SiteBottomNav from "@/components/site-bottom-nav";
 import { BottomNavProvider } from "@/components/bottom-nav/context";
-import { getNavGroups } from "@/lib/nav-data";
 import ScrollToTop from "@/components/scroll-to-top";
+import DsNavbar from "@/components/ds-navbar";
+import { ResumeLinks } from "@/components/resume-links";
 import "./globals.css";
 
+// Geist stays as the fallback behind the design system's faces (globals.css points
+// --font-geist-sans at Figtree), so it is not preloaded.
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  preload: false,
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 // Decorative faces: not preloaded, so they don't compete with the LCP image
@@ -28,6 +32,11 @@ const caveat = Caveat({
   subsets: ["latin"],
   preload: false,
 });
+
+// PersonalDesignSystem faces (globals.css "Design system"): Figtree is the site's text face, so
+// it is preloaded; JetBrains Mono is for code and loads when a code block renders.
+const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
+const jetbrainsMono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["latin"], preload: false });
 
 
 const description = siteDescription;
@@ -74,11 +83,21 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${caveat.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${caveat.variable} ${figtree.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      // The design system's styles are all scoped to html[data-ds] (globals.css). It began as a
+      // preview behind ?ds=1; the attribute is now always set, so it is the site's design.
+      data-ds="1"
       suppressHydrationWarning
     >
       <head>
         <meta name="darkreader-lock" />
+        {/* data-home-view="full" marks a visitor who chose the full home view (the top bar shows
+            its link icons only then). Set before first paint so the bar never jumps. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if(location.pathname==='/full'||/(?:^|; )home-view=full/.test(document.cookie))document.documentElement.setAttribute('data-home-view','full')}catch(e){}})()`,
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -130,8 +149,9 @@ export default function RootLayout({
             the old inline script wrote, so saved preferences carry over. */}
         <Provider>
           <BottomNavProvider>
+            <DsNavbar />
+            <ResumeLinks />
             {children}
-            <SiteBottomNav groups={getNavGroups()} />
             <ScrollToTop />
           </BottomNavProvider>
         </Provider>

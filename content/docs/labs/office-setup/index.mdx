@@ -13,105 +13,241 @@ links:
     url: "https://github.com/raiz-toff/NetworkingLabFiles/blob/main/Office_SetupRouterOnAStickLABCML.yaml"
     icon: "download"
 ---
-<LinkButton href="https://github.com/raiz-toff/NetworkingLabFiles/blob/main/Office_SetupRouterOnAStickLABCML.yaml" icon="external" size="large">Download the CML lab file</LinkButton>
+## Before you begin
 
-> ![Pasted image 20251225031435](./images/pastedimage20251225031435.png)
+- **Platform:** Cisco Modeling Labs (CML).
+- **Router:** one Cisco IOL router that runs IOS XE 17.16.
+- **Switch:** one Cisco IOL-L2 switch that runs IOS XE 17.16.
+- **Hosts:** twelve Alpine Linux 3.21 desktops and one Dnsmasq container.
+- **Lab file:** import the [CML lab file](https://github.com/raiz-toff/NetworkingLabFiles/blob/main/Office_SetupRouterOnAStickLABCML.yaml) to start with the same nodes and links.
 
-## Hardware inventory
+## Topology and addressing
 
-Review the required hardware for this deployment.
+![The lab in the CML workbench: Router1 above the switch, twelve desktops in three colour groups and the Dnsmasq server](./images/pastedimage20251225031435.png)
 
-**Table 1: Equipment List**
+| VLAN            | Subnet             | Gateway |
+| --------------- | ------------------ | ------- |
+| 10 `HR_DATA`    | `192.168.10.0/28`  | `.1`    |
+| 20 `SALES_DATA` | `192.168.10.16/28` | `.17`   |
+| 30 `IT_MGMT`    | `192.168.10.32/28` | `.33`   |
+| 99 `NATIVE`     | `192.168.10.48/28` | `.49`   |
 
-| Device Type | Quantity | Description                  | Role                                        |
-| ----------- | -------- | ---------------------------- | ------------------------------------------- |
-| Router      | 1        | Cisco IOSv Router            | WAN Gateway, Inter-VLAN Routing (ROAS)      |
-| Switch      | 1        | Cisco IOSv-L2 Managed Switch | Access Layer, VLAN Segmentation (802.1Q)    |
-| Endpoints   | 12       | Alpine Linux Desktops        | End-user workstations for HR, Sales, and IT |
-| Server      | 1        | Dnsmasq Docker Container     | DHCP and DNS Services (Hosted in IT_MGMT)   |
+| Switch ports                                         | VLAN  | Connected devices           |
+| ---------------------------------------------------- | ----- | --------------------------- |
+| `Et0/2`, `Et0/3`, `Et1/0`, `Et1/1`                   | 10    | Desktops 2, 3, 4, 5 (HR)    |
+| `Et0/0`, `Et0/1`, `Et1/2`, `Et1/3`, `Et2/2`, `Et2/3` | 20    | Desktops 0, 1, 6, 7, 10, 11 (Sales) |
+| `Et2/0`, `Et2/1`                                     | 30    | Desktops 8, 9 (IT)          |
+| `Et3/1`                                              | 30    | Dnsmasq server              |
+| `Et3/0`                                              | Trunk | Router1 `Ethernet0/0`       |
 
-## Network topology and VLAN design
+> **Note:** Each gateway is the first host address of its subnet, for example `192.168.10.1` for VLAN 10. The Dnsmasq server has the fixed address `192.168.10.34` in VLAN 30.
 
-1. Configure four VLANs to separate department traffic.
-1. Configure sub-interfaces on the router to route traffic between the VLANs.
+## Configure the router
 
-**Table 2: VLAN Configuration**
+1. Enable `Ethernet0/0` without an address. The sub-interfaces carry the addresses.
 
-| VLAN ID | Name       | Department      | Subnet             | Gateway IP      |
-| ------- | ---------- | --------------- | ------------------ | --------------- |
-| 10      | HR_DATA    | Human Resources | `192.168.10.0/28`  | `192.168.10.1`  |
-| 20      | SALES_DATA | Sales           | `192.168.10.16/28` | `192.168.10.17` |
-| 30      | IT_MGMT    | IT Support      | `192.168.10.32/28` | `192.168.10.33` |
-| 99      | NATIVE     | Management      | `192.168.10.48/28` | `192.168.10.49` |
+   ```bash
+   Router1(config)# interface Ethernet0/0
+   Router1(config-if)# no ip address
+   Router1(config-if)# no shutdown
+   Router1(config-if)# exit
+   ```
 
-## Switch port assignment
+1. Create one sub-interface for each department VLAN. The helper address relays DHCP requests to the Dnsmasq server.
 
-1. Assign access ports per department on the managed switch.
-1. Assign a trunk port for the router uplink.
-1. Configure Port Security to limit each access port to a single MAC address.
-1. Configure Spanning-Tree PortFast to bypass listening and learning states on access ports.
+   ```bash
+   Router1(config)# interface Ethernet0/0.10
+   Router1(config-subif)# description HR_Data_Vlan
+   Router1(config-subif)# encapsulation dot1Q 10
+   Router1(config-subif)# ip address 192.168.10.1 255.255.255.240
+   Router1(config-subif)# ip helper-address 192.168.10.34
+   Router1(config-subif)# exit
+   Router1(config)# interface Ethernet0/0.20
+   Router1(config-subif)# description Sales_Data_Vlan
+   Router1(config-subif)# encapsulation dot1Q 20
+   Router1(config-subif)# ip address 192.168.10.17 255.255.255.240
+   Router1(config-subif)# ip helper-address 192.168.10.34
+   Router1(config-subif)# exit
+   Router1(config)# interface Ethernet0/0.30
+   Router1(config-subif)# description IT_MGMT_Vlan
+   Router1(config-subif)# encapsulation dot1Q 30
+   Router1(config-subif)# ip address 192.168.10.33 255.255.255.240
+   Router1(config-subif)# ip helper-address 192.168.10.34
+   Router1(config-subif)# exit
+   ```
 
-**Table 3: Physical Port Mapping**
+1. Create the sub-interface for the native VLAN.
 
-| Switch Interface                             | VLAN  | Department | Connected Device              |
-| -------------------------------------------- | ----- | ---------- | ----------------------------- |
-| `Et0/2`, `Et0/3`, `Et1/0`, `Et1/1`           | 10    | HR         | Desktops 2, 3, 5, 6           |
-| `Et0/0`, `Et0/1`, `Et1/2`, `Et1/3`, `Et2/2`, `Et2/3` | 20    | Sales      | Desktops 0, 1, 6*, 7, 10, 11  |
-| `Et2/0`, `Et2/1`                             | 30    | IT         | Desktops 8, 9                 |
-| `Et3/1`                                      | 30    | IT         | Dnsmasq Server                |
-| `Et3/0`                                      | Trunk | Uplink     | Router1 (`Ethernet 0/0`)      |
+   ```bash
+   Router1(config)# interface Ethernet0/0.99
+   Router1(config-subif)# description Native_Vlan
+   Router1(config-subif)# encapsulation dot1Q 99 native
+   Router1(config-subif)# ip address 192.168.10.49 255.255.255.240
+   Router1(config-subif)# exit
+   ```
 
-> ![Pasted image 20251225031229](./images/pastedimage20251225031229.png)
+## Configure the switch
 
-## Core services configuration
+1. Create the four VLANs.
 
-### Configure DHCP and DNS
+   ```bash
+   Manged_Switch(config)# vlan 10
+   Manged_Switch(config-vlan)# name HR_DATA
+   Manged_Switch(config-vlan)# exit
+   Manged_Switch(config)# vlan 20
+   Manged_Switch(config-vlan)# name SALES_DATA
+   Manged_Switch(config-vlan)# exit
+   Manged_Switch(config)# vlan 30
+   Manged_Switch(config-vlan)# name IT_MGMT
+   Manged_Switch(config-vlan)# exit
+   Manged_Switch(config)# vlan 99
+   Manged_Switch(config-vlan)# name NATIVE
+   Manged_Switch(config-vlan)# exit
+   ```
 
-1. Deploy a central Dnsmasq server at `192.168.10.34`.
-1. Configure tagging logic to provide unique gateways for each VLAN.
+1. Assign the access ports to their department VLANs.
 
-**Dnsmasq Configuration:**
+   ```bash
+   Manged_Switch(config)# interface range Ethernet0/2 - 3, Ethernet1/0 - 1
+   Manged_Switch(config-if-range)# switchport mode access
+   Manged_Switch(config-if-range)# switchport access vlan 10
+   Manged_Switch(config-if-range)# exit
+   Manged_Switch(config)# interface range Ethernet0/0 - 1, Ethernet1/2 - 3, Ethernet2/2 - 3
+   Manged_Switch(config-if-range)# description Sales_Department
+   Manged_Switch(config-if-range)# switchport mode access
+   Manged_Switch(config-if-range)# switchport access vlan 20
+   Manged_Switch(config-if-range)# exit
+   Manged_Switch(config)# interface range Ethernet2/0 - 1, Ethernet3/1
+   Manged_Switch(config-if-range)# switchport mode access
+   Manged_Switch(config-if-range)# switchport access vlan 30
+   Manged_Switch(config-if-range)# exit
+   ```
 
-```bash
-# VLAN 10 - HR_Department
-dhcp-range=set:vlan10,192.168.10.5,192.168.10.14,255.255.255.240,12h
-dhcp-option=tag:vlan10,option:router,192.168.10.1
+1. Enable port security on every access port. Each port learns one MAC address and keeps it.
 
-# VLAN 20 - Sales_Department
-dhcp-range=set:vlan20,192.168.10.21,192.168.10.30,255.255.255.240,12h
-dhcp-option=tag:vlan20,option:router,192.168.10.17
-```
+   ```bash
+   Manged_Switch(config)# interface range Ethernet0/0 - 3, Ethernet1/0 - 3, Ethernet2/0 - 3, Ethernet3/1
+   Manged_Switch(config-if-range)# switchport port-security
+   Manged_Switch(config-if-range)# switchport port-security mac-address sticky
+   Manged_Switch(config-if-range)# exit
+   ```
 
-> ![Pasted image 20251225031053](./images/pastedimage20251225031053.png)
+1. Enable PortFast on the IT ports, so that the server and the IT desktops forward at once.
 
-## Implementation verification
+   ```bash
+   Manged_Switch(config)# interface range Ethernet2/0 - 1, Ethernet3/1
+   Manged_Switch(config-if-range)# spanning-tree portfast
+   Manged_Switch(config-if-range)# spanning-tree bpdufilter enable
+   Manged_Switch(config-if-range)# exit
+   ```
 
-### Verify DHCP lease success
+1. Configure `Et3/0` as the 802.1Q trunk to the router. Use VLAN 99 as the native VLAN.
 
-1. Verify that the Alpine Linux clients pull correct IP addresses from the designated subnets.
-1. Ensure all clients reach the relay agent at `192.168.10.34`.
+   ```bash
+   Manged_Switch(config)# interface Ethernet3/0
+   Manged_Switch(config-if)# switchport trunk encapsulation dot1q
+   Manged_Switch(config-if)# switchport trunk native vlan 99
+   Manged_Switch(config-if)# switchport mode trunk
+   Manged_Switch(config-if)# exit
+   ```
 
-**Verification Log (Desktop 0 - Sales):**
+1. Shut down the two unused ports.
 
-```bash
-inserthostname-here:~$ sudo udhcpc -i eth0
-udhcpc: broadcasting select for 192.168.10.21, server 192.168.10.34
-udhcpc: lease of 192.168.10.21 obtained from 192.168.10.34
-```
+   ```bash
+   Manged_Switch(config)# interface range Ethernet3/2 - 3
+   Manged_Switch(config-if-range)# shutdown
+   Manged_Switch(config-if-range)# exit
+   ```
 
-> ![Pasted image 20251225031010](./images/pastedimage20251225031010.png)
+## Configure the Dnsmasq server
 
-### Execute connectivity testing
+1. Write one DHCP range for each VLAN in `dnsmasq.conf`. The tags give each VLAN its own gateway.
 
-1. Execute ICMP ping tests to confirm connectivity.
-1. Verify local gateway ping. Ping the sub-interfaces from the clients.
-   ![Pasted image 20251225030705](./images/pastedimage20251225030705.png)
-1. Verify inter-VLAN ping. Ping between HR (VLAN 10) and Sales (VLAN 20) clients.
-   ![Pasted image 20251225030822](./images/pastedimage20251225030822.png)
+   ```bash
+   # --- DNS Settings ---
+   interface=eth0
+   server=8.8.8.8
+   domain-needed
+   bogus-priv
+   dhcp-option=6,8.8.8.8,8.8.4.4
+   domain=Office.local
 
-## Conclusion
+   # VLAN 10 - HR_Department
+   dhcp-range=set:vlan10,192.168.10.5,192.168.10.14,255.255.255.240,12h
+   dhcp-option=tag:vlan10,option:router,192.168.10.1
 
-1. Confirm the VLANs segment the departments.
-1. Confirm the ROAS configuration routes traffic between VLANs.
-1. Confirm the Dnsmasq server allocates IP addresses per subnet.
-1. Confirm ping tests verify local and inter-VLAN reachability.
+   # VLAN 20 - Sales_Department
+   dhcp-range=set:vlan20,192.168.10.21,192.168.10.30,255.255.255.240,12h
+   dhcp-option=tag:vlan20,option:router,192.168.10.17
+
+   # VLAN 30 - IT_Department
+   dhcp-range=set:vlan30,192.168.10.37,192.168.10.46,255.255.255.240,12h
+   dhcp-option=tag:vlan30,option:router,192.168.10.33
+
+   # --- Logging ---
+   log-queries
+   log-dhcp
+   ```
+
+## Verify
+
+1. Display the port status on the switch.
+
+   ```bash
+   Manged_Switch# show interfaces status
+   ```
+
+   Expected output: each access port is `connected` in its VLAN, and `Et3/0` shows `trunk`.
+
+   ```text
+   Port         Name               Status       Vlan       Duplex  Speed Type
+   Et0/0        Sales_Department   connected    20           full   auto 10/100/1000BaseTX
+   Et0/1        Sales_Department   connected    20           full   auto 10/100/1000BaseTX
+   Et0/2                           connected    10           full   auto 10/100/1000BaseTX
+   Et0/3                           connected    10           full   auto 10/100/1000BaseTX
+   Et1/0                           connected    10           full   auto 10/100/1000BaseTX
+   Et1/1                           connected    10           full   auto 10/100/1000BaseTX
+   Et1/2        Sales_Department   connected    20           full   auto 10/100/1000BaseTX
+   Et1/3        Sales_Department   connected    20           full   auto 10/100/1000BaseTX
+   Et2/0                           connected    30           full   auto 10/100/1000BaseTX
+   Et2/1                           connected    30           full   auto 10/100/1000BaseTX
+   Et2/2        Sales_Department   connected    20           full   auto 10/100/1000BaseTX
+   Et2/3        Sales_Department   connected    20           full   auto 10/100/1000BaseTX
+   Et3/0                           connected    trunk        full   auto 10/100/1000BaseTX
+   Et3/1                           connected    30           full   auto 10/100/1000BaseTX
+   Et3/2                           disabled     1            full   auto 10/100/1000BaseTX
+   Et3/3                           disabled     1            full   auto 10/100/1000BaseTX
+   ```
+
+1. Request an address on a desktop. This example is Desktop-8 in the IT VLAN.
+
+   ```bash
+   inserthostname-here:~$ sudo udhcpc -i eth0
+   ```
+
+   Expected output: a lease from `192.168.10.34` with an address in the range for that VLAN.
+
+   ```text
+   udhcpc: started, v1.37.0
+   udhcpc: broadcasting discover
+   udhcpc: broadcasting select for 192.168.10.40, server 192.168.10.34
+   udhcpc: lease of 192.168.10.40 obtained from 192.168.10.34, lease time 43200
+   ```
+
+1. From a desktop, ping the gateway of a different VLAN.
+
+   Expected result: both pings succeed. Router1 routes between the sub-interfaces.
+
+   | From              | To                              | Result  |
+   | ----------------- | ------------------------------- | ------- |
+   | Desktop-0 (Sales) | `192.168.10.1` (HR gateway)     | Success |
+   | Desktop-2 (HR)    | `192.168.10.17` (Sales gateway) | Success |
+
+   ![Desktop-2 pings 192.168.10.17 four times with no packet loss](./images/pastedimage20251225030822.png)
+
+## Troubleshoot
+
+- **A desktop gets no lease:** check the sub-interface for its VLAN on Router1. It must have `ip helper-address 192.168.10.34`.
+- **A desktop gets an address from the wrong range:** run `show interfaces status`. Check the VLAN of its port against the port table.
+- **No desktop can reach a gateway:** run `show interfaces trunk` on the switch. `Et3/0` must be trunking with native VLAN 99.
+- **A port goes to `err-disabled`:** port security saw a second MAC address. Run `show port-security interface` for that port.

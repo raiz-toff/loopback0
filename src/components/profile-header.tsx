@@ -43,6 +43,8 @@ export default function ProfileHeader() {
     <div className="relative screen-line-bottom border-x border-line">
       {/* Collapsible cover banner container */}
       <div
+        // Collapsed: `inert` keeps keyboard focus and screen readers out of the hidden cover.
+        inert={!isOpen}
         className={cn(
           "grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
           isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
@@ -79,6 +81,7 @@ export default function ProfileHeader() {
 
       {/* Slim expand strip when collapsed */}
       <div
+        inert={isOpen}
         className={cn(
           "grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
           isOpen

@@ -19,16 +19,30 @@ const SECTION_THEME: Record<
   // src/app/(home)/blog/layout.tsx)
 };
 
+// The section's own colour, the one its badge has in the sidebar switcher (lib/site-tabs.tsx).
+// It is exposed as `--section-color`; the docs sidebar washes its top with it (globals.css,
+// "Section colour on the docs sidebar"). The design system keeps links and buttons in Night, so
+// this colour is a signal for "which section am I in", never an accent for controls.
+const SECTION_COLOR: Record<string, { light: string; dark: string }> = {
+  labs: { light: '#b45309', dark: '#fbbf24' }, // amber / gold
+  projects: { light: '#2563eb', dark: '#60a5fa' }, // blue
+  'ccna-labs': { light: '#0e7490', dark: '#22d3ee' }, // cyan
+};
+
 export function SectionTheme() {
   const pathname = usePathname();
   const section = pathname.split('/')[2] ?? '';
   const theme = SECTION_THEME[section];
-  if (!theme) return null;
+  const color = SECTION_COLOR[section];
+  if (!theme && !color) return null;
 
   const css =
-    `:root{--color-fd-primary:${theme.light};--color-fd-ring:${theme.light}}` +
-    `:root.dark{--color-fd-primary:${theme.dark};--color-fd-ring:${theme.dark}}` +
-    (theme.hideBase ? 'body::before,body::after{display:none}' : '');
+    (theme
+      ? `:root{--color-fd-primary:${theme.light};--color-fd-ring:${theme.light}}` +
+        `:root.dark{--color-fd-primary:${theme.dark};--color-fd-ring:${theme.dark}}` +
+        (theme.hideBase ? 'body::before,body::after{display:none}' : '')
+      : '') +
+    (color ? `:root{--section-color:${color.light}}:root.dark{--section-color:${color.dark}}` : '');
 
   return <style dangerouslySetInnerHTML={{ __html: css }} />;
 }

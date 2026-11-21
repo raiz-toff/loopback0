@@ -65,7 +65,7 @@ export default function LabLog() {
         <span className="flex items-center gap-2 rounded-md border border-line bg-background/90 px-3 py-1.5 font-mono text-xs text-muted-foreground shadow-xs backdrop-blur-xs transition-all duration-200 group-hover:border-border group-hover:bg-background group-hover:text-foreground group-hover:shadow-sm">
           <span>all labs</span>
           <span className="text-muted-foreground/40 transition-transform group-hover:translate-x-0.5">→</span>
-          <span className="font-semibold text-foreground">/docs</span>
+          <span className="font-semibold text-foreground">/docs/labs</span>
         </span>
       </a>
     </Panel>
