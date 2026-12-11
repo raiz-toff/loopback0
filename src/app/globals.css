@@ -26,6 +26,8 @@
   --color-link: var(--link);
   --color-led-green: var(--led-green);
   --color-led-amber: var(--led-amber);
+  --color-brand-orange: var(--brand-orange);
+  --color-brand-green: var(--brand-green);
 
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -54,6 +56,10 @@
   /* readable green on white */
   --led-amber: oklch(0.666 0.157 66.3);
   /* readable amber on white */
+  --brand-orange: #D9711F;
+  /* T568B conductor orange */
+  --brand-green: #2E7D46;
+  /* T568B conductor green */
   --led-teal: oklch(0.6 0.11 195);
   /* readable teal on white */
   --selection: oklch(0.141 0.005 285.823);
@@ -100,6 +106,10 @@
   /* green-400 */
   --led-amber: oklch(0.828 0.156 84.4);
   /* amber-400 */
+  --brand-orange: #E07D32;
+  /* T568B conductor orange on dark */
+  --brand-green: #4D9E65;
+  /* T568B conductor green on dark */
   --led-teal: oklch(0.75 0.14 195);
   /* readable teal on near-black */
   --selection: oklch(0.985 0 0);
@@ -157,6 +167,15 @@
     linear-gradient(to right, color-mix(in oklab, var(--color-line) 45%, transparent) 1px, transparent 1px),
     linear-gradient(to bottom, color-mix(in oklab, var(--color-line) 45%, transparent) 1px, transparent 1px);
   background-size: 100% 100%, 32px 32px, 32px 32px;
+}
+
+@utility bg-dot-pattern {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--color-border) 85%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
 }
 
 /* The band between sections: grey diagonal hatch, with the T568B colours on

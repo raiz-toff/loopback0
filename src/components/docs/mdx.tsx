@@ -25,6 +25,8 @@ import { MileWageOverview } from './milewage-overview';
 import { CommaOverview } from './comma-overview';
 import { VlanLabsOverview } from './vlan-labs-overview';
 import { WindowsLabsOverview } from './windows-labs-overview';
+import { HandNote } from './hand-note';
+import { Mark, MarkerText } from '@/components/kokonutui/marker-text';
 
 export function getMDXComponents(components?: MDXComponents) {
   return {
@@ -49,6 +51,11 @@ export function getMDXComponents(components?: MDXComponents) {
     CcnaTopology,
     DeviceLink,
     CableBadge,
+    // Handwritten S Pen notes (see agents/handwritten-notes.md).
+    HandNote,
+    // Hand-drawn inline text annotations (Kokonut UI) for blogs and notes.
+    MarkerText,
+    Mark,
     // Overview pages: one designed component per page (see AGENTS.md).
     ProjectGrid,
     LabsOverview,

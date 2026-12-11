@@ -5,6 +5,16 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  // Vendored third-party shadcn registry components (Bklit UI & Kokonut UI)
+  // use ref-sync patterns that trigger React 19 compiler lint rules.
+  {
+    files: ["src/components/charts/**", "src/components/kokonutui/**"],
+    rules: {
+      "react-hooks/refs": "off",
+      "react-hooks/set-state-in-effect": "off",
+      "react-hooks/immutability": "off",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
@@ -17,7 +27,7 @@ const eslintConfig = defineConfig([
     // Local clone of the Marrow diagram compiler — not part of this app:
     "tools/**",
     // Obsidian vault config and personal files (both gitignored):
-    "content/.obsidian/**",
+    "**/.obsidian/**",
     "private/**",
     // Claude Code worktrees and state (gitignored); each worktree has its own node_modules and .next:
     ".claude/**",

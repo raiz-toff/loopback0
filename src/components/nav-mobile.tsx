@@ -28,6 +28,7 @@ import { ResumeDownloadButton } from "./resume-download-button";
 // site-wide Docs / Blog / Projects groups.
 
 const PAGES = [
+  { href: "/roadmap", label: "Roadmap" },
   { href: "/gallery", label: "Gallery" },
   { href: "/resume", label: "Resume" },
 ];

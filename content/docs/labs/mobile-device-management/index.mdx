@@ -1,0 +1,415 @@
+---
+title: Mobile device management Lab practice. 
+description: I am doing lab to learn about mobile device management and to learn how things are done actually in the core rather than seeing it in User side
+date: 2026-01-21
+draft: true
+featured: false
+tags:
+categories:
+
+---
+ 
+ 
+ 
+SO here I have started with certain things:
+ 
+Terms that i am learning today:
+Mobile Device Management (MDM): software that manages devices, accounts, and security rules centrally.
+ 
+I have found professor messer video on this topic going through that and I want to thank him for it 
+ 
+video link : [https://www.youtube.com/watch?v\=NhGi9M4JP7g](https://www.youtube.com/watch?v=NhGi9M4JP7g)
+ 
+I have been taking note and i have taken note from the video and it is attached below on the pdf if you want to check it out 
+ 
+ 
+ 
+This allows us to centrally control the mobile device 
+ 
+ 
+Multi-Factor Authentication (MFA): login security that adds a second proof beyond a password.
+Time-based One-Time Password (TOTP): a rotating six-digit code from an authenticator app.
+Configuration Profile: an XML file that configures Apple devices automatically.
+Work Profile: an Android container that separates work apps from personal apps.
+Certificate Authority (CA): a trusted issuer that signs digital certificates for servers.
+Apple Push Notification service (APNs): an Apple service that wakes iPhones for MDM commands.
+Realm: an isolated user directory inside Keycloak.
+ 
+ ```markdown
+ 
+ 
+ # Homelab MDM, Work Mail, and MFA Lab
+
+This guide shows you how to build a lab for mobile device support on your Proxmox server. You will set up work mail, Multi-Factor Authentication, an iOS configuration profile, a Work Profile on Android, and cloud management. You run every command and open every menu yourself on a disposable virtual machine inside VLAN 30.
+
+## Safety Rules for Personal Phones
+
+Do not enroll a personal phone in Device Owner mode. That mode requires a factory reset and erases all personal photos and files.
+
+Do not run Full Device Wipe on a personal phone. That command erases every file on the phone.
+
+On personal phones, you must use Work Profile mode on Android and removable profiles on iOS:
+
+1. Work Profile mode on Android creates a separate work container on your phone.
+2. Removable profiles on iOS install work accounts without erasing personal data.
+3. Corporate Wipe removes only work accounts and work data when you finish the lab.
+
+Never commit passwords, private keys, or `.env` files to git. Keep every lab secret inside `/opt/mdm-lab/.env` on `mdm-lab` with file mode `600`.
+
+## Core Terms
+
+Learn these terms before you start Phase 1:
+
+- Mobile Device Management (MDM): software that manages devices, accounts, and security rules centrally.
+- Multi-Factor Authentication (MFA): login security that adds a second proof beyond a password.
+- Time-based One-Time Password (TOTP): a rotating six-digit code from an authenticator app.
+- Configuration Profile: an XML file that configures Apple devices automatically.
+- Work Profile: an Android container that separates work apps from personal apps.
+- Certificate Authority (CA): a trusted issuer that signs digital certificates for servers.
+- Apple Push Notification service (APNs): an Apple service that wakes iPhones for MDM commands.
+- Realm: an isolated user directory inside Keycloak.
+
+## Phase 1: Create the Lab VM and DNS Records
+
+Your phones sit on VLAN 20 when they connect to `BlackmagicEdge` Wi-Fi. The Cisco Catalyst 3560-CX routes VLAN 20 traffic to VLAN 30, where AdGuard Home (`10.10.30.53`) and Nginx Proxy Manager (`10.10.30.50`) run. Rewrites for `*.lan` point to Nginx Proxy Manager by default. You must add an explicit rewrite from `mail.lan` to `10.10.30.130` so IMAPS and SMTPS reach Stalwart directly. Complete these steps in order:
+
+1. Run `ping -c 2 10.10.30.130` on your laptop to make sure that `10.10.30.130` is free.
+2. If `10.10.30.130` replies, pick a free static IP address on VLAN 30 and use it in later steps.
+3. Open Proxmox at `https://10.10.10.10:8006` and create `VM 120` named `mdm-lab`.
+4. Assign 2 vCPUs, 4 GB RAM, a 25 GB disk, and bridge `vmbr0` with VLAN tag `30` to `VM 120`.
+5. Install Ubuntu Server 24.04 LTS or Debian 12 on `VM 120`. Set static IP `10.10.30.130/24`, gateway `10.10.30.1`, and DNS `10.10.30.53`.
+6. Connect to `mdm-lab` by SSH and install Docker Engine with the Docker Compose plugin:
+
+```sh
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl openssl
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker "$USER"
+newgrp docker
+docker compose version
+```
+
+7. Open AdGuard Home at `10.10.30.53` and add these five DNS rewrites:
+
+```text
+mail.lan       -> 10.10.30.130
+mail-admin.lan -> 10.10.30.50
+sso.lan        -> 10.10.30.50
+webmail.lan    -> 10.10.30.50
+profiles.lan   -> 10.10.30.50
+```
+
+8. Open Nginx Proxy Manager at `10.10.30.50` and add four HTTPS proxy hosts signed by your Homelab Root CA:
+
+```text
+mail-admin.lan -> http://10.10.30.130:8080
+sso.lan        -> http://10.10.30.130:8081
+webmail.lan    -> http://10.10.30.130:8082
+profiles.lan   -> http://10.10.30.130:8083
+```
+
+9. On the machine that holds your Homelab Root CA key, generate a TLS certificate and private key for `mail.lan`:
+
+```sh
+cat > mail-san.ext <<'EOF'
+basicConstraints=CA:FALSE
+keyUsage=digitalSignature,keyEncipherment
+extendedKeyUsage=serverAuth
+subjectAltName=DNS:mail.lan
+EOF
+
+openssl req -new -newkey rsa:2048 -nodes \
+  -keyout mail.lan.key -out mail.lan.csr \
+  -subj "/CN=mail.lan"
+
+openssl x509 -req -in mail.lan.csr \
+  -CA homelab-root-ca.crt -CAkey homelab-root-ca.key -CAcreateserial \
+  -out mail.lan.crt -days 365 -sha256 -extfile mail-san.ext
+```
+
+## Phase 2: Deploy Work Mail, MFA, Webmail, and Profile Host
+
+In this phase, you deploy four containers on `mdm-lab`. Stalwart serves IMAPS on port `993` and SMTPS on port `465`, while Keycloak serves MFA login. Roundcube serves webmail, and Nginx serves certificates and `.mobileconfig` files. You must place `homelab-root-ca.crt` into `/opt/mdm-lab/public/` before you start the containers because Docker mounts that file into Roundcube. Run these steps on `mdm-lab`:
+
+1. Create the lab directories and copy `homelab-root-ca.crt` into `/opt/mdm-lab/public/`:
+
+```sh
+sudo mkdir -p /opt/mdm-lab/public /opt/mdm-lab/roundcube-config
+sudo chown -R "$USER":"$USER" /opt/mdm-lab
+cp /path/to/homelab-root-ca.crt /opt/mdm-lab/public/homelab-root-ca.crt
+```
+
+2. Create `/opt/mdm-lab/.env` with a strong admin password for Keycloak and restrict permissions to your user:
+
+```sh
+cat > /opt/mdm-lab/.env <<'EOF'
+KC_ADMIN_PASS=ReplaceWithAStrongLabPassword
+EOF
+chmod 600 /opt/mdm-lab/.env
+```
+
+3. Create `/opt/mdm-lab/nginx-mime.conf` so Safari recognizes `.mobileconfig` and `.crt` files:
+
+```nginx
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    include /etc/nginx/mime.types;
+
+    location ~* \.mobileconfig$ {
+        types { }
+        default_type application/x-apple-aspen-config;
+    }
+
+    location ~* \.(crt|cer)$ {
+        types { }
+        default_type application/x-x509-ca-cert;
+    }
+
+    location / {
+        autoindex on;
+    }
+}
+```
+
+4. Create `/opt/mdm-lab/roundcube-config/tls.inc.php` so Roundcube trusts your Homelab Root CA:
+
+```php
+<?php
+$config['imap_conn_options'] = array(
+    'ssl' => array(
+        'verify_peer' => true,
+        'verify_peer_name' => true,
+        'cafile' => '/etc/ssl/certs/homelab-root-ca.crt',
+    ),
+);
+$config['smtp_conn_options'] = array(
+    'ssl' => array(
+        'verify_peer' => true,
+        'verify_peer_name' => true,
+        'cafile' => '/etc/ssl/certs/homelab-root-ca.crt',
+    ),
+);
+```
+
+5. Create `/opt/mdm-lab/compose.yml` with the four lab services:
+
+```yaml
+services:
+  stalwart:
+    image: stalwartlabs/stalwart:latest
+    container_name: stalwart
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+      - "993:993"
+      - "465:465"
+      - "587:587"
+      - "143:143"
+      - "25:25"
+    volumes:
+      - stalwart-data:/opt/stalwart
+    networks:
+      default:
+        aliases:
+          - mail.lan
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    container_name: keycloak
+    command: ["start-dev"]
+    restart: unless-stopped
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASS}
+      KC_PROXY_HEADERS: xforwarded
+      KC_HOSTNAME: https://sso.lan
+      KC_HOSTNAME_STRICT: "true"
+      KC_HTTP_ENABLED: "true"
+    ports:
+      - "8081:8080"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+
+  roundcube:
+    image: roundcube/roundcubemail:latest
+    container_name: roundcube
+    restart: unless-stopped
+    depends_on:
+      - stalwart
+    environment:
+      ROUNDCUBEMAIL_DEFAULT_HOST: ssl://mail.lan
+      ROUNDCUBEMAIL_DEFAULT_PORT: "993"
+      ROUNDCUBEMAIL_SMTP_SERVER: ssl://mail.lan
+      ROUNDCUBEMAIL_SMTP_PORT: "465"
+    ports:
+      - "8082:80"
+    volumes:
+      - ./public/homelab-root-ca.crt:/etc/ssl/certs/homelab-root-ca.crt:ro
+      - ./roundcube-config:/var/roundcube/config:ro
+
+  profiles:
+    image: nginx:alpine
+    container_name: profiles
+    restart: unless-stopped
+    ports:
+      - "8083:80"
+    volumes:
+      - ./public:/usr/share/nginx/html:ro
+      - ./nginx-mime.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  stalwart-data:
+  keycloak-data:
+```
+
+6. Start the stack inside `/opt/mdm-lab` and read the generated Stalwart administrator password from the logs:
+
+```sh
+cd /opt/mdm-lab
+docker compose up -d
+docker logs stalwart | grep -i password
+```
+
+7. Open `https://mail-admin.lan` on your laptop and log in as `admin` with the password from the log.
+8. Add the primary domain `lab.lan` in Stalwart under `Management > Directory > Domains`.
+9. Upload `mail.lan.crt` and `mail.lan.key` under `Settings > TLS > Certificates` in Stalwart, then save.
+10. Create `alice@lab.lan` and `bob@lab.lan` in Stalwart under `Management > Directory > Accounts`.
+11. Run `openssl s_client -connect mail.lan:993 -servername mail.lan </dev/null` on your laptop to make sure that TLS presents `mail.lan`.
+
+## Phase 3: Trust the Root CA and Enroll MFA on Both Phones
+
+Phones reject private certificates until you install your Homelab Root CA on each phone. You must download the Root CA certificate over plain HTTP (`http://10.10.30.130:8083/homelab-root-ca.crt`) first because HTTPS on `profiles.lan` fails until the phone trusts the CA. Do not use Chrome on the iPhone for profile downloads because only Safari triggers the iOS profile installer. Complete these steps on your phones and laptop:
+
+1. Connect the iPhone and the Android phone to `BlackmagicEdge` Wi-Fi. Both phones will receive AdGuard DNS (`10.10.30.53`).
+2. On the iPhone, open Safari and go to `http://10.10.30.130:8083/homelab-root-ca.crt`.
+3. Tap `Allow` when iOS prompts to download the profile.
+4. Open `Settings > General > VPN & Device Management` on the iPhone, tap the CA profile, and tap `Install`.
+5. Open `Settings > General > About > Certificate Trust Settings` on the iPhone. Turn on `Enable Full Trust for Root Certificates` for your CA.
+6. On the Android phone, open Chrome and download `http://10.10.30.130:8083/homelab-root-ca.crt`.
+7. Open `Settings > Security and privacy > More security settings > Encryption and credentials`. Tap `Install a certificate > CA certificate` and select the file.
+8. Install Microsoft Authenticator or Google Authenticator on both phones.
+9. Open `https://sso.lan` on your laptop and sign in to Keycloak as `admin`. Create a realm named `homelab-corp`.
+10. Inside realm `homelab-corp`, create user `alice` (`alice@lab.lan`) and user `bob` (`bob@lab.lan`).
+11. For both `alice` and `bob` in Keycloak, set a temporary password under `Credentials`. Add `Configure OTP` under `Details > Required user actions`.
+12. On the iPhone, open `https://sso.lan/realms/homelab-corp/account` in Safari. Sign in as `alice` and add the TOTP secret to your authenticator app.
+13. On the Android phone, open `https://sso.lan/realms/homelab-corp/account` in Chrome. Sign in as `bob` and add the TOTP secret to your authenticator app.
+14. Sign out on both phones. Sign in again with each password and six-digit code to make sure that MFA works.
+
+## Phase 4: Set Up Work Mail Manually and with an iOS Profile
+
+In this phase, you set up `bob@lab.lan` manually on Android and configure `alice@lab.lan` on the iPhone with an XML `.mobileconfig` profile. Storing passwords inside `.mobileconfig` files leaks credentials if someone intercepts the profile. Setting `OutgoingPasswordSameAsIncomingPassword` to `true` omits the password from XML and lets Apple Mail prompt Alice once during installation. Complete these steps to configure and test mail:
+
+1. On the Android phone, open Gmail, FairEmail, or Thunderbird for Android and add a manual IMAP account for `bob@lab.lan`.
+2. Set the Android incoming server to `mail.lan`, port `993`, security `SSL/TLS`, and username `bob@lab.lan`.
+3. Set the Android outgoing SMTP server to `mail.lan`, port `465`, security `SSL/TLS`, and username `bob@lab.lan`.
+4. On `mdm-lab`, create `/opt/mdm-lab/public/alice-work-mail.mobileconfig` with this XML content:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>PayloadContent</key>
+    <array>
+        <dict>
+            <key>PayloadType</key>
+            <string>com.apple.mail.managed</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+            <key>PayloadIdentifier</key>
+            <string>lan.lab.mail.alice</string>
+            <key>PayloadUUID</key>
+            <string>11111111-2222-4333-8444-555555555551</string>
+            <key>PayloadDisplayName</key>
+            <string>Homelab Work Mail</string>
+            <key>EmailAccountDescription</key>
+            <string>Homelab Work Mail</string>
+            <key>EmailAccountName</key>
+            <string>Alice</string>
+            <key>EmailAddress</key>
+            <string>alice@lab.lan</string>
+            <key>EmailAccountType</key>
+            <string>EmailTypeIMAP</string>
+            <key>IncomingMailServerHostName</key>
+            <string>mail.lan</string>
+            <key>IncomingMailServerPortNumber</key>
+            <integer>993</integer>
+            <key>IncomingMailServerUseSSL</key>
+            <true/>
+            <key>IncomingMailServerAuthentication</key>
+            <string>EmailAuthPassword</string>
+            <key>IncomingMailServerUsername</key>
+            <string>alice@lab.lan</string>
+            <key>OutgoingMailServerHostName</key>
+            <string>mail.lan</string>
+            <key>OutgoingMailServerPortNumber</key>
+            <integer>465</integer>
+            <key>OutgoingMailServerUseSSL</key>
+            <true/>
+            <key>OutgoingMailServerAuthentication</key>
+            <string>EmailAuthPassword</string>
+            <key>OutgoingMailServerUsername</key>
+            <string>alice@lab.lan</string>
+            <key>OutgoingPasswordSameAsIncomingPassword</key>
+            <true/>
+        </dict>
+    </array>
+    <key>PayloadDisplayName</key>
+    <string>Alice Work Mail Profile</string>
+    <key>PayloadIdentifier</key>
+    <string>lan.lab.profile.alice</string>
+    <key>PayloadType</key>
+    <string>Configuration</string>
+    <key>PayloadUUID</key>
+    <string>11111111-2222-4333-8444-555555555552</string>
+    <key>PayloadVersion</key>
+    <integer>1</integer>
+</dict>
+</plist>
+```
+
+5. On the iPhone, open Safari, go to `https://profiles.lan/alice-work-mail.mobileconfig`, and allow the profile download.
+6. Open `Settings > General > VPN & Device Management` and tap `Alice Work Mail Profile`. Tap `Install`, then enter the password for Alice.
+7. Send a test email from `alice@lab.lan` in Apple Mail on the iPhone to `bob@lab.lan`, then reply from the Android phone.
+8. Open `https://webmail.lan` on your laptop and sign in as `alice@lab.lan` to make sure that both messages appear.
+
+## Phase 5: Enroll Both Phones in Cloud MDM
+
+Because your MikroTik router sits behind double NAT on `BELL679`, inbound connections from Apple or Google servers cannot reach your homelab. A cloud MDM server works behind double NAT because phones open outbound HTTPS and APNs connections to the cloud console. ManageEngine Mobile Device Manager Plus Cloud offers a free tier for up to 25 devices without a credit card. Follow these steps to enroll both phones:
+
+1. Before MDM enrollment, open `Settings > General > VPN & Device Management` on the iPhone. Remove `Alice Work Mail Profile`.
+2. Create a free account on ManageEngine Mobile Device Manager Plus Cloud. Select the Free Edition tier for up to 25 devices.
+3. Open the APNs setup wizard in ManageEngine and download the CSR file. Upload it at `https://identity.apple.com/pushcert` with a free Apple Account.
+4. Download the signed APNs `.pem` certificate from Apple and upload it back into the ManageEngine APNs wizard.
+5. Open the setup wizard for Android Enterprise in ManageEngine. Link a free Google account to activate Managed Google Play.
+6. Create two users in ManageEngine (`alice@lab.lan` and `bob@lab.lan`) and send enrollment invitations.
+7. Enroll the Android phone by scanning the QR code or opening the link. Choose `Personally-Owned Work Profile` mode when prompted.
+8. Make sure that Android creates a separate `Work` tab in your app drawer with briefcase icons on work apps.
+9. Enroll the iPhone in BYOD mode by opening the enrollment link in Safari. Install the MDM profile under `VPN & Device Management`.
+10. In ManageEngine, create a Passcode policy and a Certificate policy with `homelab-root-ca.crt`.
+11. Also create an Email policy in ManageEngine for `mail.lan` with IMAPS port `993` and SMTPS port `465`.
+12. Assign all three policies to your test devices and trigger a device scan. Make sure that both phones receive the mail configuration.
+
+## Phase 6: Practice Five Help Desk Support Tickets
+
+Practice these five help desk drills after both phones are enrolled and syncing work mail. Do not run Full Device Wipe during Ticket 5 if you use personal phones. Keep notes on every symptom, error message, and fix step because interviewers ask how you isolate client certificate, MFA, and MDM failures. Complete these five drills:
+
+1. Ticket 1 (New Hire): Create `carol@lab.lan` in Stalwart and Keycloak. Assign the MDM email policy and enroll TOTP MFA.
+2. Ticket 2 (Broken Mail Sync): Turn off root trust in iOS `Certificate Trust Settings`. Read the TLS error in Apple Mail, then restore trust.
+3. Ticket 3 (MFA Reset on a Lost Phone): Delete the OTP entry for `bob` in Keycloak. Add `Configure OTP`, then enroll a new code.
+4. Ticket 4 (Lock a Misplaced Phone): Send a remote lock command from ManageEngine. Make sure that the console updates the compliance status.
+5. Ticket 5 (Offboarding): Disable `alice` and `bob` in Keycloak and Stalwart. Run `Corporate Wipe` in ManageEngine so personal photos remain safe.
+
+ ```
+ 
+ 
+ 
+Phase 1
+ 
+ 
+Adding a vm in my proxmox server , I am using ubuntu server 24.04 
+![](images/pasted-image-20261208044914.png)
+
+I have selected 

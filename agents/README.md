@@ -23,7 +23,10 @@ AGENTS.md                          rules for every task
 CLAUDE.md, GEMINI.md               entry files; each one only loads AGENTS.md
 agents/
 ├── README.md                      this index
-└── lab-guides.md                  how to write and edit a lab guide
+├── design-system.md               radii, hairlines, tokens, and UI rules matching the main page
+├── writing-guide.md               reusable MDX components (MarkerText, HandNote, etc.) for blogs and notes
+├── lab-guides.md                  how to write and edit a lab guide
+└── handwritten-notes.md           how S Pen notes get from the tablet onto the site
 .claude/                           files in Claude's own format
 ├── brand/
 │   └── landing-page-decisions.md  landing page visuals and blog list layout
@@ -38,7 +41,10 @@ The files under `.claude/` are plain Markdown. Any agent can read them.
 
 | Task | Read |
 | --- | --- |
+| Build or style UI components, pages, or `/demo-lab` views | [design-system.md](design-system.md) |
+| Write a blog post or note using custom MDX components (`MarkerText`, `HandNote`, etc.) | [writing-guide.md](writing-guide.md) |
 | Write or edit a lab guide under `content/docs/labs/` or `content/docs/ccna-labs/` | [lab-guides.md](lab-guides.md) |
+| Add a handwritten note to a page, or change a note page template, `scripts/notes/` or `<HandNote>` | [handwritten-notes.md](handwritten-notes.md) |
 | Change a landing page, a cover or the blog list | [../.claude/brand/landing-page-decisions.md](../.claude/brand/landing-page-decisions.md) |
 | Make a cover image | [../.claude/skills/blog-cover/SKILL.md](../.claude/skills/blog-cover/SKILL.md) |
 | Make a network figure | [../.claude/skills/net-figure/SKILL.md](../.claude/skills/net-figure/SKILL.md) |

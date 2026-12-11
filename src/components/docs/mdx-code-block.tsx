@@ -71,7 +71,7 @@ export function MdxCodeBlock({
   const lineCount = React.useMemo(() => countLines(children), [children]);
   const lineNumbers = lineNumbersProp ?? lineCount >= AUTO_NUMBER_FROM;
 
-  const readText = () => preRef.current?.innerText.replace(/\n$/, "") ?? "";
+  const readText = () => preRef.current?.textContent?.replace(/\n$/, "") ?? "";
   const filename = title && /\.[a-z0-9]+$/i.test(title) ? title.split("/").pop()! : "snippet.txt";
 
   return (
@@ -129,7 +129,7 @@ export function MdxCodeBlock({
           className={cn(
             // Each `.line` is a flex row so highlights span the full width
             // even when the block scrolls horizontally.
-            "min-w-full w-max font-mono *:flex *:flex-col",
+            "min-w-full w-max font-mono *:flex *:flex-col [&_.line]:min-h-lh",
             wrap && "w-full [&_.line]:whitespace-pre-wrap [&_.line]:break-words"
           )}
           {...props}

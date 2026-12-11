@@ -27,7 +27,7 @@ function tinted(icon: React.ReactNode, color: string) {
 export function getSiteTabs(): LayoutTab[] {
   return getLayoutTabs(source.getPageTree(), {
     transform(option) {
-      if (option.unlisted) return null;
+      if (option.unlisted || option.url === '/docs/ccna-labs') return null;
       const color = TAB_COLORS[option.url];
       return color ? { ...option, icon: tinted(option.icon, color) } : option;
     },

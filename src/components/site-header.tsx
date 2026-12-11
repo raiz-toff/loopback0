@@ -8,6 +8,7 @@ import { HomeViewSwitch, type HomeView } from "./home-view-switch";
 
 // Plain links that sit after the Docs / Blog / Projects dropdowns.
 const priorityNav = [
+  { href: "/roadmap", label: "Roadmap" },
   { href: "/gallery", label: "Gallery" },
   { href: "/resume", label: "Resume", emphasis: true },
 ];

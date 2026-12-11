@@ -1,0 +1,550 @@
+{
+  "updatedAt": "2026-12-11T03:03:00Z",
+  "roadmaps": [
+    {
+      "id": "network-engineer",
+      "title": "This Is How It's Going",
+      "description": "I will become a network engineer, keeping track of it here.",
+      "layout": "vertical",
+      "updatedAt": "2026-12-11T03:03:00Z",
+      "items": [
+        {
+          "id": "cert-foundations",
+          "phase": "Certifications",
+          "title": "Foundations & Entry",
+          "status": "completed",
+          "markdown": "From my POV, this is the {{circle:foundational ABCD}} anyone needs, and it really matters. That's probably why I've been in this stage for so long — or maybe nobody's hiring right now. Either way, I'll take it positively: at least I'm learning, lol 😅\n\nHere I've gathered all the foundational stuff I've worked through so far so I can handle much more complex topics later — and I will for sure learn those too.",
+          "children": [
+            {
+              "id": "entry-coursework",
+              "title": "Coursework & Pathways",
+              "kind": "stack",
+              "side": "left",
+              "status": "completed",
+              "children": [
+                {
+                  "id": "netacad-pathway",
+                  "title": "Cisco NetAcad Pathway",
+                  "status": "completed",
+                  "date": "Feb — Apr 2025",
+                  "href": "https://www.credly.com/users/rajkumarneupane",
+                  "markdown": "I had fun going through this during my coursework at Canadore. I took it right before sitting for the CCST since it built the foundation for everything in networking.\n\nCompleted the 7-course **Network Technician Career Path** (Networking Basics, Devices & Initial Config, Addressing & Troubleshooting, Network Support & Security, Hardware Basics, and Packet Tracer)."
+                },
+                {
+                  "id": "google-it-support",
+                  "title": "Google IT Support (v.3)",
+                  "status": "completed",
+                  "date": "Jan 2026",
+                  "href": "https://coursera.org/share/01739919e78041c627c40fd2766a2c88",
+                  "markdown": "I took this as a general knowledge course. It covered a wide range of IT topics, mostly theory — the simulated labs weren't as effective compared to other hands-on courses, but I still picked up a lot of new things along the way.\n\n5-course Coursera Professional Certificate (Technical Support, Networking, Operating Systems, SysAdmin, and IT Security)."
+                },
+                {
+                  "id": "coursera-tcpip",
+                  "title": "TCP/IP & Networking Coursework",
+                  "status": "completed",
+                  "href": "https://www.coursera.org/account/accomplishments/records/3IQEMUUOGVFY",
+                  "markdown": "Guess I was just stacking certificates thinking it might help. Almost everything here was already covered in CCNA, so I mostly took it hunting for extra depth — though the final test questions on Coursera turned out to be surprisingly challenging.",
+                  "children": [
+                    {
+                      "id": "yonsei-tcpip",
+                      "title": "Introduction to TCP/IP — Yonsei University",
+                      "status": "completed",
+                      "href": "https://www.coursera.org/account/accomplishments/records/3IQEMUUOGVFY",
+                      "markdown": "Deep dive into TCP/IP layers, addressing, and packet behavior. The Coursera final test questions were surprisingly tough."
+                    },
+                    {
+                      "id": "nvidia-networking",
+                      "title": "Introduction to Networking — NVIDIA",
+                      "status": "completed",
+                      "markdown": "Covered core networking concepts and data center fundamentals from NVIDIA."
+                    },
+                    {
+                      "id": "illinois-os-hardware",
+                      "title": "Contemporary OS & Hardware 1b — Illinois Tech",
+                      "status": "completed",
+                      "markdown": "Operating systems and computer hardware fundamentals."
+                    },
+                    {
+                      "id": "packt-ccst",
+                      "title": "CCST Networking Video Training — Packt",
+                      "status": "completed",
+                      "markdown": "Supplementary video training series for CCST Networking prep."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "entry-credentials",
+              "title": "Education & Entry Cert",
+              "kind": "stack",
+              "side": "right",
+              "status": "completed",
+              "children": [
+                {
+                  "id": "canadore-networking-diploma",
+                  "title": "Computer Systems Technician – Networking (Diploma)",
+                  "status": "completed",
+                  "date": "Sep 2023 — Apr 2025",
+                  "href": "https://www.canadorecollege.ca/programs/computer-systems-networking-technician",
+                  "image": "/img/canadore-college-logo.png",
+                  "markdown": "It was a fun time learning new things and helping classmates out with Packet Tracer files and lab work. Big respect to **Professor Abraham Kizner**, who gave me the {{highlight:first spark to be a network engineer}} and showed me how cool networking really is from a broad perspective.\n\nI don't know why, but almost everyone struggled hard with {{underline:routing and switching}} — and somehow that's right where things clicked for me.\n\nBack in high school when I was learning about engines, I used to picture a {{circle:4-stroke engine diagram}} running in the back of my head. When I started learning routing and switching, my brain started doing that exact same thing with packets and frames — and it's been fun ever since."
+                },
+                {
+                  "id": "ccst-networking",
+                  "title": "CCST Networking",
+                  "status": "completed",
+                  "date": "Apr 2025",
+                  "href": "https://www.credly.com/badges/35041e90-14b2-41e3-8d26-e31f2317213f/public_url",
+                  "markdown": "I took this just {{highlight:1 month before graduating}} from Canadore — juggling final exams and my very first Pearson VUE vendor cert at the same time as a warm-up before the CCNA.\n\nFinished with 18 minutes left on the clock and walked out with a {{circle:982/1000}} (Lifetime credential). Rotating between **Cisco NetAcad**, **Kevin Wallace**, and **Jeremy's IT Lab** made the {{underline:protocol logic and IPv6}} finally click.",
+                  "resources": [
+                    {
+                      "title": "Passing the CCST Networking Exam: My First Vendor Certification",
+                      "href": "/blog/ccst-journey",
+                      "type": "blog",
+                      "description": "Prep strategy, 982/1000 score, and what my first Pearson VUE visit was like."
+                    },
+                    {
+                      "title": "Verify CCST Networking Badge",
+                      "href": "https://www.credly.com/badges/35041e90-14b2-41e3-8d26-e31f2317213f/public_url",
+                      "type": "badge",
+                      "description": "Lifetime Cisco credential on Credly."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cert-associate",
+          "title": "Associate",
+          "status": "completed",
+          "markdown": "This is {{highlight:where I am right now}}, and I'm still learning every day.\n\nThe industry expects more than just routing and switching, so I'm picking up {{underline:cloud fundamentals across AWS and Azure}} right now. I'm also starting to eye {{circle:CCNP ENCOR or Network Automation}} — haven't kicked off a real sprint yet, just picking up small pieces here and there, but that's what I'm attacking next.",
+          "children": [
+            {
+              "id": "ccna-200-301",
+              "title": "CCNA (200-301)",
+              "kind": "card",
+              "side": "left",
+              "status": "completed",
+              "date": "Nov 2025",
+              "href": "https://www.credly.com/badges/af584e8e-7709-4027-9042-183d9a6a4c23/public_url",
+              "markdown": "Well, this was one hell of a sprint. After graduating in 2025, I got caught up in life and kept juggling between learning and forgetting — even Anki didn't save me. Knowing a concept on paper is one thing, but if it's not in {{underline:muscle memory}}, good luck passing the CCNA.\n\nIn Oct–Nov 2025 I took off work for {{highlight:21 days straight, studying 10 hours a day}}. I even kept a retake voucher ready in case I failed — {{circle:never had to touch it}}, passed on the first attempt with a strong score. Valid through Nov 2028.",
+              "resources": [
+                {
+                  "title": "My CCNA Sprint: 300+ Labs & Passing on the First Try",
+                  "href": "/blog/ccna-journey",
+                  "type": "blog",
+                  "image": "/blog/covers/ccna-journey.png",
+                  "description": "The 21-day sprint, lab strategy, and exam day breakdown."
+                },
+                {
+                  "title": "CCNA Quick-Revision Cheat Sheet",
+                  "href": "/blog/ccna-cheat-sheet",
+                  "type": "blog",
+                  "image": "/blog/covers/ccna-cheat-sheet.png",
+                  "description": "Fast reference notes I used right before exam day."
+                },
+                {
+                  "title": "Verify CCNA (200-301) Badge",
+                  "href": "https://www.credly.com/badges/af584e8e-7709-4027-9042-183d9a6a4c23/public_url",
+                  "type": "badge",
+                  "description": "Issued Nov 2025 · Valid through Nov 2028 on Credly."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cert-next-targets",
+          "title": "Next Targets",
+          "status": "queued"
+        },
+        {
+          "id": "switching-vlans",
+          "phase": "Core Networking & Labs",
+          "title": "Switching & VLANs",
+          "status": "completed",
+          "href": "/docs/labs/vlan-labs",
+          "markdown": "Everything here is {{highlight:hands-on Layer 2 and Inter-VLAN work}} I built, broke, and wrote up step by step — starting from basic access ports on a 2960 all the way to full office topologies.",
+          "children": [
+            {
+              "id": "layer2-labs",
+              "title": "Layer 2 Segmentation",
+              "kind": "stack",
+              "side": "left",
+              "status": "completed",
+              "children": [
+                {
+                  "id": "access-vlans",
+                  "title": "Access Port VLANs",
+                  "status": "completed",
+                  "date": "Nov 2025",
+                  "href": "/docs/labs/vlan-labs/access-vlan",
+                  "markdown": "Split a single Cisco 2960 into separate broadcast domains by assigning ports to access VLANs and verifying isolation with pings."
+                },
+                {
+                  "id": "vlan-trunking",
+                  "title": "802.1Q Trunking",
+                  "status": "completed",
+                  "href": "/docs/labs/vlan-labs/vlan-trunk",
+                  "markdown": "Connected two Cisco 2960 switches over a single `802.1Q` trunk link so the same VLANs span cleanly across both switches."
+                }
+              ]
+            },
+            {
+              "id": "intervlan-office",
+              "title": "Inter-VLAN & Office Setup",
+              "kind": "stack",
+              "side": "right",
+              "status": "completed",
+              "children": [
+                {
+                  "id": "intervlan-routing",
+                  "title": "Inter-VLAN Routing",
+                  "status": "completed",
+                  "date": "Jan 2026",
+                  "href": "/docs/labs/vlan-labs/intervlan-routing",
+                  "markdown": "Built inter-VLAN routing {{underline:two ways}} — first one router port per VLAN, then Router-on-a-Stick over a single trunk — and verified both end to end."
+                },
+                {
+                  "id": "office-setup",
+                  "title": "Office Setup (Router-on-a-Stick)",
+                  "status": "completed",
+                  "date": "Dec 2025",
+                  "href": "/docs/labs/office-setup",
+                  "markdown": "Put VLANs, Router-on-a-Stick subinterfaces, and a central **Dnsmasq** server together for DHCP and DNS on one clean office topology."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "multi-vendor-systems",
+          "title": "Multi-Vendor & Systems",
+          "status": "completed",
+          "href": "/docs/labs",
+          "markdown": "Real networks aren't single-vendor Cisco boxes, and networking always touches the servers behind it. These are the {{circle:multi-vendor and Windows/PowerShell labs}} I've finished and documented.",
+          "children": [
+            {
+              "id": "multi-vendor-discovery",
+              "title": "Multi-Vendor Discovery (CDP & LLDP)",
+              "kind": "card",
+              "side": "left",
+              "status": "completed",
+              "date": "Jan 2026",
+              "href": "/docs/labs/multi-vendor",
+              "markdown": "Ran **CDP** and **LLDP** side by side in EVE-NG across Cisco and non-Cisco gear while keeping Cisco-only discovery off third-party links.",
+              "resources": [
+                {
+                  "title": "Multi-vendor Network Lab Guide",
+                  "href": "/docs/labs/multi-vendor",
+                  "type": "lab",
+                  "image": "/img/lab-log/multi-vendor.jpg",
+                  "description": "Step-by-step CDP + LLDP config and verification across vendors."
+                },
+                {
+                  "title": "CDP with Multi-Vendor Devices",
+                  "href": "/blog/cdp-with-multi-vendor-devices",
+                  "type": "blog",
+                  "image": "/blog/covers/cdp-with-multi-vendor-devices.png",
+                  "description": "Blog write-up on how discovery protocols behave across mixed gear."
+                }
+              ]
+            },
+            {
+              "id": "windows-systems-stack",
+              "title": "Windows Server & PowerShell",
+              "kind": "stack",
+              "side": "right",
+              "status": "completed",
+              "children": [
+                {
+                  "id": "windows-powershell",
+                  "title": "Windows Server & PowerShell Labs",
+                  "status": "completed",
+                  "date": "Feb 2026",
+                  "href": "/docs/labs/windows-powershell",
+                  "markdown": "Active Directory, DHCP, Group Policy, and pushing silent software installs from a domain controller to member PCs with PowerShell remoting."
+                },
+                {
+                  "id": "powershell-gui",
+                  "title": "PowerShell IT Management Dashboard",
+                  "status": "completed",
+                  "href": "/docs/labs/windows-powershell/powershell-gui",
+                  "image": "/img/lab-log/powershell-dashboard.png",
+                  "markdown": "Built a Windows Forms GUI dashboard behind a credential wrapper for AD tasks, password alerts, backups, health checks, and scheduled tasks."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "homelab-stack",
+          "phase": "Homelab & Infrastructure",
+          "title": "Physical & Virtual Stack",
+          "status": "completed",
+          "href": "/docs/labs/my-homelab",
+          "markdown": "Started on an old decommissioned desktop running Proxmox, and slowly added a MikroTik hAP ax2 and a used Catalyst 3560-CX in front of it. Nothing fancy — just a {{highlight:small home setup}} where I break things, fix them, and learn as I go.",
+          "children": [
+            {
+              "id": "homelab-hardware",
+              "title": "Hardware & Hypervisor",
+              "kind": "stack",
+              "side": "left",
+              "status": "completed",
+              "children": [
+                {
+                  "id": "mikrotik",
+                  "title": "MikroTik hAP ax2",
+                  "status": "completed",
+                  "href": "/docs/labs/my-homelab",
+                  "markdown": "Bought this on Amazon as my edge gateway (NAT, firewall rules, and the trunk down to the core switch). **RouterOS** is a really slick OS — and once I started exploring hardware from other vendors, I quickly realized {{highlight:Cisco is way too expensive for personal use}}. Huhuhu 😭"
+                },
+                {
+                  "id": "catalyst-3560cx",
+                  "title": "Catalyst 3560-CX",
+                  "status": "completed",
+                  "href": "/docs/labs/my-homelab",
+                  "markdown": "A real Cisco L3 switch I scored off eBay — and the best part is {{highlight:it's completely fanless}}, so I can run it in my room without going deaf. Handles all the VLANs, `802.1Q` trunks, and inter-VLAN routing via SVIs."
+                },
+                {
+                  "id": "proxmox-ve",
+                  "title": "Proxmox VE",
+                  "status": "completed",
+                  "markdown": "Type-1 hypervisor hosting EVE-NG, Cisco CML, GitLab, and monitoring. Hit plenty of real troubleshooting headaches along the way and wrote them down.",
+                  "resources": [
+                    {
+                      "title": "My Homelab Architecture",
+                      "href": "/docs/labs/my-homelab",
+                      "type": "lab",
+                      "image": "/img/lab-log/cml.jpg",
+                      "description": "How the MikroTik, Catalyst 3560-CX, and Proxmox host tie together."
+                    },
+                    {
+                      "title": "Proxmox Problems and Solutions",
+                      "href": "/blog/proxmox-problems-and-solutions",
+                      "type": "blog",
+                      "description": "Real issues I ran into on Proxmox and how I fixed them."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "emulation-simulators",
+              "title": "Emulation & Lab Platforms",
+              "kind": "stack",
+              "side": "right",
+              "status": "completed",
+              "children": [
+                {
+                  "id": "eve-ng",
+                  "title": "EVE-NG",
+                  "status": "completed",
+                  "markdown": "My go-to for {{underline:multi-vendor topologies}} on Proxmox — Cisco, Linux nodes, and mixed gear side by side.",
+                  "resources": [
+                    {
+                      "title": "EVE-NG Setup in Proxmox",
+                      "href": "/blog/eve-ng-setup-in-proxmox",
+                      "type": "blog",
+                      "image": "/blog/covers/eve-ng-setup-in-proxmox.png",
+                      "description": "Deploying EVE-NG inside Proxmox with nested virtualization."
+                    },
+                    {
+                      "title": "How to Setup a Linux Image in EVE-NG",
+                      "href": "/blog/how-to-setup-linux-image",
+                      "type": "blog",
+                      "image": "/blog/covers/how-to-setup-linux-image.png",
+                      "description": "Adding a custom Linux Lite node to EVE-NG via VNC."
+                    }
+                  ]
+                },
+                {
+                  "id": "cisco-cml",
+                  "title": "Cisco CML",
+                  "status": "completed",
+                  "markdown": "Running Cisco Modeling Labs on Proxmox for clean IOS validation and exam-style topologies.",
+                  "resources": [
+                    {
+                      "title": "Setup Cisco CML in Proxmox Server",
+                      "href": "/blog/setup-cml-in-proxmox-server",
+                      "type": "blog",
+                      "image": "/blog/covers/setup-cml-in-proxmox-server.png",
+                      "description": "Step-by-step CML installation and image upload on Proxmox."
+                    }
+                  ]
+                },
+                {
+                  "id": "packet-tracer",
+                  "title": "Packet Tracer",
+                  "status": "completed",
+                  "markdown": "Where it all started back at Canadore — still great for quick drills and checking something small."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "services-operations",
+          "title": "Services & Operations",
+          "status": "completed",
+          "markdown": "Running real services on top of the lab makes the networking matter — if a VLAN or firewall rule breaks, {{circle:something real goes down}}.",
+          "children": [
+            {
+              "id": "self-hosted-ops",
+              "title": "Self-Hosted Stack",
+              "kind": "stack",
+              "side": "left",
+              "status": "completed",
+              "children": [
+                {
+                  "id": "gitlab-configs",
+                  "title": "GitLab (Configs as Code)",
+                  "status": "completed",
+                  "markdown": "Self-hosted GitLab VM on Proxmox for local CI/CD and keeping lab configs versioned.",
+                  "resources": [
+                    {
+                      "title": "Setting Up GitLab",
+                      "href": "/blog/setting-up-gitlab",
+                      "type": "blog",
+                      "image": "/blog/covers/setting-up-gitlab.png",
+                      "description": "Deploying a local GitLab instance inside the homelab."
+                    }
+                  ]
+                },
+                {
+                  "id": "prometheus-grafana",
+                  "title": "Prometheus & Grafana",
+                  "status": "completed",
+                  "markdown": "Metrics collection and dashboards watching the homelab host and services."
+                },
+                {
+                  "id": "linux-docker",
+                  "title": "Linux & Docker",
+                  "status": "completed",
+                  "markdown": "Ubuntu, Fedora Server, and Docker containers powering the self-hosted stack.",
+                  "resources": [
+                    {
+                      "title": "Kiosk Mode in Fedora Server",
+                      "href": "/blog/kiosk-mode-in-fedora-server",
+                      "type": "blog",
+                      "image": "/blog/covers/kiosk-mode-in-fedora-server.png",
+                      "description": "Configuring a lightweight Fedora Server display kiosk."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "tailscale-remote",
+              "title": "Tailscale Remote Access",
+              "kind": "card",
+              "side": "right",
+              "status": "completed",
+              "markdown": "Simple, reliable remote access into the home lab from anywhere — no messy port forwarding exposed to the internet.\n\nYes, I've used raw **WireGuard** too — it's fun to configure once, {{highlight:not so fun when it comes to scaling}} peer configs across devices. Tailscale gives me the same WireGuard speed without the key-management headache."
+            }
+          ]
+        },
+        {
+          "id": "scripting-netdevops",
+          "phase": "Automation & Tooling",
+          "title": "Scripting & NetDevOps",
+          "status": "in-progress",
+          "children": [
+            {
+              "id": "scripting-apis",
+              "title": "Scripting & APIs",
+              "kind": "group",
+              "side": "left",
+              "columns": 2,
+              "status": "in-progress",
+              "children": [
+                { "id": "python-scripting", "title": "Python", "status": "in-progress" },
+                {
+                  "id": "powershell-remoting",
+                  "title": "PowerShell Remoting",
+                  "status": "completed",
+                  "href": "/docs/labs/windows-powershell"
+                },
+                { "id": "netmiko-napalm", "title": "Netmiko / NAPALM", "status": "queued" },
+                { "id": "restconf-netconf", "title": "RESTCONF / NETCONF", "status": "queued" }
+              ]
+            },
+            {
+              "id": "iac-group",
+              "title": "Infrastructure as Code",
+              "kind": "group",
+              "side": "right",
+              "columns": 2,
+              "status": "in-progress",
+              "children": [
+                { "id": "ansible", "title": "Ansible Playbooks", "status": "queued" },
+                { "id": "gitops-configs", "title": "GitOps Configs", "status": "in-progress" },
+                { "id": "terraform", "title": "Terraform", "status": "queued" },
+                { "id": "ci-topology", "title": "CI Topology Tests", "status": "queued" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tools-built",
+          "title": "Tools Built",
+          "status": "completed",
+          "href": "/docs/projects",
+          "children": [
+            {
+              "id": "network-system-tools",
+              "title": "Network & Diagnostic Tools",
+              "kind": "stack",
+              "side": "left",
+              "status": "completed",
+              "children": [
+                {
+                  "id": "project-marrow",
+                  "title": "Marrow",
+                  "status": "completed",
+                  "href": "/docs/projects/marrow",
+                  "markdown": "You've probably seen the topology diagrams across my lab guides — {{highlight:those are all generated using Marrow}}.\n\nIt's a React-based, vertical agent-driven tool that creates interactive network topology diagrams from YAML. {{circle:Took a full year}} to build and get right.",
+                  "resources": [
+                    {
+                      "title": "Marrow Project Overview",
+                      "href": "/docs/projects/marrow",
+                      "type": "doc",
+                      "image": "/img/marrow/wordmark-dark.svg",
+                      "description": "Declarative YAML-to-SVG/HTML network topology compiler."
+                    },
+                    {
+                      "title": "Building Marrow (Blog Post)",
+                      "href": "/blog/marrow",
+                      "type": "blog",
+                      "image": "/blog/covers/marrow-bottle.png",
+                      "description": "The story behind building Marrow over a year."
+                    }
+                  ]
+                },
+                {
+                  "id": "project-tunit",
+                  "title": "tunit",
+                  "status": "completed",
+                  "href": "/docs/projects/tunit",
+                  "markdown": "Cross-platform Go system diagnostic, stress, and network check binary."
+                }
+              ]
+            },
+            {
+              "id": "project-milewage",
+              "title": "MileWage",
+              "kind": "card",
+              "side": "right",
+              "status": "completed",
+              "href": "/docs/projects/milewage",
+              "markdown": "Self-hosted Android + Docker + Tailscale mileage tracker."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

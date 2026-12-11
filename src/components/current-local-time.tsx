@@ -15,15 +15,35 @@ export function CurrentLocalTime({ timeZone }: { timeZone: string }) {
   const [hands, setHands] = useState(() => clockHandsPath(12, 0));
 
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
     const update = () => {
-      const clock = computeClock(timeZone);
+      const now = new Date();
+      const clock = computeClock(timeZone, now);
       setTime(clock.time);
       setHands(clockHandsPath(clock.hour, clock.minute));
       setDiff(clock.diff);
+
+      // Align next tick to the exact start of the next minute so the clock never lags
+      const msUntilNextMinute =
+        (60 - now.getSeconds()) * 1000 - now.getMilliseconds() + 50;
+      timer = setTimeout(update, msUntilNextMinute);
     };
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        if (timer) clearTimeout(timer);
+        update();
+      }
+    };
+
     update();
-    const id = setInterval(update, 60_000);
-    return () => clearInterval(id);
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [timeZone]);
 
   return (
@@ -68,32 +88,74 @@ function clockHandsPath(hour: number, minute: number) {
   return `M12 12 L${hx} ${hy} M12 12 L${mx} ${my}`;
 }
 
-function computeClock(timeZone: string) {
-  const now = new Date();
+/**
+ * Returns the UTC offset in minutes for `timeZone` at `date` (positive = east of UTC),
+ * using `Intl.DateTimeFormat#formatToParts` so it works reliably on iOS Safari & Android
+ * without ever parsing locale strings back into `new Date(...)`.
+ */
+function getTimeZoneOffsetMinutes(timeZone: string, date: Date): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
 
-  const time = new Intl.DateTimeFormat("en-US", {
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((p) => p.type === type)?.value ?? 0);
+
+  const asUtc = Date.UTC(
+    get("year"),
+    get("month") - 1,
+    get("day"),
+    get("hour") % 24,
+    get("minute"),
+    get("second"),
+  );
+  const actualUtc = Date.UTC(
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    date.getUTCDate(),
+    date.getUTCHours(),
+    date.getUTCMinutes(),
+    date.getUTCSeconds(),
+  );
+
+  return Math.round((asUtc - actualUtc) / 60_000);
+}
+
+function computeClock(timeZone: string, now: Date) {
+  const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,
-  }).format(now);
-  const hour = parseInt(time, 10);
-  const minute = parseInt(time.slice(3), 10);
+  }).formatToParts(now);
 
-  // tz offset = (target wall-clock instant) − (UTC wall-clock instant), each
-  // read back as a local Date. In minutes, positive = east of UTC.
+  const hourStr = parts.find((p) => p.type === "hour")?.value ?? "12";
+  const minuteStr = parts.find((p) => p.type === "minute")?.value ?? "00";
+  const dayPeriod = parts.find((p) => p.type === "dayPeriod")?.value ?? "";
+  const time = `${hourStr}:${minuteStr}${dayPeriod ? ` ${dayPeriod}` : ""}`;
+
+  const hour = Number(hourStr);
+  const minute = Number(minuteStr);
+
   const viewerOffset = -now.getTimezoneOffset();
-  const targetOffset =
-    (new Date(now.toLocaleString("en-US", { timeZone })).getTime() -
-      new Date(now.toLocaleString("en-US", { timeZone: "UTC" })).getTime()) /
-    60000;
-  const hoursDiff = Math.abs(targetOffset - viewerOffset) / 60;
-  const diff =
-    hoursDiff < 1
-      ? " // same time"
-      : ` // ${Math.floor(hoursDiff)}h ${
-          targetOffset > viewerOffset ? "ahead" : "behind"
-        }`;
+  const targetOffset = getTimeZoneOffsetMinutes(timeZone, now);
+  const diffMinutes = targetOffset - viewerOffset;
+  const absMinutes = Math.abs(diffMinutes);
+
+  let diff = " // same time";
+  if (absMinutes >= 15) {
+    const h = Math.floor(absMinutes / 60);
+    const m = absMinutes % 60;
+    const label = m > 0 ? `${h}h ${m}m` : `${h}h`;
+    diff = ` // ${label} ${diffMinutes > 0 ? "ahead" : "behind"}`;
+  }
 
   return { time, hour, minute, diff };
 }

@@ -63,7 +63,7 @@ async function* walk(dir) {
     const full = path.join(dir, entry.name);
     const rel = path.relative(REPO, full).split(path.sep).join("/");
     if (entry.isDirectory()) {
-      if (!SKIP_DIRS.has(rel)) yield* walk(full);
+      if (entry.name !== ".obsidian" && !SKIP_DIRS.has(rel)) yield* walk(full);
     } else if (/\.(jpe?g|png)$/i.test(entry.name)) {
       yield full;
     }

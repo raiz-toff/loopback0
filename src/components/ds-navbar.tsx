@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { EthernetPort, FileDown, FolderGit2, ListTree, PenLine, type LucideIcon } from "lucide-react";
+import { EthernetPort, FileDown, FolderGit2, ListTree, Map, PenLine, type LucideIcon } from "lucide-react";
 import CommandMenu from "./command-menu";
 import ThemeToggle from "./theme-toggle";
 import { HOME_VIEW_COOKIE, HomeViewSwitch, type HomeView } from "./home-view-switch";
@@ -16,6 +16,7 @@ const ICON = { strokeWidth: 1.5, "aria-hidden": true } as const;
 const ITEMS: { href: string; label: string; icon: LucideIcon; match: (p: string) => boolean }[] = [
   { href: "/docs/labs", label: "Labs", icon: EthernetPort, match: (p) => p === "/docs" || p.startsWith("/docs/labs") || p.startsWith("/docs/ccna-labs") },
   { href: "/docs/projects", label: "Projects", icon: FolderGit2, match: (p) => p.startsWith("/docs/projects") },
+  { href: "/roadmap", label: "Roadmap", icon: Map, match: (p) => p.startsWith("/roadmap") },
   { href: "/blog", label: "Blog", icon: PenLine, match: (p) => p.startsWith("/blog") },
   // Downloads the PDF (components/resume-links.tsx), so it is never the current page.
   { href: "/resume", label: "Resume", icon: FileDown, match: () => false },

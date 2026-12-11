@@ -136,14 +136,20 @@ function remarkStyleStringToObject() {
 // See https://fumadocs.dev/docs/mdx/collections
 // `.nullish()` everywhere: empty YAML keys (e.g. `tech_stack:` with no value)
 // parse to null, and many documents carry blank fields.
+// Obsidian empty list items (`- `) parse as `null` inside arrays, so filter them out.
+const stringArrayNullish = z
+  .array(z.string().nullable())
+  .transform((arr) => arr.filter((v): v is string => typeof v === 'string' && v.length > 0))
+  .nullish();
+
 const customFrontmatter = pageSchema.extend({
   // media
   image: z.string().nullish(),
   cover: z.string().nullish(),
   sticker: z.string().nullish(),
   // taxonomy
-  tags: z.array(z.string()).nullish(),
-  categories: z.array(z.string()).nullish(),
+  tags: stringArrayNullish,
+  categories: stringArrayNullish,
   featured: z.boolean().nullish(),
   draft: z.boolean().nullish(),
   pagefind: z.boolean().nullish(),
@@ -189,12 +195,14 @@ const customFrontmatter = pageSchema.extend({
 export const docs = defineDocs({
   dir: 'content/docs',
   docs: {
+    files: ['**/*.{md,mdx}', '!**/.obsidian/**'],
     schema: customFrontmatter,
     postprocess: {
       includeProcessedMarkdown: true,
     },
   },
   meta: {
+    files: ['**/*.{json,yaml}', '!**/.obsidian/**'],
     schema: metaSchema,
   },
 });
@@ -204,12 +212,14 @@ export const docs = defineDocs({
 export const blogPosts = defineDocs({
   dir: 'content/blog',
   docs: {
+    files: ['**/*.{md,mdx}', '!**/.obsidian/**'],
     schema: customFrontmatter,
     postprocess: {
       includeProcessedMarkdown: true,
     },
   },
   meta: {
+    files: ['**/*.{json,yaml}', '!**/.obsidian/**'],
     schema: metaSchema,
   },
 });
