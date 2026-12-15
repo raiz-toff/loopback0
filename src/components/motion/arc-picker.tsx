@@ -42,8 +42,8 @@ export interface ArcPickerProps {
 const DEG = Math.PI / 180;
 const CHANNEL_HALF = 21;
 const BOX_W = 1120;
-const BOX_H = 184;
-const CENTER_Y_FROM_TOP = 115;
+const BOX_H = 145;
+const CENTER_Y_FROM_TOP = 76;
 const SUB_TICKS_PER_STEP = 4;
 
 function clamp(val: number, min: number, max: number) {
@@ -87,9 +87,9 @@ function WheelStation({
 
   const opacity = useTransform(smoothIndex, (v) => {
     const d = Math.abs(idx - v);
-    if (d >= 2.15) return 0;
-    const t = 1 - d / 2.15;
-    return clamp(t * t * 1.15, 0, 1);
+    if (d >= 2.35) return 0;
+    const t = 1 - d / 2.35;
+    return clamp(Math.pow(t, 1.35) * 1.05, 0, 1);
   });
 
   const pointerEvents = useTransform(smoothIndex, (v) =>
@@ -176,9 +176,9 @@ export function ArcPicker({
   const cornerRadiusOut =
     ((containerWidth / 2) * (containerWidth / 2) + h * h) / (2 * h);
   const radius = fitCorners
-    ? Math.max(220, cornerRadiusOut - CHANNEL_HALF)
+    ? Math.min(1050, Math.max(500, cornerRadiusOut - CHANNEL_HALF))
     : containerWidth < 640
-      ? Math.max(480, containerWidth * 0.85)
+      ? Math.max(500, containerWidth * 0.85)
       : baseRadius;
 
   // Ensure ~340px of arc separation between station centers so even the widest
@@ -454,7 +454,9 @@ export function ArcPicker({
   const activeOptionId = `${uid}-station-${activeIndex}`;
 
   const stageMask =
-    "linear-gradient(to bottom, transparent 0%, black 22%, black 100%)";
+    "linear-gradient(to bottom, transparent 0%, black 12%, black 100%)";
+  const textMask =
+    "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)";
 
   return (
     <div
@@ -495,7 +497,7 @@ export function ArcPicker({
           viewBox={`0 0 ${svgWidth} ${BOX_H}`}
           className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2"
         >
-          <path d={ribbonPath} className="fill-muted/30" />
+          <path d={ribbonPath} className="fill-muted/70 dark:fill-muted/35" />
 
           <motion.g style={{ rotate: dialRotate }}>
             <circle cx={cx} cy={cy} r={rOut} fill="none" />
@@ -518,14 +520,14 @@ export function ArcPicker({
             fill="none"
             stroke="currentColor"
             strokeWidth="1"
-            className="text-border"
+            className="text-foreground/15 dark:text-border"
           />
           <path
             d={innerWallPath}
             fill="none"
             stroke="currentColor"
             strokeWidth="1"
-            className="text-border"
+            className="text-foreground/15 dark:text-border"
           />
 
           {/* Curved HUD reticle window concentric with the track + top/bottom datum notches */}
@@ -556,14 +558,10 @@ export function ArcPicker({
         {/* Front layer (z-20): Rigidly-rotating wheel stations engraved along the pure circle */}
         <div
           className="pointer-events-none relative z-20 h-full w-full"
-          style={
-            fitCorners
-              ? {
-                  maskImage: stageMask,
-                  WebkitMaskImage: stageMask,
-                }
-              : undefined
-          }
+          style={{
+            maskImage: textMask,
+            WebkitMaskImage: textMask,
+          }}
         >
           <svg
             width={svgWidth}

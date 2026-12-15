@@ -3,7 +3,7 @@
 import { useCallback, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { identity } from "@/data/profile";
-import StoryCover from "./cover/story-cover";
+import DualPatchPanel from "./cover/dual-patch-panel";
 import FlipSentences from "./flip-sentences";
 import { ChevronDownIcon, VerifiedIcon } from "./icons";
 import Link from "next/link";
@@ -14,16 +14,16 @@ const COVER_OPEN_KEY = "portfolio:cover-open";
 const subscribeNoop = () => () => {};
 const readCoverOpen = () => {
   try {
-    return localStorage.getItem(COVER_OPEN_KEY) === "true";
+    return localStorage.getItem(COVER_OPEN_KEY) !== "false";
   } catch {
-    return false;
+    return true;
   }
 };
 
 export default function ProfileHeader() {
-  // Saved preference is read without an effect: closed during SSR and
+  // Saved preference is read without an effect: open by default during SSR and
   // hydration, then the stored value. A click overrides it for the session.
-  const savedOpen = useSyncExternalStore(subscribeNoop, readCoverOpen, () => false);
+  const savedOpen = useSyncExternalStore(subscribeNoop, readCoverOpen, () => true);
   const [override, setOverride] = useState<boolean | null>(null);
   const isOpen = override ?? savedOpen;
   const [playClick] = useClickSound();
@@ -42,6 +42,7 @@ export default function ProfileHeader() {
   return (
     <div className="relative screen-line-bottom border-x border-line">
       {/* Collapsible cover banner container */}
+      <aside aria-label="Decorative cover" className="contents">
       <div
         // Collapsed: `inert` keeps keyboard focus and screen readers out of the hidden cover.
         inert={!isOpen}
@@ -57,11 +58,8 @@ export default function ProfileHeader() {
               isOpen ? "translate-y-0 opacity-100" : "-translate-y-8 opacity-0"
             )}
           >
-            <figure className="relative block w-full p-2 sm:p-2.5">
-              <StoryCover variant="hero" />
-              <figcaption className="pointer-events-none absolute right-3 bottom-3 text-xs/none tracking-wide text-muted-foreground/50 tabular-nums select-none sm:right-4 sm:bottom-4">
-                Fig. 010
-              </figcaption>
+            <figure className="relative block w-full px-0 py-2 sm:py-2.5">
+              <DualPatchPanel viewBox="0 77 1300 306" sound={isOpen} />
 
               {/* Collapse button */}
               <button
@@ -78,6 +76,7 @@ export default function ProfileHeader() {
           </div>
         </div>
       </div>
+      </aside>
 
       {/* Slim expand strip when collapsed */}
       <div
@@ -108,14 +107,8 @@ export default function ProfileHeader() {
       {/* Profile row: Avatar on left, Name & Flip sentences on right */}
       <div className="grid grid-cols-[auto_1fr] border-t border-line">
         {/* Avatar cell */}
-        <div className="flex shrink-0 items-end justify-center border-r border-line px-1 sm:px-1.5 pb-2.5 sm:pb-3">
-          <div
-            className={cn(
-              "relative size-28 min-[24rem]:size-32 sm:size-36 lg:size-40 rounded-full z-20",
-              "transition-[margin] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
-              isOpen ? "-mt-14 sm:-mt-18 lg:-mt-20" : "mt-2.5 sm:mt-3.5"
-            )}
-          >
+        <div className="flex shrink-0 items-center justify-center border-r border-line px-2 sm:px-3 py-2.5 sm:py-3">
+          <div className="relative size-24 sm:size-28 lg:size-32 rounded-full z-20">
             <Image
               src="/img/portrait.jpg"
               alt="Rajkumar Neupane"
@@ -130,8 +123,8 @@ export default function ProfileHeader() {
           </div>
         </div>
 
-        {/* Name and flip sentences anchored to bottom */}
-        <div className="flex flex-col justify-end pb-2.5 sm:pb-3 pl-2.5 sm:pl-3 pr-2">
+        {/* Name and flip sentences centered alongside the avatar */}
+        <div className="flex flex-col justify-center py-2.5 sm:py-3 pl-3 sm:pl-4 pr-3">
           <div className="flex items-center gap-2">
             <h1 className="-translate-y-px text-[1.25rem]/tight min-[390px]:text-[1.35rem]/tight font-medium tracking-tight sm:text-2xl md:text-[1.85rem]/none lg:text-[2rem]/none truncate sm:overflow-visible">
               {identity.name}

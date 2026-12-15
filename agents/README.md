@@ -24,6 +24,7 @@ CLAUDE.md, GEMINI.md               entry files; each one only loads AGENTS.md
 agents/
 ├── README.md                      this index
 ├── design-system.md               radii, hairlines, tokens, and UI rules matching the main page
+├── human-writing.md               mandatory 10-part human writing ruleset and Final QC pass for all prose
 ├── writing-guide.md               reusable MDX components (MarkerText, HandNote, etc.) for blogs and notes
 ├── lab-guides.md                  how to write and edit a lab guide
 └── handwritten-notes.md           how S Pen notes get from the tablet onto the site
@@ -41,6 +42,7 @@ The files under `.claude/` are plain Markdown. Any agent can read them.
 
 | Task | Read |
 | --- | --- |
+| Write or edit any blog post, story, README, project copy, or prose | [human-writing.md](human-writing.md) |
 | Build or style UI components, pages, or `/demo-lab` views | [design-system.md](design-system.md) |
 | Write a blog post or note using custom MDX components (`MarkerText`, `HandNote`, etc.) | [writing-guide.md](writing-guide.md) |
 | Write or edit a lab guide under `content/docs/labs/` or `content/docs/ccna-labs/` | [lab-guides.md](lab-guides.md) |

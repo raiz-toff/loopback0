@@ -143,7 +143,7 @@ export default async function Page(props: PageProps<'/docs/[...slug]'>) {
         />
         </Lightbox>
       </DocsBody>
-      <div className="mt-8 flex flex-row flex-wrap items-center gap-2 border-t pt-6">
+      <aside aria-label="Page actions" className="mt-8 flex flex-row flex-wrap items-center gap-2 border-t pt-6">
         <EditOnGitHub href={githubFileUrl(`content/docs/${page.path}`, 'edit')} />
         <MarkdownCopyButton markdownUrl={markdownUrl} />
         <ViewOptionsPopover
@@ -158,9 +158,13 @@ export default async function Page(props: PageProps<'/docs/[...slug]'>) {
         >
           Report an issue
         </a>
-      </div>
-      {isLab ? <RelatedPages items={related} className="mt-10" /> : null}
-      {isLab ? <PageComments page={page.url} className="mt-10" /> : null}
+      </aside>
+      {(isLab ? (
+        <aside aria-label="Related pages and comments" className="contents">
+          <RelatedPages items={related} className="mt-10" />
+          <PageComments page={page.url} className="mt-10" />
+        </aside>
+      ) : null)}
     </DocsPage>
   );
 }

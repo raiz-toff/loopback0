@@ -2,6 +2,8 @@
 
 Personal reference of reusable interactive and visual components available when writing blog posts (`content/blog/`), lab guides (`content/docs/labs/`, `content/docs/ccna-labs/`), and notes. Every component below is registered in `src/components/docs/mdx.tsx` and works directly in `.mdx` files with no imports.
 
+> Before finalizing any prose, run every draft through [human-writing.md](human-writing.md) (Sections 1 to 10, including the Final QC procedure).
+
 ## The owner's choices
 
 Rajkumar decided these. Do not change them without asking him.

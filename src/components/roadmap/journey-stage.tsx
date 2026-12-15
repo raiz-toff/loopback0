@@ -301,9 +301,9 @@ export function JourneyStage({
       <div className="stripe-divider screen-line-bottom h-8 w-full" aria-hidden="true" />
 
       {/* Precision Curved Compass Dial (bottom arc flush under the divider) + active phase roadmap graph */}
-      <div className="bg-dot-pattern relative min-h-[540px] flex-1 overflow-x-clip px-3 pt-0 pb-8 sm:px-6 lg:px-8">
+      <div className="bg-dot-pattern relative min-h-[540px] flex-1 overflow-x-clip pt-0 pb-8">
         {phaseOptions.length > 0 && (
-          <div className="mx-auto mb-5 w-full max-w-6xl">
+          <div className="mb-2 w-full">
             <ArcPicker
               options={phaseOptions}
               value={selectedPhase}
@@ -312,11 +312,12 @@ export function JourneyStage({
                 setSelectedPhase(nextPhase);
               }}
               aria-label="Roadmap section"
-              radius={740}
+              fitCorners
             />
           </div>
         )}
 
+        <div className="px-3 sm:px-6 lg:px-8">
         <AnimatePresence mode="wait">
           <motion.div
             key={selectedPhase}
@@ -337,6 +338,7 @@ export function JourneyStage({
             />
           </motion.div>
         </AnimatePresence>
+        </div>
 
         {/* Right-side slide-over drawer scoped to the graph section */}
         <NodeDrawer

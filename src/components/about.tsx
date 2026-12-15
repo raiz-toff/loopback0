@@ -13,14 +13,14 @@ export default function About({ className }: { className?: string } = {}) {
         </PanelTitle>
       </PanelHeader>
       <PanelContent className="space-y-4">
-        <ul className="list-disc space-y-3.5 pl-4 sm:pl-5 text-pretty text-base leading-relaxed text-foreground/90 marker:text-muted-foreground/60">
-          <li className="pl-1">
+        <div className="space-y-3.5 text-pretty text-base leading-relaxed text-foreground/90">
+          <p className="relative pl-4 sm:pl-5 before:absolute before:left-0.5 before:top-[0.65em] before:size-1.5 before:rounded-full before:bg-muted-foreground/60 before:content-['']">
             I’m Rajkumar Neupane, a CCNA- and CCST-certified networking graduate in Toronto, looking for a network support or NOC role.
-          </li>
-          <li className="pl-1">
+          </p>
+          <p className="relative pl-4 sm:pl-5 before:absolute before:left-0.5 before:top-[0.65em] before:size-1.5 before:rounded-full before:bg-muted-foreground/60 before:content-['']">
             I test and diagnose hardware at Geek Squad City. After work I build and break routing topologies on a MikroTik and Cisco Catalyst home lab with Proxmox, EVE-NG and Cisco CML.
-          </li>
-          <li className="pl-1">
+          </p>
+          <p className="relative pl-4 sm:pl-5 before:absolute before:left-0.5 before:top-[0.65em] before:size-1.5 before:rounded-full before:bg-muted-foreground/60 before:content-['']">
             I passed the CCNA on the first attempt after 300+ practice labs in 19 days. The ones I’ve written up are at{" "}
             <Link
               href="/docs/labs"
@@ -29,8 +29,8 @@ export default function About({ className }: { className?: string } = {}) {
               /docs/labs
             </Link>
             . Before networking, I spent 10 months on chip-level board repair with a <SolderingIronText /> in Kathmandu.
-          </li>
-        </ul>
+          </p>
+        </div>
 
         <div className="pt-1">
           <Link

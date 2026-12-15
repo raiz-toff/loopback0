@@ -146,6 +146,7 @@ const customFrontmatter = pageSchema.extend({
   // media
   image: z.string().nullish(),
   cover: z.string().nullish(),
+  coverDark: z.string().nullish(),
   sticker: z.string().nullish(),
   // taxonomy
   tags: stringArrayNullish,

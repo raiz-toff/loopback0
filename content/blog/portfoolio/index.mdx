@@ -1,0 +1,129 @@
+---
+title: "I Rebuilt My Portfolio 12 Times Across 6 Frameworks"
+cover: "/blog/covers/portfoolio-light.png"
+coverDark: "/blog/covers/portfoolio-dark.png"
+date: 2026-12-15
+description: "How a broken Codex HTML file turned into a year of hopping between Hugo, Astro, Starlight, and Next.js before everything landed in loopback0."
+tags:
+  - Portfolio
+  - Web Dev
+  - Next.js
+  - Fumadocs
+  - Hugo
+  - Astro
+  - Retrospective
+categories:
+  - Building
+draft: false
+---
+
+When I went digging through my Windows Recycle Bin to archive old portfolio folders, the oldest commit I pulled out was not even a portfolio. Back on February 7, 2024 (`4a616e4`), I pushed seven lines of HTML with the commit message `Created the Index.html to Practice` (`This is the first HTml file`) and forgot about it for almost two years while finishing college and studying for Cisco exams.
+
+<MarkerText>
+  Once I actually started in October 2025, I rebuilt my site{" "}
+  <Mark type="highlight" color="#D9711F">12 times across 6 frameworks</Mark> and racked up{" "}
+  <Mark type="underline" color="#2E7D46">467 archived commits</Mark> before everything finally sat in one repo.
+</MarkerText>
+
+I put all 12 old folders into [raiz-toff/PortFoolio](https://github.com/raiz-toff/PortFoolio) with 9 clickable live previews at [raiz-toff.github.io/PortFoolio](https://raiz-toff.github.io/PortFoolio/) so you can see every broken draft yourself.
+
+<div className="dark:hidden">
+
+![Portfolio evolution map across 12 drafts and 6 frameworks](/blog/portfoolio/evolution-map-light.svg)
+
+</div>
+<div className="hidden dark:block">
+
+![Portfolio evolution map across 12 drafts and 6 frameworks](/blog/portfoolio/evolution-map-dark.svg)
+
+</div>
+
+## A broken Codex page started the whole thing
+
+Before I ever touched routers or switches, I spent a lot of time messing around in Illustrator and Photoshop. That habit never left. Even while running networking labs, I still got bothered by crooked borders and stiff transitions.
+
+Right before my [19-day sprint for the CCNA](/blog/ccna-journey) in late October 2025, I opened ChatGPT Codex, typed out everything I wanted on a personal site, and told it to build it. PR #1 (`eb5ed8e`, October 28, 2025) gave me a 625-line single-file `Index.html`. Half the layout was broken and it fell apart on small screens. Still, opening it in the browser gave me a real "wow" vibe at the time.
+
+Two weeks later, right around passing the CCNA (November 9 to 11, 23 commits ending at `18d89a7`), I pushed that static HTML build further with Tailwind over CDN, separate `Projects.html` and `Blogs.html` pages, JSON files, and Credly badges. That was the first draft I thought looked genuinely cool.
+
+## How I deployed Hugo like a total noob
+
+Hand-editing HTML every time I wrote up a [lab guide](/docs/labs) got annoying fast. In late November 2025 I moved to Hugo v0.152.2 with an Obsidian vault sitting inside `content/` and a Python script (`sync_post_assets.py`) moving images around. Over the next couple of months I logged 244 commits on the static output repo and 15 on the source repo.
+
+I had no idea servers could build a site automatically on `git push`. I wrote local build scripts on my machine, ran Hugo locally, and pushed the compiled HTML straight to GitHub. I also hardcoded full `https://rajkumarneupane.com/...` links instead of relative paths, so clicking around on localhost kept kicking me straight to the live site. Haha, I was a noob, but I kept moving.
+
+Somewhere in that stretch (December 28, 2025), I wrote a rough planning note in Obsidian (`Website.md`) with a wishlist of dark/light CSS variables, keyboard shortcuts, a command palette, animated network diagrams, and Markdown content. Looking at that file a year later is funny because almost all of it ended up on the live site.
+
+## The Obsidian graph rabbit hole
+
+In January 2026 my ADHD kicked in hard. I asked AI how Obsidian builds its interactive graph view because I wanted an all-in-one digital garden for my portfolio. We spun up a Next.js 16 + Velite + `react-force-graph-2d` prototype with 60 linked demo notes (`07-2026-01-nextjs-garden`), and then I abandoned it.
+
+That detour wasted days because I never checked whether existing tools already solved what I wanted. AI will not stop you and send you to a good template. No matter what you ask, it just starts building everything from scratch on its own.
+
+## Real themes, Marrow, and 15 days on one skills graph
+
+Once I actually researched themes online instead of prompting blind, I found `hugo-narrow` (`08-2026-01-hugo-myportfolio`, 112 commits between January and April 2026).
+
+By that point [Marrow](/docs/projects/marrow) was stable, so I wired my interactive YAML topologies straight into lab posts. I spent around 15 days tweaking an interactive skills graph with AI until it felt right, and I built single, group, and list views for projects after studying Fumadocs' list page.
+
+Even when I saw super clean Next.js portfolios online, I still stayed away from React. I thought MDX and component edits would eat all my time, and writing web code was never the goal. I just wanted a clean spot to share networking work.
+
+## The Astro folder I called `NextjsPortfolio`
+
+On March 22, 2026 I read reviews saying Astro lets you pull in React components without Next.js complexity, so I made a folder literally named `NextjsPortfolio` (`09-2026-03-astro-detour`), installed Astro 6 + Tailwind + shadcn, and tried porting my Hugo site over. Boy was I wrong. It ate way more time than expected, I got a slightly better skill tree out of it, and the folder went straight to the Recycle Bin.
+
+## CSS collisions forced a two-domain split
+
+By April 2026, trying to keep one look for the homepage and a different look for lab docs inside the same AI-edited repo turned into nonstop CSS collisions. So I split them apart.
+
+The main site moved onto Hugo with Blowfish (`10-2026-04-hugo-mainportfolio`, 38 commits from April to June 2026), where I messed around with Mintlify and Achilles Tang color schemes. On June 10 (`171bc21`), I prototyped a curved arc SVG timeline on the homepage background. Months later, that exact experiment came back as the curved `ArcPicker` dial on [/roadmap](/roadmap).
+
+Meanwhile, the labs moved onto Astro Starlight at `docs.rajkumarneupane.com` (`11-2026-04-astro-starlight-docs`, 51 commits in April and May). Right after I finished setting up Starlight, I saw Fumadocs and wanted that exact smoothness. Since everything was already in Starlight, I wrote my own `starlight-glide` plugin for the sliding indicator and stacked `starlight-fumadocs` on top (which later vanished off npm with `ENOVERSIONS`). Starlight was fine and `starlight-glide` worked well, I just learned you cannot bolt another framework's feel onto a site with plugins.
+
+## Everything back under one roof (`loopback0`)
+
+On July 7, 2026 (`12-2026-07-fumadocs-portal`), I stopped faking Fumadocs inside Starlight and moved the docs directly onto Next.js + Fumadocs, with a `HomeTopology` landing page and `.md` endpoints.
+
+Once docs were on Next.js, keeping a separate Hugo homepage stopped making sense. Between July and December 2026, everything merged back into `loopback0` (`rajkumarneupane.com`). The homepage rail structure came from Chánh Đại's `chanhdai.com`, docs and blog run natively on Fumadocs, and in November I wrote down my own `PersonalDesignSystem` with the T568B cable colors, the RN mark, and a Zen/Full toggle (`Z`). In December I added S Pen handwritten notes and the live [/roadmap](/roadmap) tracker.
+
+<div className="dark:hidden">
+
+![Commit volume and milestones across 13 portfolio iterations](/blog/portfoolio/timeline-milestones-light.svg)
+
+</div>
+<div className="hidden dark:block">
+
+![Commit volume and milestones across 13 portfolio iterations](/blog/portfoolio/timeline-milestones-dark.svg)
+
+</div>
+
+## Every archived milestone
+
+| # | Milestone | Dates | Stack | Commits |
+|---|---|---|---|---:|
+| 00 | 7-line `Index.html` (`4a616e4`) | Feb 2024 | Raw HTML | 5 |
+| 01 | Codex single-file template (`PR #1`) | Oct 28, 2025 | Static HTML / CSS / JS | 6 |
+| 02 | Codex static v2 *(CCNA passed)* | Nov 9-11, 2025 | HTML + Tailwind CDN + JSON | 23 |
+| 03 | Hugo + Obsidian source repo | Nov 23 - Dec 30, 2025 | Hugo v0.152.2 + Python | 15 |
+| 04 | Early local Hugo static build | Dec 28, 2025 | Hugo static HTML | 1 |
+| 05 | Obsidian `Website.md` checklist | Dec 28, 2025 | Markdown | 1 |
+| 06 | Local-build static output era | Nov 2025 - Feb 10, 2026 | Hugo + Tailwind CDN | 215 |
+| 07 | Next.js digital garden *(dropped)* | Jan 22, 2026 | Next.js 16 + Velite + Force Graph | 1 |
+| 08 | Hugo Narrow + Marrow + skills graph | Jan 22 - Apr 8, 2026 | Hugo (`hugo-narrow`) + Marrow | 112 |
+| 09 | Astro detour (`NextjsPortfolio`, *dropped*) | Mar 22, 2026 | Astro 6 + Tailwind + shadcn | 1 |
+| 10 | Hugo Blowfish redesign + Arc SVG | Apr 22 - Jun 10, 2026 | Hugo (`blowfish`) + Achilles CSS | 38 |
+| 11 | Astro Starlight docs + `starlight-glide` | Apr 23 - May 8, 2026 | Astro Starlight + custom plugin | 51 |
+| 12 | Standalone Fumadocs portal | Jul 7, 2026 | Next.js + Fumadocs | 2 |
+| 13 | `loopback0` (Current site) | Nov - Dec 2026 | Next.js 16 + Fumadocs + PersonalDesignSystem | 57+ |
+
+## Thanks to the authors
+
+Learning to read and build on other people's open-source work is what actually got me out of the rewrite loop.
+
+- Chánh Đại's [chanhdai.com](https://github.com/ncdai/chanhdai.com) (MIT) gave `loopback0` its centered rail layout and structured work-experience design.
+- Fuma Nama's [Fumadocs](https://github.com/fuma-nama/fumadocs) (MIT) inspired my old Hugo project list page, got me off Starlight plugins, and runs the docs, blog, MDX, and `.md` endpoints today.
+- `hugo-narrow` (MIT) and [Blowfish](https://github.com/nunocoracao/blowfish) by Nuno Coração and contributors (MIT) taught me how real themes and tokens fit together.
+- The Astro and [Starlight](https://starlight.astro.build) team (MIT) gave me the docs setup where I wrote `starlight-glide`.
+- Hugo, Obsidian, Kokonut UI, Tailwind CSS, Next.js, Velite, ELKjs, and Lucide.
+
+If you want to click through the old broken drafts yourself, open the [PortFoolio preview museum](https://raiz-toff.github.io/PortFoolio/) or browse the source in [github.com/raiz-toff/PortFoolio](https://github.com/raiz-toff/PortFoolio).

@@ -63,7 +63,7 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
   };
 
   return (
-    <>
+    <div className="flex flex-1 flex-col">
       <BlogPage toc={page.data.toc}>
         <ReadingStripe />
         <script
@@ -99,14 +99,26 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
           <div className="relative aspect-[2/1] w-full overflow-hidden rounded-xl outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10">
             <Image
               src={post.image}
-              alt=""
+              alt={post.title}
               fill
               sizes="(min-width: 900px) 868px, 100vw"
               loading="eager"
               fetchPriority="high"
               unoptimized={post.image.startsWith('http')}
-              className="object-cover"
+              className={post.imageDark ? 'object-cover dark:hidden' : 'object-cover'}
             />
+            {post.imageDark ? (
+              <Image
+                src={post.imageDark}
+                alt={post.title}
+                fill
+                sizes="(min-width: 900px) 868px, 100vw"
+                loading="eager"
+                fetchPriority="high"
+                unoptimized={post.imageDark.startsWith('http')}
+                className="hidden object-cover dark:block"
+              />
+            ) : null}
           </div>
         ) : null}
 
@@ -141,14 +153,16 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
           <BlogTags tags={post.tags} className="ms-auto" />
         </div>
 
-        <RelatedPages items={related} className="w-full" />
+        <aside aria-label="Related posts, navigation, and comments" className="contents">
+          <RelatedPages items={related} className="w-full" />
 
-        <BlogPostNav newer={newer} older={older} />
+          <BlogPostNav newer={newer} older={older} />
 
-        <PageComments page={page.url} className="w-full border-t border-fd-border pt-6" />
+          <PageComments page={page.url} className="w-full border-t border-fd-border pt-6" />
+        </aside>
       </BlogPage>
       <SiteFooter />
-    </>
+    </div>
   );
 }
 

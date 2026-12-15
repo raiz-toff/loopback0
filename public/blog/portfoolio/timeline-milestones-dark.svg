@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 578" width="1120" height="578" role="img" aria-label="Commit volume and milestones across 14 months of portfolio rebuilds">
+  <rect width="1120" height="578" rx="8" fill="#09090B"/>
+  <rect x="0.5" y="0.5" width="1119" height="577" rx="8" fill="none" stroke="#27272A"/>
+  <text x="36" y="40" font-family="ui-monospace, monospace" font-size="11" fill="#E07D32" letter-spacing="1.4">FIG 02 // COMMITS &amp; MILESTONES BY ITERATION</text>
+  <text x="36" y="66" font-family="system-ui, sans-serif" font-size="21" font-weight="600" fill="#FAFAFA">520+ total commits across 13 iterations before everything landed in one repo</text>
+  <line x1="36" y1="84" x2="1084" y2="84" stroke="#27272A"/>
+  
+    <text x="36" y="122" font-family="ui-monospace, monospace" font-size="11" fill="#A1A1AA">Oct 2025</text>
+    <text x="136" y="122" font-family="system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#FAFAFA">01 · Codex HTML Template</text>
+    <rect x="340" y="109" width="500" height="18" rx="3" fill="#121216" stroke="#27272A"/>
+    <rect x="340" y="109" width="14.0" height="18" rx="3" fill="#E07D32" opacity="0.9"/>
+    <text x="854" y="122" font-family="ui-monospace, monospace" font-size="11.5" font-weight="600" fill="#FAFAFA">  6</text>
+    <text x="892" y="122" font-family="system-ui, sans-serif" font-size="11.5" fill="#A1A1AA">1 HTML file · PR #1</text>
+    <text x="36" y="162" font-family="ui-monospace, monospace" font-size="11" fill="#A1A1AA">Nov 2025</text>
+    <text x="136" y="162" font-family="system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#FAFAFA">02 · Codex Static v2 (+CCNA)</text>
+    <rect x="340" y="149" width="500" height="18" rx="3" fill="#121216" stroke="#27272A"/>
+    <rect x="340" y="149" width="53.5" height="18" rx="3" fill="#E07D32" opacity="0.9"/>
+    <text x="854" y="162" font-family="ui-monospace, monospace" font-size="11.5" font-weight="600" fill="#FAFAFA"> 23</text>
+    <text x="892" y="162" font-family="system-ui, sans-serif" font-size="11.5" fill="#A1A1AA">Multi-page + Tailwind CDN</text>
+    <text x="36" y="202" font-family="ui-monospace, monospace" font-size="11" fill="#A1A1AA">Nov-Dec 2025</text>
+    <text x="136" y="202" font-family="system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#FAFAFA">03 · Hugo Blogs Source</text>
+    <rect x="340" y="189" width="500" height="18" rx="3" fill="#121216" stroke="#27272A"/>
+    <rect x="340" y="189" width="34.9" height="18" rx="3" fill="#4D9E65" opacity="0.9"/>
+    <text x="854" y="202" font-family="ui-monospace, monospace" font-size="11.5" font-weight="600" fill="#FAFAFA"> 15</text>
+    <text x="892" y="202" font-family="system-ui, sans-serif" font-size="11.5" fill="#A1A1AA">Obsidian content workflow</text>
+    <text x="36" y="242" font-family="ui-monospace, monospace" font-size="11" fill="#A1A1AA">Nov-Feb 2026</text>
+    <text x="136" y="242" font-family="system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#FAFAFA">06 · Hugo Static Portfolio</text>
+    <rect x="340" y="229" width="500" height="18" rx="3" fill="#121216" stroke="#27272A"/>
+    <rect x="340" y="229" width="500.0" height="18" rx="3" fill="#4D9E65" opacity="0.9"/>
+    <text x="854" y="242" font-family="ui-monospace, monospace" font-size="11.5" font-weight="600" fill="#FAFAFA">215</text>
+    <text x="892" y="242" font-family="system-ui, sans-serif" font-size="11.5" fill="#A1A1AA">Local builds pushed to GitHub</text>
+    <text x="36" y="282" font-family="ui-monospace, monospace" font-size="11" fill="#A1A1AA">Jan 2026</text>
+    <text x="136" y="282" font-family="system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#FAFAFA">07 · Next.js Garden (dropped)</text>
+    <rect x="340" y="269" width="500" height="18" rx="3" fill="#121216" stroke="#27272A"/>
+    <rect x="340" y="269" width="8.0" height="18" rx="3" fill="#E05A47" opacity="0.9"/>
+    <text x="854" y="282" font-family="ui-monospace, monospace" font-size="11.5" font-weight="600" fill="#FAFAFA">  1</text>
+    <text x="892" y="282" font-family="system-ui, sans-serif" font-size="11.5" fill="#A1A1AA">Force-graph experiment</text>
+    <text x="36" y="322" font-family="ui-monospace, monospace" font-size="11" fill="#A1A1AA">Jan-Apr 2026</text>
+    <text x="136" y="322" font-family="system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#FAFAFA">08 · Hugo Narrow + Marrow</text>
+    <rect x="340" y="309" width="500" height="18" rx="3" fill="#121216" stroke="#27272A"/>
+    <rect x="340" y="309" width="260.5" height="18" rx="3" fill="#4D9E65" opacity="0.9"/>
+    <text x="854" y="322" font-family="ui-monospace, monospace" font-size="11.5" font-weight="600" fill="#FAFAFA">112</text>
+    <text x="892" y="322" font-family="system-ui, sans-serif" font-size="11.5" fill="#A1A1AA">15-day interactive skills graph</text>
+    <text x="36" y="362" font-family="ui-monospace, monospace" font-size="11" fill="#A1A1AA">Mar 2026</text>
+    <text x="136" y="362" font-family="system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#FAFAFA">09 · Astro Detour (dropped)</text>
+    <rect x="340" y="349" width="500" height="18" rx="3" fill="#121216" stroke="#27272A"/>
+    <rect x="340" y="349" width="8.0" height="18" rx="3" fill="#E05A47" opacity="0.9"/>
+    <text x="854" y="362" font-family="ui-monospace, monospace" font-size="11.5" font-weight="600" fill="#FAFAFA">  1</text>
+    <text x="892" y="362" font-family="system-ui, sans-serif" font-size="11.5" fill="#A1A1AA">Folder named NextjsPortfolio</text>
+    <text x="36" y="402" font-family="ui-monospace, monospace" font-size="11" fill="#A1A1AA">Apr-May 2026</text>
+    <text x="136" y="402" font-family="system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#FAFAFA">11 · Astro Starlight Docs</text>
+    <rect x="340" y="389" width="500" height="18" rx="3" fill="#121216" stroke="#27272A"/>
+    <rect x="340" y="389" width="118.6" height="18" rx="3" fill="#58A9E9" opacity="0.9"/>
+    <text x="854" y="402" font-family="ui-monospace, monospace" font-size="11.5" font-weight="600" fill="#FAFAFA"> 51</text>
+    <text x="892" y="402" font-family="system-ui, sans-serif" font-size="11.5" fill="#A1A1AA">starlight-glide + subdomain split</text>
+    <text x="36" y="442" font-family="ui-monospace, monospace" font-size="11" fill="#A1A1AA">Apr-Jun 2026</text>
+    <text x="136" y="442" font-family="system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#FAFAFA">10 · Hugo Blowfish Redesign</text>
+    <rect x="340" y="429" width="500" height="18" rx="3" fill="#121216" stroke="#27272A"/>
+    <rect x="340" y="429" width="88.4" height="18" rx="3" fill="#9A6B3F" opacity="0.9"/>
+    <text x="854" y="442" font-family="ui-monospace, monospace" font-size="11.5" font-weight="600" fill="#FAFAFA"> 38</text>
+    <text x="892" y="442" font-family="system-ui, sans-serif" font-size="11.5" fill="#A1A1AA">Achilles CSS + Arc SVG TOC</text>
+    <text x="36" y="482" font-family="ui-monospace, monospace" font-size="11" fill="#A1A1AA">Jul 2026</text>
+    <text x="136" y="482" font-family="system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#FAFAFA">12 · Standalone Fumadocs</text>
+    <rect x="340" y="469" width="500" height="18" rx="3" fill="#121216" stroke="#27272A"/>
+    <rect x="340" y="469" width="8.0" height="18" rx="3" fill="#58A9E9" opacity="0.9"/>
+    <text x="854" y="482" font-family="ui-monospace, monospace" font-size="11.5" font-weight="600" fill="#FAFAFA">  2</text>
+    <text x="892" y="482" font-family="system-ui, sans-serif" font-size="11.5" fill="#A1A1AA">Next.js docs + HomeTopology</text>
+    <text x="36" y="522" font-family="ui-monospace, monospace" font-size="11" fill="#A1A1AA">Nov-Dec 2026</text>
+    <text x="136" y="522" font-family="system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#FAFAFA">13 · loopback0 (Live Site)</text>
+    <rect x="340" y="509" width="500" height="18" rx="3" fill="#121216" stroke="#27272A"/>
+    <rect x="340" y="509" width="132.6" height="18" rx="3" fill="#4D9E65" opacity="0.9"/>
+    <text x="854" y="522" font-family="ui-monospace, monospace" font-size="11.5" font-weight="600" fill="#FAFAFA"> 57</text>
+    <text x="892" y="522" font-family="system-ui, sans-serif" font-size="11.5" fill="#A1A1AA">Unified site + Design System + Roadmap</text>
+</svg>

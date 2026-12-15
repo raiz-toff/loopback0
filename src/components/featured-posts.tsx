@@ -25,6 +25,7 @@ type FeaturedPost = {
   title: string;
   blurb: string;
   cover: string | null;
+  coverDark: string | null;
   date: Date | null;
   featured?: boolean;
 };
@@ -35,6 +36,7 @@ export default function FeaturedPosts() {
     .map((page) => {
       const slug = page.slugs[page.slugs.length - 1] ?? "";
       const cover = (page.data as { cover?: string | null }).cover;
+      const coverDark = (page.data as { coverDark?: string | null }).coverDark;
       const featured = (page.data as { featured?: boolean | null }).featured === true;
       return {
         url: page.url,
@@ -43,6 +45,7 @@ export default function FeaturedPosts() {
         blurb: (page.data as { description?: string | null }).description ?? "",
         // only root-absolute covers are servable straight from a static route
         cover: cover && cover.startsWith("/") ? cover : null,
+        coverDark: coverDark && coverDark.startsWith("/") ? coverDark : null,
         date: postDate(page.data.date),
         featured,
       };
@@ -83,14 +86,30 @@ export default function FeaturedPosts() {
               <Link href={post.url} className="group block p-4">
                 <div className="overflow-hidden rounded-md border border-line">
                   {post.cover ? (
-                    <Image
-                      src={post.cover}
-                      alt=""
-                      width={880}
-                      height={495}
-                      sizes="(min-width: 768px) 352px, (min-width: 640px) 50vw, 100vw"
-                      className="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                    />
+                    <>
+                      <Image
+                        src={post.cover}
+                        alt=""
+                        width={880}
+                        height={495}
+                        sizes="(min-width: 768px) 352px, (min-width: 640px) 50vw, 100vw"
+                        className={
+                          post.coverDark
+                            ? "aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] dark:hidden"
+                            : "aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                        }
+                      />
+                      {post.coverDark ? (
+                        <Image
+                          src={post.coverDark}
+                          alt=""
+                          width={880}
+                          height={495}
+                          sizes="(min-width: 768px) 352px, (min-width: 640px) 50vw, 100vw"
+                          className="hidden aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] dark:block"
+                        />
+                      ) : null}
+                    </>
                   ) : (
                     // cover-less posts get the site's diagonal-stripe filler
                     <div className="flex aspect-video w-full items-center justify-center diagonal-stripes">

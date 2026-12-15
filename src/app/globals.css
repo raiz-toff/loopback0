@@ -1183,6 +1183,9 @@ html[data-ds] #nd-subnav a[href="/docs"].rounded-full {
 }
 @media (max-width: 639px) {
   html[data-ds] body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  /* Zen mode on phones: hide the fixed bottom tab bar for maximum reading space. */
+  html[data-ds] body:has(.zen-home) .ds-tabs { display: none; }
+  html[data-ds] body:has(.zen-home) { padding-bottom: env(safe-area-inset-bottom); }
   /* The docs "on this page" bar (fumadocs, fixed to bottom: 0) sits on top of the tab bar
      (65px: 56px tab + 8px padding + 1px border) instead of under it, as one flat stack. */
   html[data-ds] div.fixed:has(> div > #flux-layout-slot) {
@@ -1309,16 +1312,18 @@ a[data-resume-state="error"]::after { content: " · try again"; font-size: 0.85e
 /* ── Keyboard and focus (audit, 2026-11-21) ────────────────────────────────── */
 
 /* The fixed bars must never cover what the keyboard or a section link scrolls to: the top bar
-   on every screen, the bottom tabs on phones, and the docs contents bar above them. */
-html[data-ds] { scroll-padding-top: 72px; scroll-padding-bottom: 96px; }
+   on every screen, the bottom tabs on phones, and the docs contents bar above them. Keep
+   scroll-padding-top equal to the 56px top bar height so Next.js 16's Fragment scroll handler
+   sees the page root (y=56px) as already in view and never falls through to scrollIntoView()
+   on the last Fragment sibling (<SiteFooter />). */
+html[data-ds] { scroll-padding-top: 56px; scroll-padding-bottom: 96px; }
 @media (max-width: 639px) {
   html[data-ds] { scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
   html[data-ds]:has(#flux-layout-slot:not(:empty)) { scroll-padding-bottom: calc(144px + env(safe-area-inset-bottom)); }
 }
-/* The padding above already clears the top bar, so a section target only needs a little air on
-   top of it (the older per-element margins assumed no padding and stacked to 180px). */
+/* Extra breathing room above hash targets below the 56px top bar (56px + 2rem = 88px). */
 html[data-ds] [id],
-html[data-ds] :is(h1, h2, h3, h4, h5, h6) { scroll-margin-top: 1.5rem; }
+html[data-ds] :is(h1, h2, h3, h4, h5, h6) { scroll-margin-top: 2rem; }
 
 /* Phones: the closed docs page list is only faded out, so its links still took Tab stops.
    Hidden from the keyboard and screen readers until it opens. */

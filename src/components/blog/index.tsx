@@ -96,6 +96,32 @@ export function BlogFeaturedCard({ post }: { post: BlogPost }) {
 
 function CardCover({ post, sizes, className, eager }: { post: BlogPost; sizes: string; className?: string; eager?: boolean }) {
   if (post.image) {
+    if (post.imageDark) {
+      return (
+        <>
+          <Image
+            src={post.image}
+            alt=""
+            width={1200}
+            height={630}
+            sizes={sizes}
+            loading={eager ? 'eager' : undefined}
+            unoptimized={post.image.startsWith('http')}
+            className={cn('aspect-video w-full object-cover dark:hidden', className)}
+          />
+          <Image
+            src={post.imageDark}
+            alt=""
+            width={1200}
+            height={630}
+            sizes={sizes}
+            loading={eager ? 'eager' : undefined}
+            unoptimized={post.imageDark.startsWith('http')}
+            className={cn('hidden aspect-video w-full object-cover dark:block', className)}
+          />
+        </>
+      );
+    }
     return (
       <Image
         src={post.image}

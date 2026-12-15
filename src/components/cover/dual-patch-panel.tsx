@@ -145,11 +145,15 @@ function PanelArt({ wires, blinkStart }: { wires: Wire[]; blinkStart: number }) 
 import { useEffect, useRef } from "react";
 import { usePlugSound } from "@/hooks/use-plug-sound";
 
-export default function DualPatchPanel(props: React.ComponentProps<"svg">) {
+export default function DualPatchPanel({
+  sound = true,
+  ...props
+}: React.ComponentProps<"svg"> & { sound?: boolean }) {
   const [play] = usePlugSound();
   const svgRef = useRef<SVGSVGElement>(null);
   
   useEffect(() => {
+    if (!sound) return;
     const svg = svgRef.current;
     if (!svg) return;
 
@@ -168,7 +172,7 @@ export default function DualPatchPanel(props: React.ComponentProps<"svg">) {
     });
     
     return () => cleanups.forEach((c) => c());
-  }, [play]);
+  }, [play, sound]);
 
   return (
     <svg

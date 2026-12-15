@@ -34,6 +34,8 @@ export interface BlogPost {
   date?: Date;
   /** cover image URL */
   image?: string;
+  /** optional dark-mode cover image URL */
+  imageDark?: string;
   tags: BlogTag[];
   authors: BlogAuthor[];
   /** Reading time, present when loaded with `getPostsWithMinutes()`. */
@@ -56,6 +58,7 @@ export function tagSlug(tag: string): string {
 export function getPosts(): BlogPost[] {
   const posts = blog.getPages().map((page): BlogPost => {
     const cover = page.data.cover ?? undefined;
+    const coverDark = page.data.coverDark ?? undefined;
     return {
       url: page.url,
       slug: page.slugs[page.slugs.length - 1],
@@ -63,6 +66,7 @@ export function getPosts(): BlogPost[] {
       description: page.data.description ?? undefined,
       date: postDate(page.data.date) ?? undefined,
       image: cover && (cover.startsWith('/') || cover.startsWith('http')) ? cover : undefined,
+      imageDark: coverDark && (coverDark.startsWith('/') || coverDark.startsWith('http')) ? coverDark : undefined,
       tags: (page.data.tags ?? []).map((name: string) => {
         const slug = tagSlug(name);
         return { name, slug, url: `/blog/tags/${slug}` };

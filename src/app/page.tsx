@@ -133,7 +133,7 @@ export default function Home() {
       />
       <PublishBottomNav sections={{ label: "Sections", spy: true, items: ZEN_SECTIONS }} />
       <main className="max-w-screen overflow-x-clip px-2">
-        <div className="mx-auto md:max-w-3xl">
+        <article className="mx-auto md:max-w-3xl">
           {/* 1. who, what, contact: one screen-height or less */}
           <Panel id="about">
             <div className="flex items-center gap-4 px-4 pt-6">
@@ -281,7 +281,7 @@ export default function Home() {
               ))}
             </ul>
           </Section>
-        </div>
+        </article>
       </main>
       <div className="max-w-screen overflow-x-clip px-2">
         <div className="mx-auto border-x border-line md:max-w-3xl">

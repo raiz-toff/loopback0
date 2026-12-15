@@ -38,7 +38,7 @@ export default function FullHome() {
       <SectionNav />
       <PublishBottomNav sections={{ label: "Sections", spy: true, items: HOME_SECTIONS }} />
       <main className="max-w-screen overflow-x-clip px-2">
-        <div className="mx-auto md:max-w-3xl">
+        <article className="mx-auto md:max-w-3xl">
           <ProfileHeader />
           <Separator />
 
@@ -68,8 +68,10 @@ export default function FullHome() {
           <Projects />
           <Separator />
 
-          <RoadmapPanel />
-        </div>
+          <aside aria-label="Learning roadmap" className="contents">
+            <RoadmapPanel />
+          </aside>
+        </article>
       </main>
       {/* Brand signature: the T568B conductor stripe above the footer.
           Homepage-only for now; moves into SiteFooter to show site-wide. */}

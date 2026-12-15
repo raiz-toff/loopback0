@@ -32,7 +32,26 @@ function PostRow({ post }: { post: BlogPost }) {
       <Link href={post.url} className="group grid grid-cols-[96px_1fr] items-center gap-4 px-3 py-3 transition-colors hover:bg-fd-accent/50 sm:grid-cols-[152px_1fr] sm:gap-5 sm:px-4">
         <div className="relative aspect-video overflow-hidden rounded-md border border-fd-border bg-[#E8E4DA]">
           {post.image ? (
-            <Image src={post.image} alt="" fill sizes="152px" unoptimized={post.image.startsWith('http')} className="object-cover" />
+            <>
+              <Image
+                src={post.image}
+                alt=""
+                fill
+                sizes="152px"
+                unoptimized={post.image.startsWith('http')}
+                className={post.imageDark ? 'object-cover dark:hidden' : 'object-cover'}
+              />
+              {post.imageDark ? (
+                <Image
+                  src={post.imageDark}
+                  alt=""
+                  fill
+                  sizes="152px"
+                  unoptimized={post.imageDark.startsWith('http')}
+                  className="hidden object-cover dark:block"
+                />
+              ) : null}
+            </>
           ) : (
             // no cover yet: the RN mark on paper
             <span className="absolute inset-0 flex items-center justify-center">
@@ -72,7 +91,7 @@ export default async function BlogIndexPage() {
   const latestDate = posts.find((p) => p.date)?.date;
 
   return (
-    <>
+    <div className="flex flex-1 flex-col">
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 sm:py-14">
         {/* header card: brand stripe, eyebrow, title, meta line, tags entry point */}
         <header className="overflow-hidden rounded-xl border bg-fd-card text-fd-card-foreground shadow-sm">
@@ -159,6 +178,6 @@ export default async function BlogIndexPage() {
         )}
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }
