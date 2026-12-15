@@ -45,6 +45,7 @@ function buildCommands(close: () => void): Command[] {
     { group: "Sections", label: "Blog", action: go("#blog") },
     { group: "Sections", label: "Labs", action: go("#lab-log") },
     { group: "Sections", label: "Projects", action: go("#projects") },
+    { group: "Sections", label: "Roadmap", action: go("#roadmap") },
     { group: "Sections", label: "Contact", action: go("#contact") },
     { group: "Links", label: "GitHub", hint: "raiz-toff", action: open(links.github) },
     { group: "Links", label: "LinkedIn", hint: "rjneupane", action: open(links.linkedin) },
@@ -270,7 +271,7 @@ export default function CommandMenu({
               >
                 {filtered.length === 0 && (
                   <li className="px-2.5 py-6 text-center font-mono text-xs text-muted-foreground">
-                    no route to host — nothing matches &quot;{query}&quot;
+                    no path to this page — nothing matches &quot;{query}&quot;
                   </li>
                 )}
                 {filtered.map((cmd, i) => {

@@ -1,4 +1,4 @@
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { ROADMAP_CACHE_TAG } from "@/lib/roadmap/github";
 
@@ -12,5 +12,8 @@ export async function POST(req: Request) {
   }
 
   revalidateTag(ROADMAP_CACHE_TAG, "max");
+  revalidatePath("/");
+  revalidatePath("/full");
+  revalidatePath("/roadmap");
   return NextResponse.json({ revalidated: true });
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { BookOpen, Check, ChevronDown } from "lucide-react";
 import { useClickSound } from "@/hooks/use-click-sound";
 import type {
@@ -20,6 +21,8 @@ export interface TimelineBusProps {
   selectedId?: string | null;
   /** Hide the phase header pill on the spine when an external phase picker is active. */
   hidePhaseHeaders?: boolean;
+  /** Force single-spine stacked layout when embedded inside a narrower column (e.g. homepage `max-w-3xl`). */
+  compact?: boolean;
   collapsedPhases?: Record<string, boolean>;
   onTogglePhase?: (phase: string) => void;
   onSelectNode: (
@@ -76,6 +79,9 @@ function LeafPill({
   ancestors,
   statusFilter,
   selectedId,
+  childCount,
+  expanded,
+  onToggleExpand,
   onSelectNode,
 }: {
   node: RoadmapItem;
@@ -83,6 +89,9 @@ function LeafPill({
   ancestors: RoadmapItem[];
   statusFilter: "all" | RoadmapStatus;
   selectedId?: string | null;
+  childCount?: number;
+  expanded?: boolean;
+  onToggleExpand?: () => void;
   onSelectNode: (
     item: RoadmapItem,
     phase: string,
@@ -93,41 +102,99 @@ function LeafPill({
   const dimmed = isDimmed(node.status, statusFilter);
   const isSelected = selectedId === node.id;
   const hasNoteOrLink = hasAttachments(node);
+  const hasTreeToggle = Boolean(childCount && childCount > 0 && onToggleExpand);
+
+  const surfaceClass = isSelected
+    ? "border-brand-orange bg-brand-orange/10 font-medium text-foreground"
+    : node.status === "completed"
+      ? "border-line bg-background text-foreground hover:border-border hover:bg-muted/40"
+      : node.status === "in-progress"
+        ? "border-brand-orange/45 bg-brand-orange/[0.05] font-medium text-foreground hover:border-brand-orange/80"
+        : "border-dashed border-line bg-transparent text-muted-foreground hover:border-border hover:text-foreground";
+
+  if (!hasTreeToggle) {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          playClick();
+          onSelectNode(node, phase, ancestors);
+        }}
+        className={`group flex w-full items-center justify-between gap-2 rounded-sm border px-2.5 py-2 text-left text-xs leading-snug sm:text-[13px] transition-[border-color,background-color,opacity,transform] duration-150 focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-ring active:scale-[0.98] ${
+          dimmed ? "opacity-30" : "opacity-100"
+        } ${surfaceClass}`}
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <StatusMark status={node.status} />
+          <span>{node.title}</span>
+        </span>
+        {hasNoteOrLink && (
+          <BookOpen
+            className={`h-3 w-3 shrink-0 transition-colors ${
+              isSelected
+                ? "text-brand-orange"
+                : "text-muted-foreground/50 group-hover:text-foreground"
+            }`}
+            aria-hidden="true"
+          />
+        )}
+      </button>
+    );
+  }
 
   return (
-    <button
-      type="button"
-      onClick={() => {
-        playClick();
-        onSelectNode(node, phase, ancestors);
-      }}
-      className={`group flex w-full items-center justify-between gap-2 rounded-sm border px-2.5 py-2 text-left text-xs leading-snug sm:text-[13px] transition-[border-color,background-color,opacity,transform] duration-150 focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-ring active:scale-[0.98] ${
+    <div
+      className={`group flex w-full items-center gap-1 rounded-sm border pr-1.5 transition-[border-color,background-color,opacity] duration-150 ${
         dimmed ? "opacity-30" : "opacity-100"
-      } ${
-        isSelected
-          ? "border-brand-orange bg-brand-orange/10 font-medium text-foreground"
-          : node.status === "completed"
-            ? "border-line bg-background text-foreground hover:border-border hover:bg-muted/40"
-            : node.status === "in-progress"
-              ? "border-brand-orange/45 bg-brand-orange/[0.05] font-medium text-foreground hover:border-brand-orange/80"
-              : "border-dashed border-line bg-transparent text-muted-foreground hover:border-border hover:text-foreground"
-      }`}
+      } ${surfaceClass}`}
     >
-      <span className="flex min-w-0 items-center gap-2">
-        <StatusMark status={node.status} />
-        <span>{node.title}</span>
-      </span>
-      {hasNoteOrLink && (
-        <BookOpen
-          className={`h-3 w-3 shrink-0 transition-colors ${
-            isSelected
-              ? "text-brand-orange"
-              : "text-muted-foreground/50 group-hover:text-foreground"
+      <button
+        type="button"
+        onClick={() => {
+          playClick();
+          onSelectNode(node, phase, ancestors);
+        }}
+        className="flex min-w-0 flex-1 items-center justify-between gap-2 px-2.5 py-2 text-left text-xs leading-snug sm:text-[13px] focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-ring"
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <StatusMark status={node.status} />
+          <span>{node.title}</span>
+        </span>
+        {hasNoteOrLink && (
+          <BookOpen
+            className={`h-3 w-3 shrink-0 transition-colors ${
+              isSelected
+                ? "text-brand-orange"
+                : "text-muted-foreground/50 group-hover:text-foreground"
+            }`}
+            aria-hidden="true"
+          />
+        )}
+      </button>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          playClick();
+          onToggleExpand?.();
+        }}
+        aria-expanded={expanded}
+        aria-label={
+          expanded
+            ? `Collapse ${node.title} sub-items`
+            : `Expand ${childCount} sub-items in ${node.title}`
+        }
+        className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xs border border-line/80 bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums transition-colors hover:border-border hover:bg-muted hover:text-foreground focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-ring"
+      >
+        <span>{childCount}</span>
+        <ChevronDown
+          className={`h-3 w-3 transition-transform duration-200 ${
+            expanded ? "rotate-0" : "-rotate-90"
           }`}
           aria-hidden="true"
         />
-      )}
-    </button>
+      </button>
+    </div>
   );
 }
 
@@ -151,6 +218,7 @@ function LeafTree({
   ) => void;
 }) {
   const hasChildren = Boolean(node.children?.length);
+  const [expanded, setExpanded] = useState(false);
 
   return (
     <div className="w-full min-w-0">
@@ -160,27 +228,40 @@ function LeafTree({
         ancestors={ancestors}
         statusFilter={statusFilter}
         selectedId={selectedId}
+        childCount={node.children?.length}
+        expanded={expanded}
+        onToggleExpand={hasChildren ? () => setExpanded((v) => !v) : undefined}
         onSelectNode={onSelectNode}
       />
 
       {hasChildren && (
-        <div className="mt-1.5 ml-3 space-y-1.5 border-l border-dashed border-border pl-3">
-          {node.children!.map((child) => (
-            <div key={child.id} className="relative flex items-start">
-              <span
-                className="pointer-events-none absolute top-3.5 -left-3 w-3 border-t border-dashed border-border"
-                aria-hidden="true"
-              />
-              <LeafTree
-                node={child}
-                phase={phase}
-                ancestors={[...ancestors, node]}
-                statusFilter={statusFilter}
-                selectedId={selectedId}
-                onSelectNode={onSelectNode}
-              />
+        <div
+          className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+            expanded
+              ? "grid-rows-[1fr] opacity-100"
+              : "pointer-events-none grid-rows-[0fr] opacity-0"
+          }`}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div className="mt-1.5 ml-3 space-y-1.5 border-l border-dashed border-border pl-3">
+              {node.children!.map((child) => (
+                <div key={child.id} className="relative flex items-start">
+                  <span
+                    className="pointer-events-none absolute top-3.5 -left-3 w-3 border-t border-dashed border-border"
+                    aria-hidden="true"
+                  />
+                  <LeafTree
+                    node={child}
+                    phase={phase}
+                    ancestors={[...ancestors, node]}
+                    statusFilter={statusFilter}
+                    selectedId={selectedId}
+                    onSelectNode={onSelectNode}
+                  />
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
       )}
     </div>
@@ -192,6 +273,7 @@ function WingGroup({
   phase,
   ancestors,
   side,
+  compact = false,
   statusFilter,
   selectedId,
   onSelectNode,
@@ -200,6 +282,7 @@ function WingGroup({
   phase: string;
   ancestors: RoadmapItem[];
   side: WingSide;
+  compact?: boolean;
   statusFilter: "all" | RoadmapStatus;
   selectedId?: string | null;
   onSelectNode: (
@@ -208,6 +291,9 @@ function WingGroup({
     ancestors: RoadmapItem[],
   ) => void;
 }) {
+  const [groupOpen, setGroupOpen] = useState(true);
+  const [playClick] = useClickSound();
+
   const skills = node.children ?? [];
   const isStack = node.kind === "stack";
   const isSingleCard =
@@ -216,8 +302,10 @@ function WingGroup({
   if (isSingleCard) {
     return (
       <div
-        className={`flex w-full min-w-0 flex-col lg:max-w-[360px] ${
-          side === "left" ? "lg:items-end" : "lg:items-start"
+        className={`flex w-full min-w-0 flex-col ${
+          compact ? "" : "lg:max-w-[360px]"
+        } ${
+          compact ? "" : side === "left" ? "lg:items-end" : "lg:items-start"
         }`}
       >
         <LeafPill
@@ -232,6 +320,7 @@ function WingGroup({
     );
   }
 
+  const groupCounts = countSkills(skills);
   const gridCols = isStack
     ? "grid-cols-1"
     : node.columns === 3
@@ -243,25 +332,56 @@ function WingGroup({
   return (
     <div
       className={`flex w-full min-w-0 flex-col ${
-        isStack ? "lg:max-w-[360px]" : "lg:max-w-[440px]"
-      } ${side === "left" ? "lg:items-end" : "lg:items-start"}`}
+        compact ? "" : isStack ? "lg:max-w-[360px]" : "lg:max-w-[440px]"
+      } ${compact ? "" : side === "left" ? "lg:items-end" : "lg:items-start"}`}
     >
       <div className="w-full rounded-md border border-line bg-background">
-        <div className="border-b border-line px-3 py-1.5 text-center font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-          {node.title}
-        </div>
-        <div className={`grid gap-1.5 p-2.5 ${gridCols}`}>
-          {skills.map((skill) => (
-            <LeafTree
-              key={skill.id}
-              node={skill}
-              phase={phase}
-              ancestors={[...ancestors, node]}
-              statusFilter={statusFilter}
-              selectedId={selectedId}
-              onSelectNode={onSelectNode}
+        <button
+          type="button"
+          onClick={() => {
+            playClick();
+            setGroupOpen((v) => !v);
+          }}
+          aria-expanded={groupOpen}
+          className={`flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-1.5 font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase transition-colors hover:bg-muted/40 hover:text-foreground focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-ring ${
+            groupOpen ? "border-b border-line" : ""
+          }`}
+        >
+          <span className="truncate">{node.title}</span>
+          <span className="flex shrink-0 items-center gap-1.5 tabular-nums">
+            <span className="text-[10px]">
+              {groupCounts.done}/{groupCounts.total}
+            </span>
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                groupOpen ? "rotate-0" : "-rotate-90"
+              }`}
+              aria-hidden="true"
             />
-          ))}
+          </span>
+        </button>
+        <div
+          className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+            groupOpen
+              ? "grid-rows-[1fr] opacity-100"
+              : "pointer-events-none grid-rows-[0fr] opacity-0"
+          }`}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div className={`grid gap-1.5 p-2.5 ${gridCols}`}>
+              {skills.map((skill) => (
+                <LeafTree
+                  key={skill.id}
+                  node={skill}
+                  phase={phase}
+                  ancestors={[...ancestors, node]}
+                  statusFilter={statusFilter}
+                  selectedId={selectedId}
+                  onSelectNode={onSelectNode}
+                />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -273,6 +393,7 @@ function WingColumn({
   phase,
   ancestors,
   side,
+  compact = false,
   statusFilter,
   selectedId,
   onSelectNode,
@@ -281,6 +402,7 @@ function WingColumn({
   phase: string;
   ancestors: RoadmapItem[];
   side: WingSide;
+  compact?: boolean;
   statusFilter: "all" | RoadmapStatus;
   selectedId?: string | null;
   onSelectNode: (
@@ -292,7 +414,7 @@ function WingColumn({
   return (
     <div
       className={`flex w-full min-w-0 flex-col gap-3 ${
-        side === "left" ? "lg:items-end" : "lg:items-start"
+        compact ? "" : side === "left" ? "lg:items-end" : "lg:items-start"
       }`}
     >
       {nodes.map((node) => (
@@ -302,6 +424,7 @@ function WingColumn({
           phase={phase}
           ancestors={ancestors}
           side={side}
+          compact={compact}
           statusFilter={statusFilter}
           selectedId={selectedId}
           onSelectNode={onSelectNode}
@@ -322,6 +445,7 @@ export function TimelineBus({
   statusFilter = "all",
   selectedId,
   hidePhaseHeaders = false,
+  compact = false,
   collapsedPhases = {},
   onTogglePhase,
   onSelectNode,
@@ -357,7 +481,9 @@ export function TimelineBus({
       <div className="relative mx-auto w-full max-w-7xl">
         {/* One continuous neutral hairline spine through the entire roadmap */}
         <div
-          className="pointer-events-none absolute top-4 bottom-6 left-1/2 hidden w-px -translate-x-1/2 bg-border lg:block"
+          className={`pointer-events-none absolute top-4 bottom-6 left-1/2 hidden w-px -translate-x-1/2 bg-border ${
+            compact ? "" : "lg:block"
+          }`}
           aria-hidden="true"
         />
 
@@ -443,10 +569,18 @@ export function TimelineBus({
                       <div
                         key={item.id}
                         data-milestone-id={item.id}
-                        className="grid grid-cols-1 items-center gap-3 scroll-mt-24 lg:grid-cols-[minmax(0,1fr)_240px_minmax(0,1fr)] lg:gap-0"
+                        className={`grid grid-cols-1 items-center gap-3 scroll-mt-24 ${
+                          compact
+                            ? ""
+                            : "lg:grid-cols-[minmax(0,1fr)_240px_minmax(0,1fr)] lg:gap-0"
+                        }`}
                       >
                         {/* Left Wing (Desktop) */}
-                        <div className="hidden min-w-0 lg:flex lg:items-center lg:justify-end">
+                        <div
+                          className={`hidden min-w-0 ${
+                            compact ? "" : "lg:flex lg:items-center lg:justify-end"
+                          }`}
+                        >
                           {leftNodes.length > 0 && (
                             <>
                               <WingColumn
@@ -474,7 +608,9 @@ export function TimelineBus({
                               playClick();
                               onSelectNode(item, section.phase, []);
                             }}
-                            className={`flex w-full items-center justify-center gap-2 rounded-md border px-4 py-2.5 text-center text-sm font-medium transition-[border-color,background-color,transform] duration-150 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] lg:max-w-[240px] ${
+                            className={`flex w-full items-center justify-center gap-2 rounded-md border px-4 py-2.5 text-center text-sm font-medium transition-[border-color,background-color,transform] duration-150 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] ${
+                              compact ? "" : "lg:max-w-[240px]"
+                            } ${
                               isSelected
                                 ? "border-brand-orange bg-brand-orange/10 text-foreground"
                                 : effectiveStatus === "completed"
@@ -490,14 +626,19 @@ export function TimelineBus({
                             </span>
                           </button>
 
-                          {/* Mobile / Tablet (< lg) stacked wings */}
+                          {/* Stacked wings (always in compact mode, or < lg on full page) */}
                           {children.length > 0 && (
-                            <div className="mt-3 w-full space-y-3 border-l border-dashed border-border pl-3.5 lg:hidden">
+                            <div
+                              className={`mt-3 w-full space-y-3 border-l border-dashed border-border pl-3.5 ${
+                                compact ? "" : "lg:hidden"
+                              }`}
+                            >
                               <WingColumn
                                 nodes={children}
                                 phase={section.phase}
                                 ancestors={[item]}
                                 side="right"
+                                compact={compact}
                                 statusFilter={statusFilter}
                                 selectedId={selectedId}
                                 onSelectNode={onSelectNode}
@@ -507,7 +648,11 @@ export function TimelineBus({
                         </div>
 
                         {/* Right Wing (Desktop) */}
-                        <div className="hidden min-w-0 lg:flex lg:items-center lg:justify-start">
+                        <div
+                          className={`hidden min-w-0 ${
+                            compact ? "" : "lg:flex lg:items-center lg:justify-start"
+                          }`}
+                        >
                           {rightNodes.length > 0 && (
                             <>
                               <span

@@ -91,13 +91,6 @@ export default function RootLayout({
     >
       <head>
         <meta name="darkreader-lock" />
-        {/* data-home-view="full" marks a visitor who chose the full home view (the top bar shows
-            its link icons only then). Set before first paint so the bar never jumps. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{if(location.pathname==='/full'||/(?:^|; )home-view=full/.test(document.cookie))document.documentElement.setAttribute('data-home-view','full')}catch(e){}})()`,
-          }}
-        />
         <script
           dangerouslySetInnerHTML={{
             __html: `

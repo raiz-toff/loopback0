@@ -7,6 +7,7 @@ import Overview from "@/components/overview";
 import { Separator } from "@/components/panel";
 import ProfileHeader from "@/components/profile-header";
 import Projects from "@/components/projects";
+import RoadmapPanel from "@/components/roadmap-panel";
 import SectionNav from "@/components/section-nav";
 import SiteFooter from "@/components/site-footer";
 import SocialLinks from "@/components/social-links";
@@ -65,6 +66,9 @@ export default function FullHome() {
           <Separator />
 
           <Projects />
+          <Separator />
+
+          <RoadmapPanel />
         </div>
       </main>
       {/* Brand signature: the T568B conductor stripe above the footer.

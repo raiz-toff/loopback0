@@ -514,13 +514,6 @@
                       "type": "doc",
                       "image": "/img/marrow/wordmark-dark.svg",
                       "description": "Declarative YAML-to-SVG/HTML network topology compiler."
-                    },
-                    {
-                      "title": "Building Marrow (Blog Post)",
-                      "href": "/blog/marrow",
-                      "type": "blog",
-                      "image": "/blog/covers/marrow-bottle.png",
-                      "description": "The story behind building Marrow over a year."
                     }
                   ]
                 },

@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { ROADMAP_CACHE_TAG } from "@/lib/roadmap/github";
 import { RoadmapSeedSchema } from "@/lib/roadmap/schema";
@@ -96,5 +96,8 @@ export async function POST(req: Request) {
   }
 
   revalidateTag(ROADMAP_CACHE_TAG, "max");
+  revalidatePath("/");
+  revalidatePath("/full");
+  revalidatePath("/roadmap");
   return NextResponse.json({ saved: true, updatedAt: now });
 }

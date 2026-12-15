@@ -23,9 +23,6 @@ const HINT: Record<HomeView, string> = {
  */
 function rememberView(view: HomeView) {
   document.cookie = `${HOME_VIEW_COOKIE}=${view}; path=/; max-age=31536000; samesite=lax`;
-  // The preview top bar reads this to show its link icons in the full view only.
-  if (view === "full") document.documentElement.setAttribute("data-home-view", "full");
-  else document.documentElement.removeAttribute("data-home-view");
 }
 
 /** Zen: three short lines, the one-line-per-item list. */
