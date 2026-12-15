@@ -28,7 +28,12 @@ const nextConfig: NextConfig = {
   // There is no resume page: links to /resume download the PDF (components/resume-links.tsx).
   // A visit that reaches the server anyway (no JS, a new tab, an old bookmark) lands on home.
   async redirects() {
-    return [{ source: "/resume", destination: "/", permanent: false }];
+    return [
+      { source: "/resume", destination: "/", permanent: false },
+      { source: "/blog/marrow", destination: "/docs/projects/marrow", permanent: true },
+      { source: "/blog/milewage", destination: "/docs/projects/milewage", permanent: true },
+      { source: "/blog/comma", destination: "/docs/projects/comma", permanent: true },
+    ];
   },
   async rewrites() {
     return {

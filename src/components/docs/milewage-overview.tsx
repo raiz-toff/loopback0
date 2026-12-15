@@ -63,7 +63,6 @@ export function MileWageOverview() {
           <>
             <LinkButton href="https://github.com/raiz-toff/Milewage" icon="github">Source Repository</LinkButton>
             <LinkButton href="https://github.com/raiz-toff/Milewage/releases/latest" variant="secondary" icon="external">Latest Release</LinkButton>
-            <LinkButton href="/blog/milewage" variant="secondary" icon="right-arrow">Read the Build Post</LinkButton>
           </>
         }
         note={

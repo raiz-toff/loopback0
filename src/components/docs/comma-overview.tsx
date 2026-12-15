@@ -83,7 +83,6 @@ export function CommaOverview() {
           <>
             <LinkButton href="https://github.com/raiz-toff/Comma" icon="github">Archived Repository</LinkButton>
             <LinkButton href="https://comma-docs.vercel.app/" variant="secondary" icon="external">Original Documentation</LinkButton>
-            <LinkButton href="/blog/comma" variant="secondary" icon="right-arrow">Read the Launch Post</LinkButton>
           </>
         }
       />
