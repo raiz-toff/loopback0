@@ -509,6 +509,16 @@ export const techStack: StackItem[] = [
   { name: "Grafana", role: "dashboards", href: "https://grafana.com/" },
   { name: "Docker", role: "containers", href: "https://www.docker.com/" },
   { name: "Git / GitLab", role: "configs as code", href: "https://about.gitlab.com/" },
+  { name: "Next.js", role: "app router · mdx", href: "https://nextjs.org/" },
+  { name: "React", role: "ui components", href: "https://react.dev/" },
+  { name: "TypeScript", role: "typed web apps", href: "https://www.typescriptlang.org/" },
+  { name: "Tailwind CSS", role: "styling & tokens", href: "https://tailwindcss.com/" },
+  { name: "Fumadocs", role: "docs & blog engine", href: "https://fumadocs.dev/" },
+  { name: "Astro", role: "starlight & static", href: "https://astro.build/" },
+  { name: "Hugo", role: "static sites", href: "https://gohugo.io/" },
+  { name: "Illustrator", role: "vector & graphics", href: "https://www.adobe.com/products/illustrator.html" },
+  { name: "Photoshop", role: "image editing", href: "https://www.adobe.com/products/photoshop.html" },
+  { name: "SVG", role: "diagrams & brand marks", href: "https://developer.mozilla.org/en-US/docs/Web/SVG" },
 ];
 
 // ── Open source ─────────────────────────────────────────────────────────

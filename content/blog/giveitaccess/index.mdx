@@ -1,0 +1,102 @@
+---
+title: "GiveItAccess: A Secret Broker for AI Agents"
+cover: "/blog/covers/giveitaccess.png"
+date: 2026-12-15
+description: "I moved my SSH keys and API tokens to a separate Linux user so AI agents can read immediately while changes wait for my approval."
+tags:
+  - Python
+  - Security
+  - Linux
+  - AI Agents
+  - Homelab
+categories:
+  - Building
+draft: false
+---
+
+An AI coding agent on your laptop runs as you. It can read your SSH keys, your `.env` files, and your shell history. Writing "ask before restarting nginx" inside a markdown rule file sounds safe until you realize the agent can edit that file too.
+
+[GiveItAccess](https://github.com/raiz-toff/GiveItAccess) solves that with plain Linux permissions instead of prompt instructions. The agent sends a request over a Unix socket to a separate system user (`giveitaccess`). That user owns the secrets, enforces the rules, and runs the command.
+
+## How the split works
+
+Read actions run right away. Write actions stop and wait until either you approve that exact call or an active time-limited grant already covers it.
+
+```mermaid
+sequenceDiagram
+  participant A as Agent
+  participant B as Broker
+  participant Y as You
+  participant S as Systems
+
+  A->>B: request
+  B->>Y: approve write
+  Y-->>B: ok
+  B->>S: run (with secret)
+  S-->>A: output
+```
+
+The whole project is written in Python 3.11+ with zero third-party runtime dependencies in `pyproject.toml`. Admin actions go through `pkcheck` (polkit), so approving a request, setting a secret, or creating a grant triggers the normal desktop password or fingerprint prompt.
+
+## Actions live in one root-owned file
+
+Only root can edit `/etc/giveitaccess/actions.toml`, and the broker reloads changes without needing a restart. Each action maps a short name to an `argv` list, never a shell string.
+
+```toml
+[actions."server.restart"]
+about = "Restart one service"
+access = "write"
+argv = ["ssh", "-o", "BatchMode=yes", "deploy@{target}", "sudo", "systemctl", "restart", "{service}"]
+params.target = "web1\\.example\\.com|web2\\.example\\.com"
+params.service = "nginx|app|worker"
+```
+
+Every parameter has a regular expression, and the broker uses `fullmatch` before putting the value into `argv`. It also blocks leading dashes (`-`) unless an action explicitly sets `allow_leading_dash = true`, so a caller cannot sneak extra flags into a command.
+
+If an action needs a token, the broker reads that secret into the environment of that single subprocess only. Reserved variables like `PATH`, `HOME`, `SHELL`, and `PYTHONPATH` are blocked from being overridden.
+
+## Where secrets live
+
+When `systemd-creds` is available on the machine, each secret is encrypted with the host key. Otherwise the broker falls back to plain files inside a `0700` directory with `0600` file permissions owned by the `giveitaccess` user. The desktop window shows which backend is active.
+
+Before returning stdout or stderr to the caller, the broker strips out secret values so a noisy error log does not leak the token back to the agent.
+
+## A small GTK 4 window for approvals
+
+I did not want to approve requests by typing long IDs into a terminal. The desktop app uses GTK 4 and libadwaita (`python3-gi`, `gir1.2-adw-1`) with five tabs: Requests, Grants, Secrets, Actions, and Audit.
+
+When an agent runs a write command such as `gia run demo.echo text=hello --reason "first test" --wait 120`, a desktop notification pops up. Opening the window shows the exact command, the reason the agent passed, the calling binary path from `/proc/<pid>/exe`, and how much time is left before the request expires.
+
+You can approve that one call, deny it, or issue a grant for chosen actions on a specific `target` for a fixed number of minutes. Every decision lands in an audit log the agent cannot edit.
+
+## Try it locally
+
+GiveItAccess is version 0.1, tested on Ubuntu 26.10 with GNOME. Install it with systemd, polkit, and Python 3.11+:
+
+```bash
+git clone https://github.com/raiz-toff/GiveItAccess.git
+cd GiveItAccess
+sudo ./install.sh
+```
+
+The installer creates the `giveitaccess` system user, installs the code under `/opt/giveitaccess`, starts the service, and includes two harmless demo actions:
+
+```bash
+gia status --actions
+gia run demo.uptime
+gia run demo.echo text=hello --reason "first test" --wait 120
+```
+
+There is also a skill file at `skills/giveitaccess/SKILL.md` that teaches an agent how to call `gia`. The test suite has 22 tests and runs without root, polkit, or network access via `python -m pytest -q`.
+
+## What it does not stop
+
+A broker is only as tight as the boundary around it. GiveItAccess cannot protect you from:
+
+- Root access on your own machine.
+- Clicking Approve on a bad request without reading the parameters.
+- Malware already running inside your desktop session, which could fake a password prompt.
+- Direct access paths you forgot to remove, like unpassphrased SSH keys or tokens still sitting in `.env` files.
+- Overly broad action definitions. An `ssh` command with a free-text parameter still hands that text to a remote shell, and a `.*` regex defeats the whole point of `params`.
+
+Read the source and `examples/actions.toml` in [github.com/raiz-toff/GiveItAccess](https://github.com/raiz-toff/GiveItAccess) before wiring it up to real servers.

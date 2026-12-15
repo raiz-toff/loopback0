@@ -1063,18 +1063,25 @@ html[data-ds] .ds-top-inner {
   align-items: center;
   gap: 8px;
   height: 100%;
-  /* Edge to edge, the same on every page (a centred box matched no page's column). The visible
-     logo and the visible theme icon sit the same --bar-edge from the screen edges; on docs pages
-     that edge lines up with the sidebar's items. The insets are the transparent space inside
-     the 44px targets: 3px beside the logo image, 24px beside the theme icon. */
-  --bar-edge: 20px;
+  --bar-edge: 12px;
   padding: 0;
+}
+/* Contain the top bar inside the centered 48rem (md:max-w-3xl) rail with matching side
+   hairlines on rail pages (home, full, about). Docs and blog pages stay full-width. */
+html[data-ds] body:not(:has(#nd-sidebar)):not(:has([data-fd-zone])) .ds-top {
+  padding-inline: 0.5rem;
+}
+html[data-ds] body:not(:has(#nd-sidebar)):not(:has([data-fd-zone])) .ds-top-inner {
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+  border-inline: 1px solid var(--line);
 }
 /* The insets live on the items, not the bar, so the grid's side columns stay equal and the
    links stay truly centred. */
-html[data-ds] .ds-home { margin-left: calc(var(--bar-edge) - 3px); }
-html[data-ds] .ds-tools { margin-right: max(0px, calc(var(--bar-edge) - 24px)); }
-@media (min-width: 768px) { html[data-ds] .ds-top-inner { --bar-edge: 24px; } }
+html[data-ds] .ds-home { margin-left: max(0px, calc(var(--bar-edge) - 3px)); }
+html[data-ds] .ds-tools { margin-right: max(0px, calc(var(--bar-edge) - 8px)); }
+@media (min-width: 768px) { html[data-ds] .ds-top-inner { --bar-edge: 16px; } }
 html[data-ds] .ds-home {
   display: inline-flex;
   align-items: center;

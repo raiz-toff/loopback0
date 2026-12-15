@@ -178,21 +178,39 @@ export async function generateMetadata(props: PageProps<'/docs/[...slug]'>): Pro
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
+  const imageUrl = page.data.cover ?? getPageImage(page).url;
+
   return {
     title: page.data.title,
     description: page.data.description,
     alternates: { canonical: page.url },
     openGraph: {
+      type: 'article',
+      siteName: 'Rajkumar Neupane',
       title: page.data.title,
       description: page.data.description,
       url: page.url,
-      images: getPageImage(page).url,
+      images: [
+        {
+          url: imageUrl,
+          width: 1200,
+          height: 630,
+          alt: page.data.title,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title: page.data.title,
       description: page.data.description,
-      images: getPageImage(page).url,
+      images: [
+        {
+          url: imageUrl,
+          width: 1200,
+          height: 630,
+          alt: page.data.title,
+        },
+      ],
     },
   };
 }

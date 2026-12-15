@@ -27,7 +27,8 @@ agents/
 ├── human-writing.md               mandatory 10-part human writing ruleset and Final QC pass for all prose
 ├── writing-guide.md               reusable MDX components (MarkerText, HandNote, etc.) for blogs and notes
 ├── lab-guides.md                  how to write and edit a lab guide
-└── handwritten-notes.md           how S Pen notes get from the tablet onto the site
+├── handwritten-notes.md           how S Pen notes get from the tablet onto the site
+└── skill-inbox.md                 shared dump log for future notes, references, and skill candidates
 .claude/                           files in Claude's own format
 ├── brand/
 │   └── landing-page-decisions.md  landing page visuals and blog list layout
@@ -50,6 +51,7 @@ The files under `.claude/` are plain Markdown. Any agent can read them.
 | Change a landing page, a cover or the blog list | [../.claude/brand/landing-page-decisions.md](../.claude/brand/landing-page-decisions.md) |
 | Make a cover image | [../.claude/skills/blog-cover/SKILL.md](../.claude/skills/blog-cover/SKILL.md) |
 | Make a network figure | [../.claude/skills/net-figure/SKILL.md](../.claude/skills/net-figure/SKILL.md) |
+| Dump a note, link, rule, or reference to save for later | [skill-inbox.md](skill-inbox.md) and [../.agents/skills/skill-inbox/SKILL.md](../.agents/skills/skill-inbox/SKILL.md) |
 
 ## How to add a guide
 

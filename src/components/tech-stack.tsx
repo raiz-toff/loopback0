@@ -29,6 +29,22 @@ const GROUPS: { label: string; index: string; names: string[] }[] = [
       "Git / GitLab",
     ],
   },
+  {
+    index: "03",
+    label: "Web & Design",
+    names: [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Fumadocs",
+      "Astro",
+      "Hugo",
+      "Illustrator",
+      "Photoshop",
+      "SVG",
+    ],
+  },
 ];
 
 export default function TechStack() {

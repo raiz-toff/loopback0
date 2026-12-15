@@ -12,6 +12,7 @@ Rajkumar decided these. Do not change them without asking him.
 | --- | --- |
 | 2026-12-15 | Every piece of writing must go through this 10-part human-writing ruleset and final QC check before delivery. |
 | 2026-12-15 | Never leak backstage or internal process chatter into public pages, READMEs, docs, or UI copy. Report cleanup steps (sanitizing, redacting, noindex/robots.txt, backdating, deduplicating, asset optimization) in chat to the owner, never on the site or repo itself. |
+| 2026-12-15 | Never use ASCII art diagrams inside fenced `text` code blocks. Use Mermaid (` ```mermaid `), a theme-adaptive SVG, or a real figure component instead. |
 
 ---
 
@@ -103,6 +104,7 @@ Social-media cliches:
 
 - No boldface spam: cut reflexive mid-sentence bolding and lists where every item starts with a `**Bolded Label:**` followed by a colon. In casual writing, cut bold entirely. In articles, bold only when it genuinely aids scanning.
 - No decorative symbols: no arrows, stars, or emoji-as-bullets unless brand voice docs or the user explicitly ask for them.
+- No ASCII diagrams: never put box-drawing, dashed underlines, or arrow flowcharts inside `text` code blocks. Use a `mermaid` diagram, a light/dark SVG, or a real figure component.
 - Straight quotes only (see Section 1).
 
 ## 9. The other half: voice

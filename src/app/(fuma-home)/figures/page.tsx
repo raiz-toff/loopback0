@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { NetFigure } from '@/components/figures/net-figure';
 import {
@@ -13,11 +14,11 @@ import type { Conductor, DeviceKind } from '@/components/figures/types';
 import { githubFileUrl } from '@/lib/shared';
 import SiteFooter from '@/components/site-footer';
 
-// Demo of the figure kit (src/components/figures). Not linked or indexed yet.
+// Demo of the figure kit (src/components/figures). Dev only.
 export const metadata: Metadata = {
   title: 'Figure kit',
   description: 'Animated, step-through network figures for labs and posts, built from data.',
-  robots: { index: false },
+  robots: { index: false, follow: false },
 };
 
 const KINDS: DeviceKind[] = ['pc', 'switch', 'router', 'server', 'cloud'];
@@ -69,6 +70,9 @@ function Swatch({ label, children, w = 150, h = 90 }: { label: string; children:
 }
 
 export default function FiguresPage() {
+  if (process.env.NODE_ENV !== 'development') {
+    notFound();
+  }
   return (
     <>
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-14 sm:px-6">

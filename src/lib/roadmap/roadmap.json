@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-11T03:03:00Z",
+  "updatedAt": "2026-12-15T08:02:00Z",
   "roadmaps": [
     {
       "id": "network-engineer",
       "title": "This Is How It's Going",
       "description": "I will become a network engineer, keeping track of it here.",
       "layout": "vertical",
-      "updatedAt": "2026-12-11T03:03:00Z",
+      "updatedAt": "2026-12-15T08:02:00Z",
       "items": [
         {
           "id": "cert-foundations",
@@ -461,15 +461,27 @@
               "columns": 2,
               "status": "in-progress",
               "children": [
-                { "id": "python-scripting", "title": "Python", "status": "in-progress" },
+                {
+                  "id": "python-scripting",
+                  "title": "Python",
+                  "status": "in-progress"
+                },
                 {
                   "id": "powershell-remoting",
                   "title": "PowerShell Remoting",
                   "status": "completed",
                   "href": "/docs/labs/windows-powershell"
                 },
-                { "id": "netmiko-napalm", "title": "Netmiko / NAPALM", "status": "queued" },
-                { "id": "restconf-netconf", "title": "RESTCONF / NETCONF", "status": "queued" }
+                {
+                  "id": "netmiko-napalm",
+                  "title": "Netmiko / NAPALM",
+                  "status": "queued"
+                },
+                {
+                  "id": "restconf-netconf",
+                  "title": "RESTCONF / NETCONF",
+                  "status": "queued"
+                }
               ]
             },
             {
@@ -480,10 +492,26 @@
               "columns": 2,
               "status": "in-progress",
               "children": [
-                { "id": "ansible", "title": "Ansible Playbooks", "status": "queued" },
-                { "id": "gitops-configs", "title": "GitOps Configs", "status": "in-progress" },
-                { "id": "terraform", "title": "Terraform", "status": "queued" },
-                { "id": "ci-topology", "title": "CI Topology Tests", "status": "queued" }
+                {
+                  "id": "ansible",
+                  "title": "Ansible Playbooks",
+                  "status": "queued"
+                },
+                {
+                  "id": "gitops-configs",
+                  "title": "GitOps Configs",
+                  "status": "in-progress"
+                },
+                {
+                  "id": "terraform",
+                  "title": "Terraform",
+                  "status": "queued"
+                },
+                {
+                  "id": "ci-topology",
+                  "title": "CI Topology Tests",
+                  "status": "queued"
+                }
               ]
             }
           ]
@@ -534,6 +562,85 @@
               "status": "completed",
               "href": "/docs/projects/milewage",
               "markdown": "Self-hosted Android + Docker + Tailscale mileage tracker."
+            }
+          ]
+        },
+        {
+          "id": "web-design",
+          "phase": "Web & Design",
+          "title": "Web Design & Frontend",
+          "status": "in-progress",
+          "href": "/blog/portfoolio",
+          "children": [
+            {
+              "id": "design-foundations",
+              "title": "Design & Graphics",
+              "kind": "stack",
+              "side": "left",
+              "status": "completed",
+              "children": [
+                {
+                  "id": "illustrator-photoshop",
+                  "title": "Illustrator & Photoshop",
+                  "status": "completed",
+                  "markdown": "Vector work, layout cleanup, and image editing from before the CCNA sprint."
+                },
+                {
+                  "id": "design-systems",
+                  "title": "Design Systems & Tokens",
+                  "status": "completed",
+                  "href": "/blog/portfoolio",
+                  "markdown": "Color tokens, Figtree type scale, hairline borders, and light/dark themes across my personal sites."
+                },
+                {
+                  "id": "svg-diagrams",
+                  "title": "SVG & Brand Marks",
+                  "status": "completed",
+                  "markdown": "Custom marks, adaptive light/dark diagrams, and the curved ArcPicker dial."
+                }
+              ]
+            },
+            {
+              "id": "web-frameworks",
+              "title": "Frontend & Frameworks",
+              "kind": "stack",
+              "side": "right",
+              "status": "in-progress",
+              "children": [
+                {
+                  "id": "html-css-js",
+                  "title": "HTML, CSS & Static Sites",
+                  "status": "completed",
+                  "href": "/blog/portfoolio",
+                  "markdown": "Started with a seven-line Index.html in Feb 2024 and shipped static Tailwind builds right after CCNA."
+                },
+                {
+                  "id": "hugo-astro",
+                  "title": "Hugo & Astro / Starlight",
+                  "status": "completed",
+                  "href": "/blog/portfoolio",
+                  "markdown": "Built multiple sites with Hugo Narrow, Blowfish, and Astro Starlight, including the custom starlight-glide plugin."
+                },
+                {
+                  "id": "nextjs-fumadocs",
+                  "title": "Next.js, React & Fumadocs",
+                  "status": "completed",
+                  "href": "/blog/portfoolio",
+                  "markdown": "Current stack powering rajkumarneupane.com with MDX docs, blog routes, and static exports."
+                },
+                {
+                  "id": "tailwind-shadcn",
+                  "title": "Tailwind CSS & shadcn/ui",
+                  "status": "completed",
+                  "markdown": "Utility-first styling and accessible Radix/Base UI component primitives."
+                },
+                {
+                  "id": "web-accessibility",
+                  "title": "Responsive UI & Reader Mode",
+                  "status": "in-progress",
+                  "markdown": "Phone-first layouts, keyboard focus states, and semantic HTML for browser reader modes."
+                }
+              ]
             }
           ]
         }
