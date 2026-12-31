@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { loadRoadmaps } from "@/lib/roadmap/github";
 import { countSkills, findMilestone } from "@/lib/roadmap/tree";
 import { MilestoneView } from "@/components/roadmap/milestone-view";
+import { siteOpenGraph, twitterHandle } from "@/lib/site-metadata";
 
 export async function generateMetadata({
   params,
@@ -12,27 +13,31 @@ export async function generateMetadata({
   const { id } = await params;
   const { data } = await loadRoadmaps();
   const doc = data.roadmaps[0];
-  if (!doc) return { title: "Milestone" };
+  if (!doc) notFound();
 
   const found = findMilestone(doc.items, id);
-  if (!found) return { title: "Milestone" };
+  if (!found) notFound();
 
   const cardImage = `/api/roadmap/card?track=${encodeURIComponent(doc.id)}&id=${encodeURIComponent(id)}`;
-  const description = `${found.phase} · ${found.item.title} (${found.item.status}) — ${doc.title}`;
+  const description = `${found.phase} · ${found.item.title} (${found.item.status}) on Rajkumar Neupane's network engineering roadmap.`;
+  const canonical = `/roadmap/m/${encodeURIComponent(id)}`;
 
   return {
-    title: `${found.item.title} · ${doc.title}`,
+    title: `${found.item.title} · Roadmap`,
     description,
-    alternates: { canonical: `/roadmap/m/${encodeURIComponent(id)}` },
+    alternates: { canonical },
     openGraph: {
-      title: `${found.item.title} · ${doc.title}`,
+      ...siteOpenGraph,
+      title: `${found.item.title} · Roadmap · Rajkumar Neupane`,
       description,
-      url: `/roadmap/m/${encodeURIComponent(id)}`,
-      images: [{ url: cardImage, width: 1200, height: 630 }],
+      url: canonical,
+      images: [{ url: cardImage, width: 1200, height: 630, alt: found.item.title }],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${found.item.title} · ${doc.title}`,
+      site: twitterHandle,
+      creator: twitterHandle,
+      title: `${found.item.title} · Roadmap · Rajkumar Neupane`,
       description,
       images: [cardImage],
     },

@@ -21,7 +21,13 @@ const SERVER: OverviewItem[] = [
     href: `${BASE}/active-directory`,
     headline: 'Active Directory',
     detail: 'Install AD DS, promote a domain controller and add users in a custom OU.',
-    visual: <OverviewPicture src="/img/lab-log/active-directory.jpg" alt="Active Directory lab" />,
+    visual: (
+      <OverviewPicture
+        src="/img/lab-log/labs-active-directory-light.png"
+        srcDark="/img/lab-log/labs-active-directory-dark.png"
+        alt="Active Directory Users and Computers highlighting CST170 OU"
+      />
+    ),
   },
   {
     label: 'Windows Server',
@@ -42,7 +48,13 @@ const SERVER: OverviewItem[] = [
     href: `${BASE}/centralized-deployment`,
     headline: 'Centralized Deployment',
     detail: 'Push software from the domain controller with remoting and silent installers.',
-    visual: <OverviewPicture src="/img/lab-log/remoting.jpg" alt="PowerShell remoting lab" />,
+    visual: (
+      <OverviewPicture
+        src="/img/lab-log/labs-powershell-admin-light.png"
+        srcDark="/img/lab-log/labs-powershell-admin-dark.png"
+        alt="PowerShell System Health Checks GUI and WinRM fan-out"
+      />
+    ),
   },
 ];
 
@@ -59,7 +71,13 @@ const SCRIPTS: OverviewItem[] = [
     href: `${BASE}/powershell-basic`,
     headline: 'AD Admin Script (Basic)',
     detail: 'A switch-case menu that creates users and groups and installs server roles.',
-    visual: <NameplateCover name="scripts" label="basic AD admin" />,
+    visual: (
+      <OverviewPicture
+        src="/img/lab-log/labs-powershell-scripts-light.png"
+        srcDark="/img/lab-log/labs-powershell-scripts-dark.png"
+        alt="PowerShell switch-case rotary function selector"
+      />
+    ),
   },
   {
     label: 'PowerShell',

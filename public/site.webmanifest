@@ -1,6 +1,11 @@
 {
   "name": "Rajkumar Neupane",
   "short_name": "RN",
+  "description": "CCNA-certified networking graduate in Toronto, Ontario. Cisco, MikroTik, and Proxmox home lab guides, hardware QC diagnostics, and open-source tools.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "lang": "en-CA",
   "icons": [
     {
       "src": "/icon-192x192.png",

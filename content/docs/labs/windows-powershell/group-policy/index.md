@@ -1,5 +1,5 @@
 ---
-title: Group Policy Management & GPO Creation
+title: Group Policy
 description: "Create a Group Policy Object that removes power options for users, link it to an OU, and verify it on a client workstation."
 sidebar:
   label: Group Policy Management

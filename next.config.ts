@@ -31,11 +31,18 @@ const nextConfig: NextConfig = {
     return [
       { source: "/resume", destination: "/", permanent: false },
       { source: "/full", destination: "/", permanent: false },
-      { source: "/blog/marrow", destination: "https://marrowdiagram.vercel.app", permanent: false },
-      { source: "/docs/projects/marrow", destination: "https://marrowdiagram.vercel.app", permanent: false },
+      { source: "/story", destination: "/about", permanent: true },
+      { source: "/blog/marrow", destination: "/docs/projects/marrow", permanent: true },
       { source: "/blog/milewage", destination: "/docs/projects/milewage", permanent: true },
       { source: "/docs/projects/milewage/:path+", destination: "/docs/projects/milewage", permanent: true },
       { source: "/blog/comma", destination: "/docs/projects/comma", permanent: true },
+      { source: "/blog/eve-ng-setup-in-proxmox", destination: "/docs/labs/homelab-setup/eve-ng-setup-in-proxmox", permanent: true },
+      { source: "/blog/setup-cml-in-proxmox-server", destination: "/docs/labs/homelab-setup/setup-cml-in-proxmox-server", permanent: true },
+      { source: "/blog/how-to-setup-linux-image", destination: "/docs/labs/homelab-setup/how-to-setup-linux-image", permanent: true },
+      { source: "/blog/node-not-starting-in-eve-ng", destination: "/docs/labs/homelab-setup/node-not-starting-in-eve-ng", permanent: true },
+      { source: "/blog/proxmox-problems-and-solutions", destination: "/docs/labs/homelab-setup/proxmox-problems-and-solutions", permanent: true },
+      { source: "/blog/kiosk-mode-in-fedora-server", destination: "/docs/labs/homelab-setup/kiosk-mode-in-fedora-server", permanent: true },
+      { source: "/blog/setting-up-gitlab", destination: "/docs/labs/homelab-setup/setting-up-gitlab", permanent: true },
     ];
   },
   async rewrites() {
@@ -63,9 +70,47 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // /docs/* answers with HTML or Markdown depending on Accept (proxy.ts),
-        // so shared caches must key on it. Set here because Next replaces the
-        // Vary header that middleware puts on page responses.
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
+      {
+        // Prevent *.vercel.app deployment domains from competing with www.rajkumarneupane.com in Google Search.
+        source: "/:path*",
+        has: [{ type: "host", value: ".*\\.vercel\\.app" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
+        // Standalone iframe diagrams and helper HTML files should not rank ahead of their host lab/project pages.
+        source: "/projects/network-map/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+      {
+        source: "/github-profile.html",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
+        // Negotiated routes answer with HTML or Markdown depending on Accept (proxy.ts),
+        // so shared caches must key on Accept.
+        source: "/",
+        headers: [{ key: "Vary", value: "Accept" }],
+      },
+      {
+        source: "/about",
+        headers: [{ key: "Vary", value: "Accept" }],
+      },
+      {
+        source: "/blog",
+        headers: [{ key: "Vary", value: "Accept" }],
+      },
+      {
+        source: "/blog/:path*",
+        headers: [{ key: "Vary", value: "Accept" }],
+      },
+      {
         source: "/docs/:path*",
         headers: [{ key: "Vary", value: "Accept" }],
       },

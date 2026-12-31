@@ -22,20 +22,29 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: abs(page.url),
     lastModified: page.data.lastModified ?? postDate(page.data.date) ?? undefined,
     changeFrequency: 'weekly' as const,
-    priority: 0.7,
+    priority: page.url.startsWith('/docs/projects/') ? 0.85 : 0.75,
   }));
 
   const posts = blog.getPages().map((page) => ({
     url: abs(page.url),
     lastModified: latest(page.data.lastModified, postDate(page.data.date)),
     changeFrequency: 'monthly' as const,
-    priority: 0.6,
+    priority: 0.7,
   }));
 
+  const latestPostDate = posts.reduce<Date | undefined>(
+    (acc, p) => latest(acc, p.lastModified),
+    undefined,
+  );
+  const latestSiteDate = docs.reduce<Date | undefined>(
+    (acc, d) => latest(acc, d.lastModified),
+    latestPostDate,
+  );
+
   return [
-    { url: abs('/'), changeFrequency: 'weekly', priority: 1 },
-    { url: abs('/about'), changeFrequency: 'monthly', priority: 0.9 },
-    { url: abs('/blog'), changeFrequency: 'weekly', priority: 0.8 },
+    { url: abs('/'), lastModified: latestSiteDate, changeFrequency: 'weekly', priority: 1 },
+    { url: abs('/about'), lastModified: latestSiteDate, changeFrequency: 'monthly', priority: 0.9 },
+    { url: abs('/blog'), lastModified: latestPostDate, changeFrequency: 'weekly', priority: 0.85 },
     { url: abs('/gallery'), changeFrequency: 'weekly', priority: 0.8 },
     { url: abs('/contact'), changeFrequency: 'monthly', priority: 0.8 },
     { url: abs('/roadmap'), changeFrequency: 'weekly', priority: 0.8 },

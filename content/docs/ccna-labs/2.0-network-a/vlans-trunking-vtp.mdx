@@ -1,7 +1,7 @@
 ---
 sidebar:
   order: 1
-title: "Lab 2.1: VLANs, Trunking and VTP"
+title: "VLANs, Trunking, and VTP"
 slug: ""
 date: 2026-01-25
 draft: true
@@ -9,7 +9,7 @@ featured: false
 status: planning
 weight: 3
 summary: ""
-description: ""
+description: "Configure VLANs, 802.1Q inter-switch trunks, and VTP propagation across two Cisco 2960 switches."
 cover: ""
 tags: []
 categories: []
@@ -18,10 +18,6 @@ github: ""
 demo: ""
 website: ""
 ---
-## Lab objectives
-
-Configure Virtual LANs to isolate broadcast domains. Configure 802.1Q trunks for inter-switch links. Configure VTP for VLAN management.
-
 ## Configuration steps
 
 1. Connect two Cisco 2960 switches (`SW1` and `SW2`) together using interface `Fa0/24`.
@@ -75,8 +71,4 @@ Configure Virtual LANs to isolate broadcast domains. Configure 802.1Q trunks for
 
 13. Verify network segmentation. Ping `PC2` from `PC0`. Ping `PC1` from `PC0`. Verify that cross-VLAN pings fail.
 14. Misconfigure the trunk as an access port on `SW1`. Verify that VLANs vanish on `SW2`. Restore the trunk configuration.
-15. Change `SW2` to VTP transparent mode. Observe the synchronization failure. Restore the VTP mode to client.
-
-## Conclusion
-
-Save the Packet Tracer file as `Phase3.pkt` for future reference.
+15. Change `SW2` to VTP transparent mode. Observe the synchronization failure, restore the VTP mode to client, and save the topology as `Phase3.pkt`.

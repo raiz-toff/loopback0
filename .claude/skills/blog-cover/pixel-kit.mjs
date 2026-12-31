@@ -15,12 +15,16 @@ export const ROWS = 42;
 /** Cell size in px; COLS * CELL x ROWS * CELL = 1200 x 630. */
 export const CELL = 15;
 
-/** Brand palette (AGENTS.md) plus the two shades the medium needs. */
+/** Brand palette: Pure-Neutral surfaces (2026-12-30) + curated T568B & Marrow hues (legacy `paper`/`cream` kept only for old examples). */
 export const C = {
+  white: "#FFFFFF",
+  dark: "#09090B",
+  ink: "#18181B",
+  inkDark: "#FAFAFA",
+  shade: "#E4E4E7",
+  shadeDark: "#27272A",
   paper: "#E8E4DA",
   cream: "#F1EBDE",
-  ink: "#18181b",
-  shade: "#cfc8b8",
   orange: "#D9711F",
   green: "#2E7D46",
   blue: "#2B5799",
@@ -106,11 +110,13 @@ export function stripe(g, rows = 2) {
 }
 
 /**
- * Serialises a grid as SVG (paper background, one rect per horizontal run).
+ * Serialises a grid as SVG (defaults to Pure-Neutral `#FFFFFF` light background; pass `C.dark` for dark mode).
+ * @param {(string|null)[][]} g
+ * @param {string} [bg=C.white]
  * @returns {string}
  */
-export function toSvg(g) {
-  let out = `<rect width="${COLS}" height="${ROWS}" fill="${C.paper}"/>`;
+export function toSvg(g, bg = C.white) {
+  let out = `<rect width="${COLS}" height="${ROWS}" fill="${bg}"/>`;
   g.forEach((row, y) => {
     for (let x = 0; x < COLS; ) {
       const c = row[x];

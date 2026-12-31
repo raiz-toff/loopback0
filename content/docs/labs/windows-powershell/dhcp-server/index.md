@@ -1,5 +1,5 @@
 ---
-title: DHCP Server Installation & Configuration
+title: DHCP Server
 description: "Install the DHCP Server role on Windows Server, configure a scope with exclusion ranges, and verify leases on a Windows 10 client."
 sidebar:
   label: DHCP Server Installation

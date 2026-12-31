@@ -120,6 +120,22 @@ export default async function Page(props: PageProps<'/docs/[...slug]'>) {
           </CardContent>
         </Card>
       ) : null}
+      {page.data.outcome ? (
+        <Card size="sm" className="not-prose mt-1">
+          <CardContent>
+            <dl className="grid gap-x-6 gap-y-2.5 text-xs/relaxed sm:grid-cols-[auto_1fr]">
+              <dt className="font-mono text-muted-foreground">You end with</dt>
+              <dd className="text-foreground">{page.data.outcome}</dd>
+              {page.data.needs ? (
+                <>
+                  <dt className="font-mono text-muted-foreground">You need</dt>
+                  <dd className="text-foreground">{page.data.needs}</dd>
+                </>
+              ) : null}
+            </dl>
+          </CardContent>
+        </Card>
+      ) : null}
       <hr className="border-border" />
       <DocsBody>
         {page.data.construction ? (

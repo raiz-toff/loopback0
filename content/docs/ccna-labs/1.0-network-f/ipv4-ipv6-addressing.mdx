@@ -2,7 +2,7 @@
 sidebar:
   order: 3
 sticker: emoji//1f530
-title: "Lab 1.3: IPv4 and IPv6 Addressing and Subnetting"
+title: "IPv4 and IPv6 Subnetting"
 slug: ""
 date: 2026-01-25
 draft: true
@@ -10,7 +10,7 @@ featured: false
 weight: 2
 status: planning
 summary: ""
-description: ""
+description: "Configure dual-stack IPv4 and IPv6 LANs on a Cisco 2911 router and divide a /24 network into /25 subnets."
 cover: ""
 tags: []
 categories: []
@@ -19,10 +19,6 @@ github: ""
 demo: ""
 website: ""
 ---
-## Lab objectives
-
-Review IP addressing schemes, subnetting, VLSM, and IPv6 basics. Practice dividing networks into subnets. Configure static IPv6 addresses. Enable IPv6 routing.
-
 ## Configuration steps
 
 1. Add a Cisco 2911 router (`R1`). Add a second Cisco 2960 switch (`Switch2`) with two PCs.
@@ -52,8 +48,4 @@ Review IP addressing schemes, subnetting, VLSM, and IPv6 basics. Practice dividi
     show ipv6 interface brief
     ```
 
-13. Remove the `ipv6 unicast-routing` command from `R1`. Observe the connectivity failure. Reapply the command.
-
-## Conclusion
-
-Save the Packet Tracer file as `Phase2.pkt` for future reference.
+13. Remove the `ipv6 unicast-routing` command from `R1`. Observe the connectivity failure, reapply the command, and save the topology as `Phase2.pkt`.

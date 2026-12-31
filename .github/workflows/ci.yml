@@ -31,7 +31,7 @@ jobs:
         run: npm run images:optimize -- --check
       - run: npm run build
         env:
-          NEXT_PUBLIC_SITE_URL: https://rajkumarneupane.com
+          NEXT_PUBLIC_SITE_URL: https://www.rajkumarneupane.com
       # Performance budgets (lighthouserc.json): CLS, TBT, LCP, page weight.
       - name: Lighthouse CI
         run: npx --yes @lhci/cli@0.15.1 autorun

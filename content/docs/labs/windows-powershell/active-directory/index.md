@@ -1,5 +1,5 @@
 ---
-title: Active Directory Services & User Creation
+title: Active Directory & User Setup
 description: "Install AD DS on Windows Server, promote the server to a domain controller, and add users in a custom OU."
 sidebar:
   label: Active Directory & Users

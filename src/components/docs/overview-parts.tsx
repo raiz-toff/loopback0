@@ -18,34 +18,52 @@ export interface OverviewItem {
 
 export function OverviewPicture({
   src,
+  srcDark,
   alt,
   muted,
   eager,
   lead,
 }: {
   src: string;
+  srcDark?: string;
   alt: string;
   muted?: boolean;
   eager?: boolean;
   lead?: boolean;
 }) {
   const isSvg = src.endsWith('.svg');
+  const isDarkSvg = Boolean(srcDark?.endsWith('.svg'));
   const shouldPreload = Boolean(lead) && !isSvg;
+  const mutedClass = muted ? 'opacity-80 grayscale-[35%]' : '';
   return (
-    <Image
-      src={src}
-      alt={alt}
-      width={1200}
-      height={630}
-      preload={shouldPreload}
-      loading={shouldPreload ? undefined : eager || lead ? 'eager' : undefined}
-      fetchPriority={lead ? 'high' : undefined}
-      sizes="(min-width: 640px) 340px, 86vw"
-      unoptimized={isSvg}
-      className={`aspect-[1200/630] w-full bg-white object-cover ${
-        muted ? 'opacity-80 grayscale-[35%]' : ''
-      }`}
-    />
+    <>
+      <Image
+        src={src}
+        alt={alt}
+        width={1200}
+        height={630}
+        preload={shouldPreload}
+        loading={shouldPreload ? undefined : eager || lead ? 'eager' : undefined}
+        fetchPriority={lead ? 'high' : undefined}
+        sizes="(min-width: 640px) 340px, 86vw"
+        unoptimized={isSvg}
+        className={`aspect-[1200/630] w-full bg-white object-cover ${mutedClass} ${
+          srcDark ? 'dark:hidden' : ''
+        }`}
+      />
+      {srcDark ? (
+        <Image
+          src={srcDark}
+          alt={alt}
+          width={1200}
+          height={630}
+          loading={eager || lead ? 'eager' : undefined}
+          sizes="(min-width: 640px) 340px, 86vw"
+          unoptimized={isDarkSvg}
+          className={`hidden aspect-[1200/630] w-full bg-background object-cover dark:block ${mutedClass}`}
+        />
+      ) : null}
+    </>
   );
 }
 

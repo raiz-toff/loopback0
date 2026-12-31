@@ -1,5 +1,5 @@
 ---
-title: "CDP on Non-Cisco Devices"
+title: "CDP on non-Cisco devices"
 date: 2025-12-14
 description: "Non-Cisco devices and Linux hosts can read CDP frames and send frames that Cisco switches accept. How it works, and why it is a Layer 2 security risk."
 cover: "/blog/covers/cdp-with-multi-vendor-devices.png"
@@ -10,15 +10,12 @@ tags:
 draft: false
 ---
 
-## CDP is Cisco-only by habit, not by design
-
 Cisco Discovery Protocol (CDP) tells a directly connected neighbour a device's platform, software version and IP addressing. Documentation calls it a Cisco-only protocol. That limit comes from which vendors implement it and how networks are run, not from the protocol design.
 
 Any device that can decode Ethernet frames can read CDP advertisements, and that includes a Linux host. It can also send CDP frames that a Cisco device accepts. Little stands in the way: other vendors do not ship native CDP support, and Cisco has some enforcement features of its own.
 
 CDP gives away a lot about the network, so this is a Layer 2 security risk. The usual control is to turn CDP off on untrusted interfaces. I ran CDP and LLDP side by side across vendors in the [multi-vendor lab](/docs/labs/multi-vendor).
 
-### Who can read a CDP frame
 ```mermaid
 flowchart TD
     A["Cisco Switch A<br>(CDP Enabled)"]:::cisco

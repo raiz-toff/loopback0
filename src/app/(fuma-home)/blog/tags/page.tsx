@@ -3,10 +3,26 @@ import { getPosts, getTags } from '@/lib/blog-posts';
 import { BlogBackLink, BlogDescription, BlogHeader, BlogTagCards, BlogTitle } from '@/components/blog';
 import SiteFooter from '@/components/site-footer';
 import { SignalDivider, SignalRail } from '@/components/ui/signal-rail';
+import { siteOpenGraph, siteTwitter } from '@/lib/site-metadata';
+
+const description = 'Browse blog posts by topic across networking, Cisco CCNA, Linux, Proxmox, and hardware.';
 
 export const metadata: Metadata = {
   title: 'Blog tags',
-  description: 'Every tag used across the blog.',
+  description,
+  alternates: { canonical: '/blog/tags' },
+  robots: { index: false, follow: true },
+  openGraph: {
+    ...siteOpenGraph,
+    title: 'Blog tags · Rajkumar Neupane',
+    description,
+    url: '/blog/tags',
+  },
+  twitter: {
+    ...siteTwitter,
+    title: 'Blog tags · Rajkumar Neupane',
+    description,
+  },
 };
 
 export default function TagsPage() {

@@ -2,14 +2,14 @@
 sidebar:
   order: 2
 sticker: emoji//1f530
-title: "Lab 4.2: DHCP, DNS, SNMP and NTP"
+title: "DHCP, DNS, SNMP, and NTP"
 slug: ""
 date: 2026-01-25
 draft: true
 featured: false
 status: planning
 summary: ""
-description: ""
+description: "Configure IOS DHCP pools, DNS resolution, NTP time sync, read-only SNMP, and external Syslog logging."
 cover: ""
 tags: []
 categories: []
@@ -19,10 +19,6 @@ demo: ""
 website: ""
 weight: 10
 ---
-## Lab objectives
-
-Configure essential network services. Configure DHCP for automated IP assignment. Configure DNS for name resolution. Configure NTP for time synchronization. Configure SNMP and Syslog for monitoring.
-
 ## Configuration steps
 
 1. Configure DHCP pools on `R1`.
@@ -73,9 +69,5 @@ Configure essential network services. Configure DHCP for automated IP assignment
 
 12. Generate a log event using the `reload in 1` command. Verify the logs appear on the server.
 13. Misconfigure the DHCP excluded range. Observe IP assignment failures. Restore the correct range.
-14. Attempt to resolve an unknown DNS hostname. Observe the failure. Correct the hostname typo to fix.
-
-## Conclusion
-
-Save the Packet Tracer file as `Phase10.pkt` for future reference.
+14. Attempt to resolve an unknown DNS hostname, fix the typo, and save the topology as `Phase10.pkt`.
 

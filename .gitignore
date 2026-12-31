@@ -55,8 +55,12 @@ next-env.d.ts
 # public/projects/network-map/ belongs in this repo.
 /tools/
 
-# Personal files kept out of the public repo (resume, email signatures)
+# Personal files kept out of the public repo (resume, email signatures, local blocklists)
 /private/
+
+# Private unredacted Obsidian drafts inside the content vault (never tracked by git)
+/content/private/
+content/**/private-*
 
 # Internal planning notes (kept local, not published)
 /plans/

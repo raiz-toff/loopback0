@@ -2,14 +2,14 @@
 sidebar:
   order: 1
 sticker: emoji//1f530
-title: "Lab 4.1: Access Control Lists and NAT"
+title: "Standard, Extended ACLs, and PAT"
 slug: ""
 date: 2026-01-25
 draft: true
 featured: false
 status: planning
 summary: ""
-description: ""
+description: "Filter inter-VLAN traffic with standard and extended ACLs and configure NAT overload (PAT) on an edge router."
 cover: ""
 tags: []
 categories: []
@@ -19,10 +19,6 @@ demo: ""
 website: ""
 weight: 9
 ---
-## Lab objectives
-
-Filter packets with standard and extended Access Control Lists (ACLs). Translate addresses with NAT and PAT. Configure internal networks to share a public IP address.
-
 ## Configuration steps
 
 1. Configure a standard ACL on `R1` to block traffic from `VLAN 20` to `VLAN 10`.
@@ -72,9 +68,5 @@ Filter packets with standard and extended Access Control Lists (ACLs). Translate
    ```
 
 8. Remove the `permit ip any any` statement from the ACL. Observe all traffic drop. Restore the statement.
-9. Remove the `ip nat inside` command from the internal interface. Observe PAT failures. Reapply the command.
-
-## Conclusion
-
-Save the Packet Tracer file as `Phase9.pkt` for future reference.
+9. Remove the `ip nat inside` command from the internal interface, observe PAT fail, reapply the command, and save the topology as `Phase9.pkt`.
 

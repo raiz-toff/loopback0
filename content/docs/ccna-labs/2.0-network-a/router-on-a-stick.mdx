@@ -1,14 +1,14 @@
 ---
 sidebar:
   order: 2
-title: "Lab 2.2: Inter-VLAN Routing with Router-on-a-Stick"
+title: "Inter-VLAN Routing with Router-on-a-Stick"
 slug: ""
 date: 2026-01-25
 draft: true
 featured: false
 status: planning
 summary: ""
-description: ""
+description: "Configure 802.1Q subinterfaces on a Cisco router to route traffic between VLANs over a single trunk link."
 cover: ""
 tags: []
 categories: []
@@ -18,10 +18,6 @@ demo: ""
 website: ""
 weight: 4
 ---
-## Lab objectives
-
-Enable communication between VLANs using a router. Configure `R1` as a router-on-a-stick. Configure an 802.1Q trunk on one physical link to carry multiple VLANs. Create subinterfaces on `R1` for each VLAN and assign IP gateways.
-
 ## Configuration steps
 
 1. Connect `Gig0/0` on `R1` to `Fa0/23` on `SW1`.
@@ -61,9 +57,5 @@ Enable communication between VLANs using a router. Configure `R1` as a router-on
    ```
 
 9. View the ARP table on each PC. Verify the `R1` subinterface MAC address populates the table.
-10. Troubleshoot ping failures. Verify the allowed VLANs on the trunk. Verify each PC IP and gateway.
-
-## Conclusion
-
-Save the Packet Tracer file as `Phase4.pkt` for future reference.
+10. Troubleshoot ping failures by checking the allowed VLANs on the trunk and each PC gateway, then save the topology as `Phase4.pkt`.
 

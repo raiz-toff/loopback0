@@ -171,30 +171,24 @@ Analyze the request and categorize it into one of four document types. You must 
 - Show the "How" alongside the "What": When discussing creations, do not just list the features. Explain the mechanics of the decision-making process. Why was one framework chosen over another? What was the exact moment the logic finally clicked?
 - No Forced Epiphanies: Do not wrap up sections with forced moral lessons or philosophical takeaways (e.g., "And that's when I learned that persistence always pays off"). End on the resolution of the specific problem or a factual observation.
 
-## Step 2: Blog & Article Structure (Scannable Architecture)
+## Step 2: Titles, Headings, and Long-Form Structure (See `agents/blog-writing.md` & `agents/human-writing.md`)
 
-All blog posts and long-form articles must follow these three structural principles so readers can scan and extract value immediately:
+Before touching any post in `content/blog/`, read `agents/blog-writing.md`. Short blog posts and personal stories (1 line up to ~300 words) use **zero `##` headings**, no bullet padding, and no bold takeaways.
 
-**1. The Scannable Skeleton**
-Headings act as a table of contents. If a user reads only your headings, they should still understand your main argument.
-- **The "Elevator Test":** Ensure `H2` and `H3` subheadings tell a complete, logical story on their own.
-- **Descriptive labeling:** Avoid vague labels like "Getting Started" or "Next Steps." Instead, use specific, factual statements or questions (e.g., "Why This Saves You Time").
-- **Strict hierarchy:** Use a single `H1` for the title, `H2`s for main sections, and `H3`s to break down complex sub-points. This serves both human reader navigation and search engine indexing.
-
-**2. Text Density and Formatting**
-Large blocks of text signal effort to the reader, leading to immediate exits. Content must be broken down visually.
-- **Micro-paragraphs:** Limit paragraphs to 2 to 4 sentences. This maximizes whitespace, which improves both reading speed and comprehension.
-- **Strategic bolding:** Bold the most critical takeaways, data points, or counterintuitive insights to create visual anchor points. Do not bold entire sentences or every other paragraph, as this creates visual chaos.
-- **Frequent lists:** Use bulleted lists for unordered points and numbered lists for sequential steps. Lists distill complex information into a scannable format and make specific promises to the reader.
-
-**3. Structural Delivery**
-Deliver the value immediately, rather than building up to a delayed conclusion.
-- **Match intent immediately:** Address exactly what the reader clicked to find within the introduction.
-- **Visual interruptions:** Use images, data visualizations, blockquotes, or pull quotes to break up long sections. For technical or dense subjects, placing visual elements forces the reader to scroll, which maintains momentum and engagement.
-- **Internal linking:** Embed links to other relevant content on the site. This acts as a highlighter for topics being discussed and keeps users engaged with the domain without disrupting the flow of the primary article.
+- **Plain titles (`title:` frontmatter):** Keep titles to `2` to `7` plain words in sentence case or literal proper nouns. Never use `X: Y` colon-subtitles, YouTube/Medium stat-stack brags, or SEO superlatives (`"Ultimate"`, `"Complete"`, `"Journey"`). Put explanatory detail in `description:`, never after a colon in `title:`. Never put an `# H1` in the body.
+- **Plain `H2`/`H3` labels (300+ word multi-part guides only):** When a long tutorial or reference genuinely needs jump points, write `2` to `5` word literal noun or task labels in sentence case (`Hardware`, `What went wrong`, `Configure the switch`). Never write full-sentence Substack mini-thesis headings (`"Why This Saves You Time"`, `"Reading schematics changed how I troubleshoot"`), gerund openers (`"Understanding X"`), or `"X, not Y"` contrasts.
+- **Readable long-form blocks (300+ word tutorials only):** Keep paragraphs to 2 to 4 sentences, use lists only for genuine steps or prerequisites, place visuals where they prove a step, and link naturally to related `/docs/` or `/blog/` pages.
 
 ## Step 3: Execution Constraints
 
 - **Isolation:** Do not mix standards. A lab guide must not contain conversational blog prose, and a blog must not contain rigid 20-word sentence caps.
 - **No Meta-Commentary:** Do not announce which standard or category you have selected. Immediately output the requested document using the correct formatting.
 - **Tone:** Maintain a purely objective, professional engineering tone across all outputs. Remove filler words, assumptions, and subjective adjectives.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

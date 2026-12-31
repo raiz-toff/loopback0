@@ -79,13 +79,17 @@ Social-media cliches:
 - Manufactured urgency or drama: "my inbox exploded", "everything changed"
 - Adversarial framing that positions the reader as failing or behind
 
-## 5. Heading tells
+## 5. Title and heading tells (frontmatter `title:` and `H2`/`H3`s)
 
-- No colon-subtitle template ("Streamlining Your Workflow: Why Automation Matters"). Write what a searcher would type instead. A colon is fine when doing real work ("Brand A vs Brand B: Which Is Best"), not for `[Gerund Phrase]: [Why/How It Matters]`.
-- No gerund-led headings ("Understanding X", "Exploring Y", "Navigating Z"). Say the thing directly.
-- Never start a title or heading with "Explore", "Experience", "Discover", "Unlock" (or "Premium" / "Expert" on website headings).
-- Avoid perfectly parallel H2 grammar. Vary heading shapes so the table of contents looks natural.
-- Do not stuff the primary keyword into multiple headings.
+Apply these rules to **every** page/post `title:` as well as body `H2`/`H3` subheadings:
+
+- **No colon-subtitle formula (`X: Y`):** Ban `[Tool]: [Tagline]`, `[Gerund Phrase]: [Subtitle]`, and `[Dramatic Hook]: [What Happened]` (e.g., `"GiveItAccess: A Secret Broker for AI Agents"`, `"Passing the CCST Exam: My First Vendor Certification"`, `"Where It All Started: Fixing Dead Motherboards"`). Put the subject in `title:` as one plain phrase (`2` to `7` words, no colon) and put the explanation in `description:`. (Exception: genuine comparison docs like `"OSPF vs EIGRP"` without a colon pitch.)
+- **No stat-stack or clickbait headlines:** Never cram 2 to 3 metrics or counts into a YouTube/Medium headline (`"19 Days, 10 Hours a Day, and 300+ Labs"`, `"12 Times Across 6 Frameworks"`). Leave the numbers inside the prose.
+- **No SEO superlatives or packaging words:** Ban `"Ultimate"`, `"Complete"`, `"Comprehensive"`, `"Definitive"`, `"Quick-Revision"`, `"Deep Dive"`, `"Journey"`, `"Mastering"`, `"Everything You Need to Know"`, `"Explore"`, `"Experience"`, `"Discover"`, `"Unlock"`, `"Premium"`, and `"Expert"`.
+- **No Substack/Medium mini-thesis `H2`s:** Short posts and personal stories under ~300 words need **zero `##` headings**. When a 300+ word piece genuinely needs jump points, use plain `2` to `5` word literal noun or task labels in sentence case (`Hardware`, `What went wrong`, `Two remotes`, `Run the script`). Never write full-sentence emotional or argument headings (`"Prying open my first customer laptop was terrifying"`, `"Why This Saves You Time"`, `"CDP is Cisco-only by habit, not by design"`).
+- **No gerund-led headings:** Cut `"Understanding X"`, `"Exploring Y"`, `"Navigating Z"`. Say the thing directly.
+- **Plain casing:** Use sentence case for blog titles and `H2`/`H3` headings (capitalizing only the first word and real proper nouns/acronyms like `CCNA`, `Proxmox`, `Kathmandu`).
+- **Vary heading shapes:** Avoid perfectly parallel `H2` grammar, and do not stuff the primary keyword into multiple headings.
 
 ## 6. Structural uniformity tells
 
@@ -124,7 +128,7 @@ Run this pass on every deliverable before handoff:
 1. Hard-rule scan: search for em dashes (`—`), double hyphens (`--`), curly quotes (`“”‘’`), chatbot artifacts, and backstage/process chatter (sanitizing, redacting, noindex/robots.txt, deduplicating, or explaining agent cleanup steps to visitors). Find and fix all of them.
 2. Frequency check: if any single watchlist word appears twice, or three different watchlist words appear in one section, rewrite that section.
 3. Structure scan: remove contrastive reframing, negative parallelism, rhetorical-question transitions, and rule-of-three padding.
-4. Shape scan: read only the headings to catch parallel grammar, gerund openers, or colon-subtitle templates. Eyeball section and paragraph lengths so they are not uniform.
+4. Title & heading scan: check frontmatter `title:` AND every `H2`/`H3` against Section 5 — zero `X: Y` colon-subtitles, zero stat-stack clickbait, zero SEO superlatives (`"Ultimate"`, `"Journey"`), zero full-sentence mini-thesis `H2`s (cut `H2`s completely on short posts; keep needed jump points to `2`–`5` literal words in sentence case). Eyeball section and paragraph lengths so they are not uniform.
 5. Endings check: read the last sentence of every section and post on its own. Cut engagement bait or recap conclusions.
 6. Source check: verify every stat, anecdote, and specific claim traces to real data, notes, or user input. Nothing invented.
 7. Read-aloud test: read it in your head as if out loud. If it sounds like a press release or a bot, fix the voice per Section 9.

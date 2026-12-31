@@ -7,14 +7,14 @@ import { Provider } from "@/components/docs/provider";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { author, siteUrl, siteDescription } from "@/lib/shared";
-import { siteOpenGraph, siteTitle } from "@/lib/site-metadata";
+import { siteOpenGraph, siteTitle, siteTwitter } from "@/lib/site-metadata";
 import { BottomNavProvider } from "@/components/bottom-nav/context";
 import ScrollToTop from "@/components/scroll-to-top";
 import DsNavbar from "@/components/ds-navbar";
 import type { CommandDocItem } from "@/components/command-menu";
 import { ResumeLinks } from "@/components/resume-links";
 import { getPosts } from "@/lib/blog-posts";
-import { source } from "@/lib/source";
+import { isOverviewPage, source } from "@/lib/source";
 import "./globals.css";
 
 // Decorative handwritten face: not preloaded, so it doesn't compete with LCP
@@ -37,14 +37,12 @@ export const metadata: Metadata = {
   authors: [{ name: author.name, url: author.url }],
   creator: author.name,
   openGraph: siteOpenGraph,
-  twitter: {
-    card: "summary_large_image",
-    title: siteTitle,
-    description,
-    images: "/social.png",
-  },
+  twitter: siteTwitter,
   alternates: {
-    types: { "application/rss+xml": "/rss.xml" },
+    types: {
+      "application/rss+xml": "/rss.xml",
+      "text/markdown": "/llms.txt",
+    },
   },
   icons: {
     icon: [
@@ -63,7 +61,7 @@ function buildSearchDocs(): CommandDocItem[] {
   const items: CommandDocItem[] = [];
 
   for (const page of source.getPages()) {
-    if (page.path.endsWith("index.mdx")) continue;
+    if (isOverviewPage(page)) continue;
     if (/^\/docs\/(labs|ccna-labs)\//.test(page.url)) {
       const hint = page.url.startsWith("/docs/ccna-labs/") ? "CCNA lab" : "Lab";
       items.push({

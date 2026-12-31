@@ -9,15 +9,29 @@ import SiteFooter from '@/components/site-footer';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SignalDivider, SignalRail } from '@/components/ui/signal-rail';
+import { siteOpenGraph, siteTwitter } from '@/lib/site-metadata';
 
-const description = 'Stories, field notes, and the occasional detour.';
+const subtitle = 'Stories, field notes, and the occasional detour.';
+const seoDescription =
+  'Networking, homelab, and hardware field notes by Rajkumar Neupane: Cisco CCNA, Proxmox, Linux security, and open-source tools.';
 
 export const metadata: Metadata = {
-  title: 'Blog',
-  description: 'Stories, field notes, and the occasional detour — the human side of the lab.',
+  title: 'Networking & Homelab Blog',
+  description: seoDescription,
   alternates: { canonical: '/blog' },
-  openGraph: { title: 'Blog', description, url: '/blog', images: '/og/blog/index' },
-  twitter: { card: 'summary_large_image', title: 'Blog', description, images: '/og/blog/index' },
+  openGraph: {
+    ...siteOpenGraph,
+    title: 'Networking & Homelab Blog · Rajkumar Neupane',
+    description: seoDescription,
+    url: '/blog',
+    images: [{ url: '/og/blog/index', width: 1200, height: 630, alt: 'Blog - Rajkumar Neupane' }],
+  },
+  twitter: {
+    ...siteTwitter,
+    title: 'Networking & Homelab Blog · Rajkumar Neupane',
+    description: seoDescription,
+    images: ['/og/blog/index'],
+  },
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -98,7 +112,7 @@ export default async function BlogIndexPage() {
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h1 className="heading-serif text-3xl text-foreground">Blog</h1>
-                <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>
+                <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>
               </div>
 
               <div className="flex items-center gap-1.5">

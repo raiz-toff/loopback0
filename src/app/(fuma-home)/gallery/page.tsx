@@ -3,13 +3,28 @@ import SiteFooter from "@/components/site-footer";
 import { PhotographerGallery } from "@/components/gallery/photographer-gallery";
 import { SignalDivider, SignalRail } from "@/components/ui/signal-rail";
 import { loadGalleryCatalog } from "@/lib/gallery/drive";
+import { siteOpenGraph, siteTwitter } from "@/lib/site-metadata";
 
 export const revalidate = 60;
 
+const description =
+  "Photographs from ridge trails in the Kathmandu Valley, streets in Toronto, and frames kept along the way.";
+
 export const metadata: Metadata = {
   title: "Gallery",
-  description:
-    "Photographs from ridge trails in the Kathmandu Valley, streets in Toronto, and frames kept along the way.",
+  description,
+  alternates: { canonical: "/gallery" },
+  openGraph: {
+    ...siteOpenGraph,
+    title: "Gallery · Rajkumar Neupane",
+    description,
+    url: "/gallery",
+  },
+  twitter: {
+    ...siteTwitter,
+    title: "Gallery · Rajkumar Neupane",
+    description,
+  },
 };
 
 export default async function GalleryPage() {

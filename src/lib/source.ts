@@ -48,6 +48,18 @@ export function getPageImage(page: (typeof source)['$inferPage']) {
   };
 }
 
+/**
+ * True only for section/series overview pages (an `index.md(x)` file that has child
+ * pages beneath its URL), never for standalone folder-based lab or project pages
+ * like `labs/multi-vendor/index.mdx` or `projects/milewage/index.mdx`.
+ */
+export function isOverviewPage(page: (typeof source)['$inferPage']): boolean {
+  return (
+    /(?:^|\/)index\.mdx?$/.test(page.path) &&
+    source.getPages().some((p) => p.url.startsWith(`${page.url}/`))
+  );
+}
+
 export function getPageMarkdownUrl(page: (typeof source)['$inferPage']) {
   const segments = [...page.slugs, 'content.md'];
 

@@ -15,11 +15,13 @@ export const siteUrl = new URL(
 
 // One sentence used by <meta name="description">, Open Graph and the Person JSON-LD.
 export const siteDescription =
-  'Rajkumar Neupane is a CCNA-certified networking graduate in Toronto. Cisco and MikroTik home lab guides, quality-control hardware diagnostics background, and open-source tools.';
+  'CCNA-certified networking graduate in Toronto, Ontario. Cisco, MikroTik, and Proxmox home lab guides, hardware QC diagnostics, and open-source tools.';
 
 export const author = {
   name: 'Rajkumar Neupane',
-  url: 'https://rajkumarneupane.com',
+  url: siteUrl.origin.startsWith('http://localhost')
+    ? 'https://www.rajkumarneupane.com'
+    : siteUrl.origin,
   linkedin: 'https://www.linkedin.com/in/rjneupane',
 };
 

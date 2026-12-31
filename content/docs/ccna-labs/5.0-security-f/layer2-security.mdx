@@ -2,14 +2,14 @@
 sidebar:
   order: 1
 sticker: emoji//1f530
-title: "Lab 5.1: Layer 2 Security with Port Security, DHCP Snooping and DAI"
+title: "Port Security, DHCP Snooping, and DAI"
 slug: ""
 date: 2026-01-25
 draft: true
 featured: false
 status: planning
 summary: ""
-description: ""
+description: "Configure sticky MAC Port Security, DHCP Snooping, and Dynamic ARP Inspection on a Cisco switch."
 cover: ""
 tags: []
 categories: []
@@ -19,10 +19,6 @@ demo: ""
 website: ""
 weight: 12
 ---
-## Lab objectives
-
-Configure switch security features. Defend against unauthorized devices and ARP spoofing attacks. Configure Port Security, DHCP Snooping, and Dynamic ARP Inspection (DAI).
-
 ## Configuration steps
 
 1. Configure Port Security on an access port on `SW1`. Limit the interface to one sticky MAC address.
@@ -73,9 +69,5 @@ Configure switch security features. Defend against unauthorized devices and ARP 
 
 8. Recover a port disabled by Port Security. Issue the `shutdown` and `no shutdown` commands on the interface.
 9. Send an ARP packet with an IP address not in the DHCP table. Verify that DAI blocks the packet.
-10. Remove the DHCP Snooping trust command from the correct port. Observe the resulting DHCP failures. Reapply the configuration.
-
-## Conclusion
-
-Save the Packet Tracer file as `Phase12.pkt` for future reference.
+10. Remove the DHCP Snooping trust command from the uplink, observe DHCP fail, reapply the command, and save the topology as `Phase12.pkt`.
 

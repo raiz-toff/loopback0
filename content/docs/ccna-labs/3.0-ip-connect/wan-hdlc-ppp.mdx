@@ -2,14 +2,14 @@
 sidebar:
   order: 4
 sticker: emoji//1f530
-title: "Lab 3.4: WAN Links with HDLC and PPP"
+title: "WAN Serial Links with HDLC and PPP"
 slug: ""
 date: 2026-01-25
 draft: true
 featured: false
 status: planning
 summary: ""
-description: ""
+description: "Configure a serial WAN link between two routers, switch encapsulation from HDLC to PPP, and enable CHAP authentication."
 cover: ""
 tags: []
 categories: []
@@ -19,10 +19,6 @@ demo: ""
 website: ""
 weight: 11
 ---
-## Lab objectives
-
-Configure point-to-point WAN links between routers. Compare Cisco HDLC and PPP encapsulations. Configure PPP authentication using CHAP.
-
 ## Configuration steps
 
 1. Connect `Serial0/0` on `R2` to `Serial0/1` on `R3` using a DCE cable.
@@ -79,9 +75,5 @@ Configure point-to-point WAN links between routers. Compare Cisco HDLC and PPP e
 
 10. Verify connectivity. Ping between `R2` and `R3`. Verify routing and interface status.
 11. Enter an incorrect CHAP password on one router. Observe the LCP failure. Correct the password to fix.
-12. Revert the configuration to HDLC. Observe the encapsulation default behavior.
-
-## Conclusion
-
-Save the Packet Tracer file as `Phase11.pkt` for future reference.
+12. Revert the configuration to HDLC, verify the default encapsulation behavior, and save the topology as `Phase11.pkt`.
 

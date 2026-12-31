@@ -14,19 +14,21 @@ Before moving into networking, I learned how to repair dead laptop motherboards 
   <tr>
     <td width="50%" valign="top">
       <strong>from the notebook</strong><br />
-      <sub>plain-English notes &amp; labs · <a href="https://www.rajkumarneupane.com/docs">rajkumarneupane.com/docs</a></sub>
+      <sub>plain-English notes &amp; labs · <a href="https://www.rajkumarneupane.com/docs/labs">rajkumarneupane.com/docs/labs</a></sub>
       <ul>
-        <li><a href="https://www.rajkumarneupane.com/docs">Lab notebook</a> · routing, switching, and server setups tested at home</li>
-        <li><a href="https://www.rajkumarneupane.com/blog/proxmox-problems-and-solutions">Proxmox over laptop Wi-Fi</a> · getting a home server online without Ethernet</li>
+        <li><a href="https://www.rajkumarneupane.com/docs/labs/my-homelab">My homelab</a> · MikroTik, Catalyst 3560-CX, and Proxmox VE</li>
+        <li><a href="https://www.rajkumarneupane.com/docs/labs/homelab-setup/proxmox-problems-and-solutions">Proxmox over laptop Wi-Fi</a> · getting a home server online without Ethernet</li>
         <li><a href="https://www.rajkumarneupane.com/blog/ccna-journey">300+ labs in 19 days</a> · how I studied for and passed the CCNA</li>
         <li><a href="https://www.rajkumarneupane.com/blog/computer-repairing-in-nepal">Board repair in Kathmandu</a> · where I got my start in hardware</li>
       </ul>
     </td>
     <td width="50%" valign="top">
       <strong>things I built</strong><br />
-      <sub>small tools made for real problems</sub>
+      <sub>open-source tools made for real problems</sub>
       <ul>
-        <li><a href="https://github.com/raiz-toff/Comma">Comma</a> · pay tracker for gig workers that keeps all data on your phone</li>
+        <li><a href="https://www.rajkumarneupane.com/docs/projects/marrow">Marrow</a> · YAML network topology compiler to interactive HTML</li>
+        <li><a href="https://www.rajkumarneupane.com/docs/projects/milewage">MileWage</a> · self-hosted Android mileage tracker over Tailscale</li>
+        <li><a href="https://www.rajkumarneupane.com/docs/projects/tunit">tunit</a> · single Go binary for hardware QC and stress tests</li>
       </ul>
     </td>
   </tr>
@@ -48,6 +50,8 @@ Before moving into networking, I learned how to repair dead laptop motherboards 
     &nbsp;·&nbsp;
     <a href="https://www.credly.com/users/rajkumarneupane">credly</a>
     &nbsp;·&nbsp;
-    <a href="https://www.rajkumarneupane.com/about">contact</a>
+    <a href="https://x.com/Raiztoff">x</a>
+    &nbsp;·&nbsp;
+    <a href="https://www.rajkumarneupane.com/contact">contact</a>
   </sub>
 </p>

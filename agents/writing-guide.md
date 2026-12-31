@@ -13,6 +13,7 @@ Rajkumar decided these. Do not change them without asking him.
 | 2026-12-11 | Keep a single writing guide listing cool reusable MDX components so they are easy to remember and drop into future blogs and notes. |
 | 2026-12-30 | `<Mark>` inside `<MarkerText>` defaults to pure-neutral monochrome ink/wash (`--foreground` tokens from [design-system.md](design-system.md)) — omit `color` so annotations match light and dark mode automatically. |
 | 2026-12-25 | Changelogs use the collapsible `<Changelog>` rail (`defaultOpen="latest"`) and are always written in clean, short language: one short, plain line per change with no backstory paragraphs inside entries. |
+| 2026-12-31 | Whenever an AI-generated diagram/graphic or a scrappy-but-working script/tool is shared, place `<SlopTag />` (`image created by AI · you might find it sloppy` or `kind="work"`) right above it. |
 
 ---
 
@@ -119,6 +120,27 @@ Source: `src/components/docs/changelog.tsx`. Draws one `1px` vertical hairline s
 | `defaultOpen` | `<Changelog>` | `"latest"` (default) · `"all"` · `"none"` |
 | `initialVisible` | `<Changelog>` | Number of entries visible before showing an older-updates toggle (optional) |
 | `framed` | `<Changelog>` | Set `true` to wrap the rail in a single hairline card container (optional) |
+
+---
+
+### 6. Honest AI-graphic & scrappy-build disclaimer (`<SlopTag />`)
+
+Source: `src/components/docs/slop-tag.tsx`. Renders a compact `20px` dashed-border pure-neutral monospace tag (`rounded-sm`) right above an AI-made figure or a scrappy-but-stable script/project block.
+
+**Best for:** Flagging AI-generated SVG/image diagrams or quick lab tools honestly so readers know the work is functional even if unpolished.
+
+```mdx
+<SlopTag />
+![Diagram](/blog/example/diagram.svg)
+
+<SlopTag kind="work" />
+```
+
+| Prop | Component | Options / Notes |
+| --- | --- | --- |
+| `kind` | `<SlopTag>` | `"image"` (default: `image created by AI · you might find it sloppy`) · `"work"` (`sloppy but stable · you might find it sloppy`) |
+| `label` | `<SlopTag>` | Optional custom string override |
+| `inline` | `<SlopTag>` | Pass `true` to render inline inside a line instead of as a block row above an image or code fence |
 
 ---
 

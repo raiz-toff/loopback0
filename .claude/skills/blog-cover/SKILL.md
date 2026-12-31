@@ -5,6 +5,8 @@ description: Design the cover image (and link-preview picture) for a blog post o
 
 # blog-cover
 
+> Read [`agents/visual-assets.md`](../../../agents/visual-assets.md) alongside this skill. As of 2026-12-31, all new covers unify on the Dec 30 Pure-Neutral surfaces (`#FFFFFF` light and `#09090B` dark, exported as paired `-light` and `-dark` files when theme-aware), concentric small radii (`7.2px` / `5.76px` / `4.32px`), ISO 128 architectural drafting hierarchy, curated T568B + PersonalDesignSystem focal hues, and the 1-gate visual shootout workflow (pick once at Gate 1, then render `-light` + `-dark`, run 8-point QC, apply directly, and show the dark mode renders).
+
 A cover is one idea about the post, shown so it reads at link-preview size. It is
 not a summary and not a diagram of how the thing works: that belongs in the body.
 
@@ -47,8 +49,9 @@ Supporting files in this folder (not published on the site):
 |---|---|---|
 | How-to or lab whose result shows on a screen (EVE-NG, Proxmox, GitLab, a dashboard) | **Annotated real screenshot**: one crop of the real UI, one handwritten note | Adopted |
 | Hardware, homelab, physical setup, personal story, and a real photo exists | **Real photo**: one subject, cropped tight; dither only if it looks professional | Explore: mock first |
-| A tool or project with its own brand (Marrow, tunit), a concept, or no real visual | **Pixel art** on the 80 x 42 grid (`pixel-kit.mjs`) | Adopted lettering; covers new |
-| An architecture post where the mechanism IS the headline | **Mechanism diagram**: 2 or 3 parts, one link, short labels | Adopted (MileWage), use rarely |
+| A tool or project with its own brand (Marrow, tunit), a concept, or no real visual | **Architectural / schematic SVG** (`agents/visual-assets.md`) or **Pixel art** on the 80 x 42 grid (`pixel-kit.mjs`) | Adopted |
+| Physical object or spatial model that vector cannot draw cleanly | **Matte editorial LLM specimen** (strictly textless, blank unlabeled surfaces; see `agents/visual-assets.md`) | Gate 1 + mock first |
+| An architecture post where the mechanism IS the headline | **Orthographic or axonometric mechanism study**: 2 or 3 parts, strict line-weight hierarchy, 0 to 2 words | Adopted, bespoke per post |
 | Opinion or essay | Type cover | Not designed yet: do not use |
 
 Pick the medium that carries the chosen concept best. Two posts in a row with the same
@@ -64,25 +67,19 @@ medium is fine; two covers with the same composition is not.
 - **New file name for a new cover** (e.g. `marrow-bottle.png`, not the old name):
   the image optimiser caches by URL for 31 days and social sites cache link
   previews by URL, so an overwritten file keeps showing the old image.
-- **One focal point.** If two things compete, delete one.
-- **Colour is hierarchy**: full colour on the hero only; everything else in paper
-  `#E8E4DA`, cream `#F1EBDE`, ink `#18181b` and one shade. The hero's colour comes from
-  the subject: T568B conductors for copper/network posts and the portfolio itself,
-  aqua `#19A9B8` only for Marrow, a real screenshot's own colours for screenshots.
+- **One focal point.** If two things compete, delete one. Never reuse a previous cover's layout or box-cable-box template.
+- **Pure-Neutral ground + curated focal colour**: pair `-light.png` (`#FFFFFF` base, `#18181B` ink, `#E4E4E7` construction lines) and `-dark.png` (`#09090B` base, `#FAFAFA` ink, `#27272A` construction lines) from one parameterized generator (`cover` + `coverDark`). Put full colour on the hero focal mechanism only (`1` to `2` hues max from T568B Conductors or PersonalDesignSystem Ramps, `#19A9B8` aqua only for Marrow, or a real screenshot's own colours). Never use warm paper `#E8E4DA` on new covers, and never use sci-fi neon glows or multi-stop gradients.
 - **One visual language per cover.** Do not mix pixel shapes, vector boxes,
   screenshots and handwriting in one frame. The one allowed mix: a real screenshot or
   photo plus one Caveat note.
-- **At least one brand anchor**: the T568B stripe along the bottom edge, the RN mark,
-  one word in the 5 x 7 block lettering, or a Caveat handwritten note.
-- **Text**: at most one word or a short name. Never the full post title (the page and
-  the link card already show it). Never CLI prompts or commands as decoration.
+- **At least one quiet brand anchor**: a `3px` T568B stripe along the edge, a small corner RN mark,
+  one short token in the 5 x 7 block lettering, or a Caveat handwritten note on a real screenshot.
+- **Text (`0` to `2` words max)**: zero words or at most one short name/token. Never print prompt adjectives (`"Secure"`, `"Fast"`, `"Architecture"`), never bake text in a raster LLM model, never repeat the full post title (the page and the link card already show it), and never use CLI prompts or commands as decoration.
 
 ## 5. Mock, then build
 
-1. Landing pages are mocked first (AGENTS.md): draw all three concepts as thumbnails
-   in `src/app/demo-lab/<slug>-cover/`, each at full width and at 300 px. Delete only
-   your own demo files afterwards (other sessions share `demo-lab`).
-2. The user picks one. Refine only that one.
+1. Never ask the user to choose from text descriptions alone. Render all three concepts as actual visual drafts (`private/visual-proofs/<slug>/`), each at full width (`1200 x 630`) and at `300 px`, and show the rendered images directly so the user picks visually.
+2. Once the user picks one, do **not** pause at a second approval gate: refine paired `-light` and `-dark` outputs, run the 8-point QC audit in `agents/visual-assets.md`, apply them directly to the live pages, and show the dark mode renders in your reply.
 3. Build it:
    - Pixel: write `draw(kit)` in a `.mjs` file and run
      `node .claude/skills/blog-cover/render.mjs <cover.mjs> public/blog/covers/<slug>.png`.
@@ -95,6 +92,6 @@ medium is fine; two covers with the same composition is not.
 
 - Look at the 300 px preview (`render.mjs` writes `<name>.preview.png`). Can you tell
   what the hero is in two seconds?
-- Count the focal points (one) and the hues besides paper and ink (three at most).
+- Count the focal points (one) and the chromatic focal hues besides neutral ground and ink (one to two at most, except literal 8-pin T568B bundles).
 - Ask: could this cover belong to any other site? If yes, it is not done.
 - Run `npm run images:optimize -- --check`.

@@ -1,11 +1,11 @@
 ---
-title: Zero-Touch Campus Network Automation Project Blueprint
+title: Campus Network Automation
 date: 2026-02-13
 draft: true
 featured: false
 status: planning
 summary: ""
-description: ""
+description: "Automate a three-tier campus network topology (VLANs, SVIs, OSPF, STP, and SSH hardening) with Ansible or Python."
 tags: []
 categories: []
 tech_stack:
@@ -43,17 +43,17 @@ Deploy 12 to 16 total devices.
 - Deploy 2 Layer 3 Distribution Switches (Dist1, Dist2).
 
 **Access Layer (4 devices)**
-- Deploy 4 Layer 2 Access Switches (Access1–Access4).
+- Deploy 4 Layer 2 Access Switches (Access1 to Access4).
 
 **Edge / WAN (1 device)**
 - Deploy 1 Edge Router to simulate an ISP link.
 
-**Management / Services (2–3 nodes)**
+**Management / Services (2 to 3 nodes)**
 - Deploy 1 Automation Host (Ansible control node).
 - Deploy 1 Syslog/NTP server.
 - Deploy 1 Test Client VM.
 
-Scale the access switches to 6–8 devices to increase complexity.
+Scale the access switches to 6 to 8 devices to increase complexity.
 
 ---
 
@@ -218,9 +218,9 @@ Organize the directory structure:
 
 ---
 
-## Advanced features
+## Optional checks
 
-Implement these optional features to enhance the project:
+Add these verification checks once the base playbook works:
 
 - Add an idempotency check.
 - Add a rollback mechanism.
@@ -240,9 +240,3 @@ Provide the following project deliverables:
 3. Write a README to explain the architecture.
 4. Provide a before-and-after configuration comparison.
 5. Record a demonstration video.
-
----
-
-## Conclusion
-
-This project covers network design, routing logic, and Infrastructure as Code principles.

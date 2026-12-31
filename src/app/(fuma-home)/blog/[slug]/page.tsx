@@ -6,6 +6,7 @@ import { findPost, getPosts } from '@/lib/blog-posts';
 import { getMDXComponents } from '@/components/docs/mdx';
 import { Lightbox } from '@fumadocs/base-ui/components/image-zoom';
 import { author, siteUrl } from '@/lib/shared';
+import { resolveOgCover, twitterHandle } from '@/lib/site-metadata';
 import { WEBSITE_ID, jsonLd as toJsonLd, personRef } from '@/lib/person-schema';
 import SiteFooter from '@/components/site-footer';
 import { PageComments } from '@/components/comments/page-comments';
@@ -189,7 +190,9 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   if (!page) notFound();
 
   const date = postDate(page.data.date);
-  const image = page.data.cover ?? `/og/blog/${slug}`;
+  const modified = page.data.lastModified && date && page.data.lastModified > date ? page.data.lastModified : date;
+  const image = resolveOgCover(page.data.cover, `/og/blog/${slug}`);
+  const ogImages = [{ url: image, width: 1200, height: 630, alt: page.data.title }];
 
   return {
     title: page.data.title,
@@ -197,19 +200,24 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
     alternates: { canonical: page.url },
     openGraph: {
       type: 'article',
+      locale: 'en_CA',
+      siteName: 'Rajkumar Neupane',
       title: page.data.title,
       description: page.data.description ?? undefined,
       url: page.url,
-      images: image,
+      images: ogImages,
       publishedTime: date?.toISOString(),
+      modifiedTime: modified?.toISOString(),
       authors: [author.url],
       tags: page.data.tags ?? undefined,
     },
     twitter: {
       card: 'summary_large_image',
+      site: twitterHandle,
+      creator: twitterHandle,
       title: page.data.title,
       description: page.data.description ?? undefined,
-      images: image,
+      images: [image],
     },
   };
 }

@@ -99,7 +99,7 @@
                   "markdown": "I took this just {{highlight:1 month before graduating}} from Canadore — juggling final exams and my very first Pearson VUE vendor cert at the same time as a warm-up before the CCNA.\n\nFinished with 18 minutes left on the clock and walked out with a {{circle:982/1000}} (Lifetime credential). Rotating between **Cisco NetAcad**, **Kevin Wallace**, and **Jeremy's IT Lab** made the {{underline:protocol logic and IPv6}} finally click.",
                   "resources": [
                     {
-                      "title": "Passing the CCST Networking Exam: My First Vendor Certification",
+                      "title": "Passing the CCST Networking exam",
                       "href": "/blog/ccst-journey",
                       "type": "blog",
                       "description": "Prep strategy, 982/1000 score, and what my first Pearson VUE visit was like."
@@ -133,14 +133,13 @@
               "markdown": "Well, this was one hell of a sprint. After graduating in 2025, I got caught up in life and kept juggling between learning and forgetting — even Anki didn't save me. Knowing a concept on paper is one thing, but if it's not in {{underline:muscle memory}}, good luck passing the CCNA.\n\nIn Oct–Nov 2025 I took off work for {{highlight:21 days straight, studying 10 hours a day}}. I even kept a retake voucher ready in case I failed — {{circle:never had to touch it}}, passed on the first attempt with a strong score. Valid through Nov 2028.",
               "resources": [
                 {
-                  "title": "My CCNA Sprint: 300+ Labs & Passing on the First Try",
+                  "title": "Passing the CCNA",
                   "href": "/blog/ccna-journey",
                   "type": "blog",
-                  "image": "/blog/covers/ccna-journey.png",
                   "description": "The 21-day sprint, lab strategy, and exam day breakdown."
                 },
                 {
-                  "title": "CCNA Quick-Revision Cheat Sheet",
+                  "title": "CCNA cheat sheet",
                   "href": "/blog/ccna-cheat-sheet",
                   "type": "blog",
                   "image": "/blog/covers/ccna-cheat-sheet.png",
@@ -245,7 +244,7 @@
                   "description": "Step-by-step CDP + LLDP config and verification across vendors."
                 },
                 {
-                  "title": "CDP with Multi-Vendor Devices",
+                  "title": "CDP on non-Cisco devices",
                   "href": "/blog/cdp-with-multi-vendor-devices",
                   "type": "blog",
                   "image": "/blog/covers/cdp-with-multi-vendor-devices.png",
@@ -319,13 +318,14 @@
                       "title": "My Homelab Architecture",
                       "href": "/docs/labs/my-homelab",
                       "type": "lab",
-                      "image": "/img/lab-log/cml.jpg",
+                      "image": "/img/lab-log/labs-my-homelab-light.png",
                       "description": "How the MikroTik, Catalyst 3560-CX, and Proxmox host tie together."
                     },
                     {
-                      "title": "Proxmox Problems and Solutions",
-                      "href": "/blog/proxmox-problems-and-solutions",
-                      "type": "blog",
+                      "title": "Proxmox Wi-Fi Sharing via Linux NAT",
+                      "href": "/docs/labs/homelab-setup/proxmox-problems-and-solutions",
+                      "type": "lab",
+                      "image": "/img/lab-log/homelab-proxmox-nat-light.png",
                       "description": "Real issues I ran into on Proxmox and how I fixed them."
                     }
                   ]
@@ -347,17 +347,24 @@
                   "resources": [
                     {
                       "title": "EVE-NG Setup in Proxmox",
-                      "href": "/blog/eve-ng-setup-in-proxmox",
-                      "type": "blog",
-                      "image": "/blog/covers/eve-ng-setup-in-proxmox.png",
+                      "href": "/docs/labs/homelab-setup/eve-ng-setup-in-proxmox",
+                      "type": "lab",
+                      "image": "/img/lab-log/homelab-eveng-proxmox-light.png",
                       "description": "Deploying EVE-NG inside Proxmox with nested virtualization."
                     },
                     {
                       "title": "How to Setup a Linux Image in EVE-NG",
-                      "href": "/blog/how-to-setup-linux-image",
-                      "type": "blog",
-                      "image": "/blog/covers/how-to-setup-linux-image.png",
+                      "href": "/docs/labs/homelab-setup/how-to-setup-linux-image",
+                      "type": "lab",
+                      "image": "/img/lab-log/homelab-eveng-linux-light.png",
                       "description": "Adding a custom Linux Lite node to EVE-NG via VNC."
+                    },
+                    {
+                      "title": "Fix Cisco IOL Nodes in EVE-NG",
+                      "href": "/docs/labs/homelab-setup/node-not-starting-in-eve-ng",
+                      "type": "lab",
+                      "image": "/img/lab-log/homelab-eveng-iol-light.png",
+                      "description": "Generating the hostname-bound iourc key and fixing EVE-NG permissions."
                     }
                   ]
                 },
@@ -369,9 +376,9 @@
                   "resources": [
                     {
                       "title": "Setup Cisco CML in Proxmox Server",
-                      "href": "/blog/setup-cml-in-proxmox-server",
-                      "type": "blog",
-                      "image": "/blog/covers/setup-cml-in-proxmox-server.png",
+                      "href": "/docs/labs/homelab-setup/setup-cml-in-proxmox-server",
+                      "type": "lab",
+                      "image": "/img/lab-log/homelab-cml-proxmox-light.png",
                       "description": "Step-by-step CML installation and image upload on Proxmox."
                     }
                   ]
@@ -407,9 +414,9 @@
                   "resources": [
                     {
                       "title": "Setting Up GitLab",
-                      "href": "/blog/setting-up-gitlab",
-                      "type": "blog",
-                      "image": "/blog/covers/setting-up-gitlab.png",
+                      "href": "/docs/labs/homelab-setup/setting-up-gitlab",
+                      "type": "lab",
+                      "image": "/img/lab-log/homelab-gitlab-proxmox-light.png",
                       "description": "Deploying a local GitLab instance inside the homelab."
                     }
                   ]
@@ -428,9 +435,9 @@
                   "resources": [
                     {
                       "title": "Kiosk Mode in Fedora Server",
-                      "href": "/blog/kiosk-mode-in-fedora-server",
-                      "type": "blog",
-                      "image": "/blog/covers/kiosk-mode-in-fedora-server.png",
+                      "href": "/docs/labs/homelab-setup/kiosk-mode-in-fedora-server",
+                      "type": "lab",
+                      "image": "/img/lab-log/homelab-fedora-kiosk-light.png",
                       "description": "Configuring a lightweight Fedora Server display kiosk."
                     }
                   ]

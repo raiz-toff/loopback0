@@ -2,14 +2,14 @@
 sidebar:
   order: 1
 sticker: emoji//1f530
-title: "Lab 6.1: Device Management and Automation"
+title: "SSH, SNMP, Syslog, and Netmiko"
 slug: ""
 date: 2026-01-25
 draft: true
 featured: false
 status: planning
 summary: ""
-description: ""
+description: "Configure SSH, SNMP, and Syslog on a Cisco router and query interface state over SSH with a Python Netmiko script."
 cover: ""
 tags: []
 categories: []
@@ -19,10 +19,6 @@ demo: ""
 website: ""
 weight: 13
 ---
-## Lab objectives
-
-Configure secure device management using SSH, SNMP, and syslog logging. Introduce basic network automation with Python scripting.
-
 ## Configuration steps
 
 1. Configure SSH access on `R1`. Set the hostname, domain name, and generate RSA keys. Set a local username and password.
@@ -80,9 +76,5 @@ Configure secure device management using SSH, SNMP, and syslog logging. Introduc
    print(output)
    ```
 
-8. Execute the Python script against a live lab device. Verify the script outputs the interface brief information over SSH.
-
-## Conclusion
-
-Save the Packet Tracer file as `Phase13.pkt` for future reference.
+8. Execute the Python script against a live lab device, verify the interface output over SSH, and save the topology as `Phase13.pkt`.
 

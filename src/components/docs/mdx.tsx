@@ -25,8 +25,10 @@ import { MileWageOverview } from './milewage-overview';
 import { CommaOverview } from './comma-overview';
 import { VlanLabsOverview } from './vlan-labs-overview';
 import { WindowsLabsOverview } from './windows-labs-overview';
+import { HomelabSetupOverview } from './homelab-setup-overview';
 import { HandNote } from './hand-note';
 import { Changelog, ChangelogEntry } from './changelog';
+import { SlopTag } from './slop-tag';
 import { Mark, MarkerText } from '@/components/kokonutui/marker-text';
 
 export function getMDXComponents(components?: MDXComponents) {
@@ -54,9 +56,11 @@ export function getMDXComponents(components?: MDXComponents) {
     CableBadge,
     // Handwritten S Pen notes (see agents/handwritten-notes.md).
     HandNote,
-    // Chronological release & post update rail (PersonalDesignSystem).
+    // Chronological release & post update rail.
     Changelog,
     ChangelogEntry,
+    // Dashed pure-neutral disclaimer tag for AI-made graphics or scrappy builds.
+    SlopTag,
     // Hand-drawn inline text annotations (Kokonut UI) for blogs and notes.
     MarkerText,
     Mark,
@@ -68,6 +72,7 @@ export function getMDXComponents(components?: MDXComponents) {
     CommaOverview,
     VlanLabsOverview,
     WindowsLabsOverview,
+    HomelabSetupOverview,
     ...components,
   } satisfies MDXComponents;
 }

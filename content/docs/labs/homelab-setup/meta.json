@@ -1,0 +1,14 @@
+{
+  "title": "Homelab & VM Setup",
+  "icon": "HardDrive",
+  "pages": [
+    "[Overview](/docs/labs/homelab-setup)",
+    "proxmox-problems-and-solutions",
+    "eve-ng-setup-in-proxmox",
+    "how-to-setup-linux-image",
+    "node-not-starting-in-eve-ng",
+    "setup-cml-in-proxmox-server",
+    "setting-up-gitlab",
+    "kiosk-mode-in-fedora-server"
+  ]
+}

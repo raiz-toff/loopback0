@@ -1,14 +1,14 @@
 ---
 sidebar:
   order: 1
-title: "Lab 3.1: Static Routing on a Multi-Router Network"
+title: "Static Routing Across Multiple Routers"
 slug: ""
 date: 2026-01-25
 draft: true
 featured: false
 status: planning
 summary: ""
-description: ""
+description: "Configure next-hop IPv4 static routes across three Cisco 2911 routers and verify end-to-end forwarding."
 cover: ""
 tags: []
 categories: []
@@ -18,10 +18,6 @@ demo: ""
 website: ""
 weight: 6
 ---
-## Lab objectives
-
-Build a multi-site network using static routes. Review routing table entries. Apply basic routing logic.
-
 ## Configuration steps
 
 1. Add two Cisco 2911 routers (`R2` and `R3`) to the topology. Connect them in series.
@@ -60,9 +56,5 @@ Build a multi-site network using static routes. Review routing table entries. Ap
 
 10. Test network connectivity. Ping `PC4` from a PC in `VLAN 10`.
 11. Run a traceroute from the PC to verify the packet hops.
-12. Simulate a routing error by configuring an incorrect next-hop IP on `R2`. Observe the resulting ping failure. Correct the next-hop IP to restore connectivity.
-
-## Conclusion
-
-Save the Packet Tracer file as `Phase6.pkt` for future reference.
+12. Configure an incorrect next-hop IP on `R2` to observe the ping failure, restore the next-hop IP, and save the topology as `Phase6.pkt`.
 

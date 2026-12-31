@@ -4,6 +4,7 @@ import { getPosts, getTagPosts, getTags } from '@/lib/blog-posts';
 import { BlogBackLink, BlogCards, BlogDescription, BlogHeader, BlogTitle } from '@/components/blog';
 import SiteFooter from '@/components/site-footer';
 import { SignalDivider, SignalRail } from '@/components/ui/signal-rail';
+import { siteOpenGraph, siteTwitter } from '@/lib/site-metadata';
 
 export default async function TagPage(props: { params: Promise<{ tag: string }> }) {
   const { tag } = await props.params;
@@ -32,9 +33,25 @@ export async function generateMetadata(props: { params: Promise<{ tag: string }>
   const { tag } = await props.params;
   const result = getTagPosts(getPosts(), tag);
   if (!result) notFound();
+  const title = `${result.tag.name} posts`;
+  const description = `Articles and field notes tagged ${result.tag.name} by Rajkumar Neupane.`;
+  const url = `/blog/tags/${encodeURIComponent(result.tag.slug)}`;
   return {
-    title: `${result.tag.name} · Blog`,
-    description: `Posts tagged ${result.tag.name}.`,
+    title,
+    description,
+    alternates: { canonical: url },
+    robots: { index: false, follow: true },
+    openGraph: {
+      ...siteOpenGraph,
+      title: `${title} · Rajkumar Neupane`,
+      description,
+      url,
+    },
+    twitter: {
+      ...siteTwitter,
+      title: `${title} · Rajkumar Neupane`,
+      description,
+    },
   };
 }
 

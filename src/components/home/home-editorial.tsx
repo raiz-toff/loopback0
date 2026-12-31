@@ -467,7 +467,7 @@ export function HomeEditorial({
                         href={links.labs}
                         className="font-mono text-[11px] text-muted-foreground underline decoration-border underline-offset-3 hover:text-foreground"
                       >
-                        All {guides} guides →
+                        All {guides} notes →
                       </Link>
                     </CardAction>
                   </CardHeader>
@@ -526,16 +526,7 @@ export function HomeEditorial({
                 >
                   CSTN at Canadore College
                 </BioTrigger>{" "}
-                (certified for{" "}
-                <a
-                  href="https://www.credly.com/badges/af584e8e-7709-4027-9042-183d9a6a4c23/public_url"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="no-underline transition-colors hover:text-foreground hover:underline hover:underline-offset-3"
-                >
-                  CCNA
-                </a>{" "}
-                and{" "}
+                (got{" "}
                 <a
                   href="https://www.credly.com/badges/35041e90-14b2-41e3-8d26-e31f2317213f/public_url"
                   target="_blank"
@@ -543,6 +534,15 @@ export function HomeEditorial({
                   className="no-underline transition-colors hover:text-foreground hover:underline hover:underline-offset-3"
                 >
                   CCST
+                </a>{" "}
+                first, then{" "}
+                <a
+                  href="https://www.credly.com/badges/af584e8e-7709-4027-9042-183d9a6a4c23/public_url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="no-underline transition-colors hover:text-foreground hover:underline hover:underline-offset-3"
+                >
+                  CCNA
                 </a>{" "}
                 after college), worked a stretch in logistics at Nepamed
                 Healthcare, and spent time on board repair in{" "}
@@ -621,21 +621,21 @@ export function HomeEditorial({
                       </p>
                       <div className="flex flex-wrap items-center gap-1.5">
                         <a
-                          href="https://www.credly.com/badges/af584e8e-7709-4027-9042-183d9a6a4c23/public_url"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <Badge variant="outline" className="font-mono">
-                            CCNA (200-301) ↗
-                          </Badge>
-                        </a>
-                        <a
                           href="https://www.credly.com/badges/35041e90-14b2-41e3-8d26-e31f2317213f/public_url"
                           target="_blank"
                           rel="noopener noreferrer"
                         >
                           <Badge variant="outline" className="font-mono">
                             CCST Networking (Lifetime) ↗
+                          </Badge>
+                        </a>
+                        <a
+                          href="https://www.credly.com/badges/af584e8e-7709-4027-9042-183d9a6a4c23/public_url"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Badge variant="outline" className="font-mono">
+                            CCNA (200-301) ↗
                           </Badge>
                         </a>
                       </div>
@@ -649,7 +649,7 @@ export function HomeEditorial({
             <div>
               <p>
                 I use AI daily to analyze, fix, and build tools (mostly pulling
-                what I need from a tutor that yaps too much), including{" "}
+                what I need from a model that yaps too much), including{" "}
                 <BioTrigger
                   id="marrow"
                   activeId={activeCard}
@@ -920,7 +920,7 @@ export function HomeEditorial({
         <EditorialSection
           id="lab-log"
           title="Lab notes"
-          more={{ href: links.labs, label: `All ${guides} guides` }}
+          more={{ href: links.labs, label: `All ${guides} notes` }}
         >
           <ul className="-mx-2 divide-y divide-border/65">
             {labs.slice(0, 4).map((l) => {

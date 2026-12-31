@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Block commits containing private Wi-Fi SSIDs, homelab service IPs, Tailscale
+# addresses, resumes, .env files, or API secrets (see agents/privacy-guard.md).
+node scripts/check-privacy.mjs --staged

@@ -6,21 +6,26 @@ import SiteFooter from "@/components/site-footer";
 import { PublishBottomNav } from "@/components/bottom-nav/context";
 import { SignalDivider, SignalRail } from "@/components/ui/signal-rail";
 import { WEBSITE_ID, jsonLd, personNode } from "@/lib/person-schema";
-import { siteOpenGraph } from "@/lib/site-metadata";
+import { siteOpenGraph, siteTwitter } from "@/lib/site-metadata";
 import { siteUrl } from "@/lib/shared";
 
 const description =
-  "How I got from a chip-level repair bench in Kathmandu to a home lab in Toronto.";
+  "From chip-level motherboard repair in Kathmandu to passing the Cisco CCNA 200-301 and running a Proxmox and MikroTik home lab in Toronto.";
 
 export const metadata: Metadata = {
-  title: "My Story",
+  title: "About Rajkumar Neupane",
   description,
   alternates: { canonical: "/about" },
   openGraph: {
     ...siteOpenGraph,
-    title: "My Story · Rajkumar Neupane",
+    title: "About Rajkumar Neupane",
     description,
     url: "/about",
+  },
+  twitter: {
+    ...siteTwitter,
+    title: "About Rajkumar Neupane",
+    description,
   },
 };
 

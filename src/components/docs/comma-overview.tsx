@@ -55,7 +55,7 @@ const PAGES = [
   { title: 'Architecture', description: 'Two apps, one data model, and the registries for countries and platforms.', href: '/docs/projects/comma/architecture' },
   { title: 'GPS tracking', description: 'The browser tracker, the native tracker, and how both differ from MileWage.', href: '/docs/projects/comma/gps-tracking' },
   { title: 'Sync engine', description: 'Serverless sync over Google Drive, the interop defects it produced, and the audit that followed.', href: '/docs/projects/comma/sync-engine' },
-  { title: 'Decision: retirement of Comma', description: 'Why development stopped and what replaced it.', href: '/docs/projects/comma/decisions/retire-comma' },
+  { title: 'Retiring Comma for MileWage', description: 'Decision record on why development stopped and what replaced it.', href: '/docs/projects/comma/decisions/retire-comma' },
 ];
 
 /** Overview page body for the retired Comma project. Registered as an MDX component. */

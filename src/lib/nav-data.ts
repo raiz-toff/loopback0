@@ -1,4 +1,4 @@
-import { source } from './source';
+import { isOverviewPage, source } from './source';
 import { blog } from './blog';
 import { postDate } from './content-utils';
 import { projects } from '@/data/profile';
@@ -33,11 +33,6 @@ function shortDate(d: Date | null): string | undefined {
 
 type DocPage = ReturnType<typeof source.getPages>[number];
 
-function isIndexPage(page: DocPage): boolean {
-  const path = (page as unknown as { path?: string }).path ?? '';
-  return /(^|\/)index\.mdx?$/.test(path);
-}
-
 export function getNavGroups(): NavGroup[] {
   // Docs: the three top-level sections, plus the most recently dated labs.
   const sections: NavLink[] = ['labs', 'ccna-labs', 'projects']
@@ -47,7 +42,7 @@ export function getNavGroups(): NavGroup[] {
 
   const recentLabs: NavLink[] = source
     .getPages()
-    .filter((p) => (p.slugs[0] === 'labs' || p.slugs[0] === 'ccna-labs') && !isIndexPage(p))
+    .filter((p) => (p.slugs[0] === 'labs' || p.slugs[0] === 'ccna-labs') && !isOverviewPage(p))
     .map((p) => ({ page: p, date: postDate(p.data.date) }))
     .filter((x): x is { page: DocPage; date: Date } => x.date !== null)
     .sort((a, b) => b.date.getTime() - a.date.getTime())
@@ -66,7 +61,7 @@ export function getNavGroups(): NavGroup[] {
   const projectLinks: NavLink[] = projects
     .map((p) => ({
       title: p.name,
-      href: p.docs ?? p.source ?? '/docs/projects',
+      href: p.page ?? p.docs ?? p.source ?? '/docs/projects',
       description: p.description,
       meta: p.stack,
     }))

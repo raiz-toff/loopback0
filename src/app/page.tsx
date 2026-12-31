@@ -12,7 +12,7 @@ import { labLog, projects } from "@/data/profile";
 import { getPostsWithMinutes } from "@/lib/blog-posts";
 import { jsonLd, personNode, websiteNode } from "@/lib/person-schema";
 import { siteOpenGraph } from "@/lib/site-metadata";
-import { source } from "@/lib/source";
+import { isOverviewPage, source } from "@/lib/source";
 
 // Person + WebSite for the front page, from the shared entity in
 // lib/person-schema.ts (no jobTitle there, on purpose: see that file).
@@ -62,7 +62,7 @@ function labGuideCount() {
     .filter(
       (p) =>
         /^\/docs\/(labs|ccna-labs)\//.test(p.url) &&
-        !p.path.endsWith("index.mdx")
+        !isOverviewPage(p)
     ).length;
 }
 

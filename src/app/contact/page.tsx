@@ -3,11 +3,11 @@ import SiteFooter from "@/components/site-footer";
 import { PublishBottomNav } from "@/components/bottom-nav/context";
 import { CobePostcard } from "@/components/postcard/cobe-postcard";
 import { SignalDivider, SignalRail } from "@/components/ui/signal-rail";
-import { siteOpenGraph } from "@/lib/site-metadata";
+import { siteOpenGraph, siteTwitter } from "@/lib/site-metadata";
 import { ContactDirectActions } from "./contact-direct-actions";
 
 const description =
-  "Just say hi. Please don't forget to give me your email or social handle if you want me to reach back.";
+  "Reach Rajkumar Neupane in Toronto, Ontario by postcard, email, LinkedIn, or GitHub for networking, NOC, and infrastructure roles.";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -18,6 +18,11 @@ export const metadata: Metadata = {
     title: "Contact · Rajkumar Neupane",
     description,
     url: "/contact",
+  },
+  twitter: {
+    ...siteTwitter,
+    title: "Contact · Rajkumar Neupane",
+    description,
   },
 };
 

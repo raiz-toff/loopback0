@@ -71,13 +71,13 @@ Learn these terms before you start Phase 1:
 
 ## Phase 1: Create the Lab VM and DNS Records
 
-Your phones sit on VLAN 20 when they connect to `BlackmagicEdge` Wi-Fi. The Cisco Catalyst 3560-CX routes VLAN 20 traffic to VLAN 30, where AdGuard Home (`10.10.30.53`) and Nginx Proxy Manager (`10.10.30.50`) run. Rewrites for `*.lan` point to Nginx Proxy Manager by default. You must add an explicit rewrite from `mail.lan` to `10.10.30.130` so IMAPS and SMTPS reach Stalwart directly. Complete these steps in order:
+Your phones sit on VLAN 20 when they connect to `Lab-WiFi` Wi-Fi. The Cisco Catalyst 3560-CX routes VLAN 20 traffic to VLAN 30, where AdGuard Home (`192.168.30.53`) and Nginx Proxy Manager (`192.168.30.50`) run. Rewrites for `*.lan` point to Nginx Proxy Manager by default. You must add an explicit rewrite from `mail.lan` to `192.168.30.130` so IMAPS and SMTPS reach Stalwart directly. Complete these steps in order:
 
-1. Run `ping -c 2 10.10.30.130` on your laptop to make sure that `10.10.30.130` is free.
-2. If `10.10.30.130` replies, pick a free static IP address on VLAN 30 and use it in later steps.
-3. Open Proxmox at `https://10.10.10.10:8006` and create `VM 120` named `mdm-lab`.
+1. Run `ping -c 2 192.168.30.130` on your laptop to make sure that `192.168.30.130` is free.
+2. If `192.168.30.130` replies, pick a free static IP address on VLAN 30 and use it in later steps.
+3. Open Proxmox at `https://192.168.10.10:8006` and create `VM 120` named `mdm-lab`.
 4. Assign 2 vCPUs, 4 GB RAM, a 25 GB disk, and bridge `vmbr0` with VLAN tag `30` to `VM 120`.
-5. Install Ubuntu Server 24.04 LTS or Debian 12 on `VM 120`. Set static IP `10.10.30.130/24`, gateway `10.10.30.1`, and DNS `10.10.30.53`.
+5. Install Ubuntu Server 24.04 LTS or Debian 12 on `VM 120`. Set static IP `192.168.30.130/24`, gateway `192.168.30.1`, and DNS `192.168.30.53`.
 6. Connect to `mdm-lab` by SSH and install Docker Engine with the Docker Compose plugin:
 
 ```sh
@@ -89,23 +89,23 @@ newgrp docker
 docker compose version
 ```
 
-7. Open AdGuard Home at `10.10.30.53` and add these five DNS rewrites:
+7. Open AdGuard Home at `192.168.30.53` and add these five DNS rewrites:
 
 ```text
-mail.lan       -> 10.10.30.130
-mail-admin.lan -> 10.10.30.50
-sso.lan        -> 10.10.30.50
-webmail.lan    -> 10.10.30.50
-profiles.lan   -> 10.10.30.50
+mail.lan       -> 192.168.30.130
+mail-admin.lan -> 192.168.30.50
+sso.lan        -> 192.168.30.50
+webmail.lan    -> 192.168.30.50
+profiles.lan   -> 192.168.30.50
 ```
 
-8. Open Nginx Proxy Manager at `10.10.30.50` and add four HTTPS proxy hosts signed by your Homelab Root CA:
+8. Open Nginx Proxy Manager at `192.168.30.50` and add four HTTPS proxy hosts signed by your Homelab Root CA:
 
 ```text
-mail-admin.lan -> http://10.10.30.130:8080
-sso.lan        -> http://10.10.30.130:8081
-webmail.lan    -> http://10.10.30.130:8082
-profiles.lan   -> http://10.10.30.130:8083
+mail-admin.lan -> http://192.168.30.130:8080
+sso.lan        -> http://192.168.30.130:8081
+webmail.lan    -> http://192.168.30.130:8082
+profiles.lan   -> http://192.168.30.130:8083
 ```
 
 9. On the machine that holds your Homelab Root CA key, generate a TLS certificate and private key for `mail.lan`:
@@ -280,14 +280,14 @@ docker logs stalwart | grep -i password
 
 ## Phase 3: Trust the Root CA and Enroll MFA on Both Phones
 
-Phones reject private certificates until you install your Homelab Root CA on each phone. You must download the Root CA certificate over plain HTTP (`http://10.10.30.130:8083/homelab-root-ca.crt`) first because HTTPS on `profiles.lan` fails until the phone trusts the CA. Do not use Chrome on the iPhone for profile downloads because only Safari triggers the iOS profile installer. Complete these steps on your phones and laptop:
+Phones reject private certificates until you install your Homelab Root CA on each phone. You must download the Root CA certificate over plain HTTP (`http://192.168.30.130:8083/homelab-root-ca.crt`) first because HTTPS on `profiles.lan` fails until the phone trusts the CA. Do not use Chrome on the iPhone for profile downloads because only Safari triggers the iOS profile installer. Complete these steps on your phones and laptop:
 
-1. Connect the iPhone and the Android phone to `BlackmagicEdge` Wi-Fi. Both phones will receive AdGuard DNS (`10.10.30.53`).
-2. On the iPhone, open Safari and go to `http://10.10.30.130:8083/homelab-root-ca.crt`.
+1. Connect the iPhone and the Android phone to `Lab-WiFi` Wi-Fi. Both phones will receive AdGuard DNS (`192.168.30.53`).
+2. On the iPhone, open Safari and go to `http://192.168.30.130:8083/homelab-root-ca.crt`.
 3. Tap `Allow` when iOS prompts to download the profile.
 4. Open `Settings > General > VPN & Device Management` on the iPhone, tap the CA profile, and tap `Install`.
 5. Open `Settings > General > About > Certificate Trust Settings` on the iPhone. Turn on `Enable Full Trust for Root Certificates` for your CA.
-6. On the Android phone, open Chrome and download `http://10.10.30.130:8083/homelab-root-ca.crt`.
+6. On the Android phone, open Chrome and download `http://192.168.30.130:8083/homelab-root-ca.crt`.
 7. Open `Settings > Security and privacy > More security settings > Encryption and credentials`. Tap `Install a certificate > CA certificate` and select the file.
 8. Install Microsoft Authenticator or Google Authenticator on both phones.
 9. Open `https://sso.lan` on your laptop and sign in to Keycloak as `admin`. Create a realm named `homelab-corp`.
@@ -377,7 +377,7 @@ In this phase, you set up `bob@lab.lan` manually on Android and configure `alice
 
 ## Phase 5: Enroll Both Phones in Cloud MDM
 
-Because your MikroTik router sits behind double NAT on `BELL679`, inbound connections from Apple or Google servers cannot reach your homelab. A cloud MDM server works behind double NAT because phones open outbound HTTPS and APNs connections to the cloud console. ManageEngine Mobile Device Manager Plus Cloud offers a free tier for up to 25 devices without a credit card. Follow these steps to enroll both phones:
+Because your MikroTik router sits behind double NAT on `ISP-Router`, inbound connections from Apple or Google servers cannot reach your homelab. A cloud MDM server works behind double NAT because phones open outbound HTTPS and APNs connections to the cloud console. ManageEngine Mobile Device Manager Plus Cloud offers a free tier for up to 25 devices without a credit card. Follow these steps to enroll both phones:
 
 1. Before MDM enrollment, open `Settings > General > VPN & Device Management` on the iPhone. Remove `Alice Work Mail Profile`.
 2. Create a free account on ManageEngine Mobile Device Manager Plus Cloud. Select the Free Edition tier for up to 25 devices.
