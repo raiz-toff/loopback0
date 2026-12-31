@@ -18,10 +18,22 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
+  --color-input: var(--input);
   --color-line: var(--line);
+  --color-surface: var(--surface);
   --color-ring: var(--ring);
   --color-link: var(--link);
   --color-led-green: var(--led-green);
@@ -29,40 +41,54 @@
   --color-brand-orange: var(--brand-orange);
   --color-brand-green: var(--brand-green);
 
+  /* Clamp xl / 2xl / 3xl to --radius (0.45rem = 7.2px) so third-party kits like
+     @fumadocs/base-ui can never leak 12px–16px corners onto popovers, panels, or cards. */
+  --radius-3xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-xs: calc(var(--radius) * 0.45);
+
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-heading: var(--font-geist-sans), system-ui, sans-serif;
+  --font-serif: var(--font-geist-serif), Georgia, "Times New Roman", serif;
+  --font-heading: var(--font-geist-serif), Georgia, "Times New Roman", serif;
 
   --default-mono-font-feature-settings: "ss11" 1, "zero" 1, "tnum" 1;
 }
 
+/* ── Single Source of Truth: Pure-Neutral shadcn `base-mira` (0.45rem) ── */
 :root {
+  --radius: 0.45rem;
   --background: oklch(1 0 0);
-  /* white */
-  --foreground: oklch(0.141 0.005 285.823);
-  /* zinc-950 */
-  --muted: oklch(0.967 0.001 286.375);
-  /* zinc-100 */
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  /* zinc-500 */
-  --border: oklch(0.92 0.004 286.32);
-  /* zinc-200 */
-  --line: color-mix(in oklab, var(--border) 64%, var(--background));
-  --ring: oklch(0.705 0.015 286.067);
-  /* zinc-400 */
-  --link: oklch(0.488 0.243 264.376);
-  /* blue-700 */
-  --led-green: oklch(0.627 0.17 149.2);
-  /* readable green on white */
-  --led-amber: oklch(0.666 0.157 66.3);
-  /* readable amber on white */
-  --brand-orange: #D9711F;
-  /* T568B conductor orange */
-  --brand-green: #2E7D46;
-  /* T568B conductor green */
-  --led-teal: oklch(0.6 0.11 195);
-  /* readable teal on white */
-  --selection: oklch(0.141 0.005 285.823);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: color-mix(in oklab, oklch(1 0 0) 88%, transparent);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.145 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.967 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --surface: oklch(0.985 0 0);
+  --line: oklch(0.922 0 0);
+  --guard-stitch: color-mix(in oklab, oklch(0.145 0 0) 10%, transparent);
+  --ring: oklch(0.708 0 0);
+  --link: oklch(0.145 0 0);
+  --led-green: oklch(0.145 0 0);
+  --led-amber: oklch(0.45 0 0);
+  --brand-orange: oklch(0.35 0 0);
+  --brand-green: oklch(0.145 0 0);
+  --led-teal: oklch(0.35 0 0);
+  --selection: oklch(0.145 0 0);
   --selection-foreground: oklch(0.985 0 0);
   --header-height: 3.5rem;
   --expo-out: linear(0 0%, 0.1684 2.66%, 0.3165 5.49%, 0.446 8.52%, 0.5581 11.78%,
@@ -70,10 +96,24 @@
       0.8962 32.68%, 0.9283 38.01%, 0.9529 44.08%, 0.9711 51.14%,
       0.9833 59.06%, 0.9915 68.74%, 1 100%);
 
-  /* ── cover-lab hardware chrome: shared by the /cover candidates so panel
-     plates, ports, and strokes adapt to light/dark instead of staying
-     fixed-dark. Defined once — each alias tracks whichever theme's
-     --muted/--border/--background is currently in scope. ── */
+  /* Fumadocs & fuma-comment aliased directly to Pure-Neutral tokens */
+  --color-fd-background: var(--background);
+  --color-fd-foreground: var(--foreground);
+  --color-fd-card: var(--card);
+  --color-fd-card-foreground: var(--card-foreground);
+  --color-fd-popover: oklch(1 0 0);
+  --color-fd-popover-foreground: var(--foreground);
+  --color-fd-muted: var(--muted);
+  --color-fd-muted-foreground: var(--muted-foreground);
+  --color-fd-secondary: var(--secondary);
+  --color-fd-secondary-foreground: var(--secondary-foreground);
+  --color-fd-border: var(--border);
+  --color-fd-primary: var(--primary);
+  --color-fd-primary-foreground: var(--primary-foreground);
+  --color-fd-accent: var(--accent);
+  --color-fd-accent-foreground: var(--accent-foreground);
+  --color-fd-ring: var(--ring);
+
   --hw-plate: var(--muted);
   --hw-face-1: color-mix(in oklab, var(--hw-plate) 82%, black);
   --hw-face-2: color-mix(in oklab, var(--hw-plate) 91%, black);
@@ -88,32 +128,36 @@
 }
 
 .dark {
-  --background: oklch(0.141 0.005 285.823);
-  /* zinc-950 */
+  --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
-  /* zinc-50 */
-  --muted: oklch(0.274 0.006 286.033);
-  /* zinc-800 */
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  /* zinc-400 */
-  --border: oklch(0.274 0.006 286.033);
-  /* zinc-800 */
-  --ring: oklch(0.552 0.016 285.938);
-  /* zinc-500 */
-  --link: oklch(0.623 0.214 259.815);
-  /* blue-500 */
-  --led-green: oklch(0.792 0.209 151.7);
-  /* green-400 */
-  --led-amber: oklch(0.828 0.156 84.4);
-  /* amber-400 */
-  --brand-orange: #E07D32;
-  /* T568B conductor orange on dark */
-  --brand-green: #4D9E65;
-  /* T568B conductor green on dark */
-  --led-teal: oklch(0.75 0.14 195);
-  /* readable teal on near-black */
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: color-mix(in oklab, oklch(0.205 0 0) 86%, transparent);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.145 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --surface: oklch(0.175 0 0);
+  --line: oklch(1 0 0 / 10%);
+  --guard-stitch: oklch(1 0 0 / 7%);
+  --ring: oklch(0.556 0 0);
+  --link: oklch(0.985 0 0);
+  --led-green: oklch(0.985 0 0);
+  --led-amber: oklch(0.708 0 0);
+  --brand-orange: oklch(0.8 0 0);
+  --brand-green: oklch(0.985 0 0);
+  --led-teal: oklch(0.8 0 0);
   --selection: oklch(0.985 0 0);
-  --selection-foreground: oklch(0.141 0.005 285.823);
+  --selection-foreground: oklch(0.145 0 0);
+
+  --color-fd-popover: oklch(0.205 0 0);
 }
 
 /* ── hairlines: the signature "screen lines", drawn across the content column ── */
@@ -224,6 +268,125 @@
   font-family: var(--font-caveat), cursive;
 }
 
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes gallery-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.gallery-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--muted);
+}
+
+.gallery-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in oklab, var(--foreground) 5%, transparent) 50%,
+    transparent 100%
+  );
+  animation: gallery-shimmer 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-skeleton::after {
+    animation: none;
+  }
+}
+
+@utility heading-serif {
+  font-family: var(--font-geist-serif), Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* ── Signature PCB Signal + Guard Stitch Dual Trace (2026-12-30) ── */
+.signal-guard-rail {
+  position: relative;
+}
+.signal-guard-rail::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 5px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--border), var(--border)),
+    linear-gradient(to bottom, var(--guard-stitch) 0 2px, transparent 2px 6px);
+  background-size: 1px 100%, 1px 6px;
+  background-position: left top, right top;
+  background-repeat: no-repeat, repeat-y;
+}
+.signal-guard-rail::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 5px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--border), var(--border)),
+    linear-gradient(to bottom, var(--guard-stitch) 0 2px, transparent 2px 6px);
+  background-size: 1px 100%, 1px 6px;
+  background-position: right top, left top;
+  background-repeat: no-repeat, repeat-y;
+}
+
+.signal-guard-sep {
+  height: 5px;
+  border: 0;
+  background-image:
+    linear-gradient(var(--border), var(--border)),
+    linear-gradient(to right, var(--guard-stitch) 0 2px, transparent 2px 6px);
+  background-size: 100% 1px, 6px 1px;
+  background-position: left top, left bottom;
+  background-repeat: no-repeat, repeat-x;
+}
+
+.signal-guard-sidebar-seam {
+  position: relative;
+}
+.signal-guard-sidebar-seam::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 5px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--border), var(--border)),
+    linear-gradient(to bottom, var(--guard-stitch) 0 2px, transparent 2px 6px);
+  background-size: 1px 100%, 1px 6px;
+  background-position: right top, left top;
+  background-repeat: no-repeat, repeat-y;
+}
+
 /* ── port LEDs, the one bespoke accent kept from v1 ── */
 .led {
   display: inline-block;
@@ -314,6 +477,55 @@
 }
 
 /* ── dropdown / palette pop-in, one-shot on mount (command menu, share menu) ── */
+@property --top-mask-height {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --bottom-mask-height {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 40px;
+}
+
+@keyframes show-top-mask {
+  to {
+    --top-mask-height: var(--mask-height, 40px);
+  }
+}
+
+@keyframes hide-bottom-mask {
+  to {
+    --bottom-mask-height: 0px;
+  }
+}
+
+@utility scroll-fade-effect-y {
+  --mask-height: 40px;
+  --scroll-buffer: 1.5rem;
+  mask-image:
+    linear-gradient(to top, transparent, black 90%),
+    linear-gradient(to bottom, transparent 0%, black 100%),
+    linear-gradient(black, black);
+  mask-size:
+    100% var(--top-mask-height),
+    100% var(--bottom-mask-height),
+    100% 100%;
+  mask-repeat: no-repeat, no-repeat, no-repeat;
+  mask-position:
+    0 0,
+    0 100%,
+    0 0;
+  mask-composite: exclude;
+  animation-name: show-top-mask, hide-bottom-mask;
+  animation-timeline: scroll(self), scroll(self);
+  animation-range:
+    0 var(--scroll-buffer),
+    calc(100% - var(--scroll-buffer)) 100%;
+  animation-fill-mode: both;
+}
+
 .menu-pop {
   animation: menu-pop 0.15s cubic-bezier(0.2, 0, 0, 1);
 }
@@ -691,48 +903,115 @@
   }
 }
 
-/* ── theme-toggle polygon effect (ncdai/theme-toggle-effect-polygon) ── */
+/* ── RJ45 (8P8C) modular port theme-toggle reveal ──
+   Replaces the generic 45° diagonal polygon wipe with an IEC-proportioned 8P8C
+   RJ45 modular jack aperture (8 parallel top contact pins + 2-stepped retention
+   latch keyway). Switching to dark seats a latch-down port into its detent clip
+   before punching through; switching to light unlatches via the inverted
+   latch-up switch-row orientation (like alternating Catalyst switch ports). */
+:root {
+  --rj45-mask-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cpath fill='%23fff' d='M24 60H52V40A2 2 0 0 1 54 38H60A2 2 0 0 1 62 40V60H70V40A2 2 0 0 1 72 38H78A2 2 0 0 1 80 40V60H88V40A2 2 0 0 1 90 38H96A2 2 0 0 1 98 40V60H106V40A2 2 0 0 1 108 38H114A2 2 0 0 1 116 40V60H124V40A2 2 0 0 1 126 38H132A2 2 0 0 1 134 40V60H142V40A2 2 0 0 1 144 38H150A2 2 0 0 1 152 40V60H160V40A2 2 0 0 1 162 38H168A2 2 0 0 1 170 40V60H178V40A2 2 0 0 1 180 38H186A2 2 0 0 1 188 40V60H216A8 8 0 0 1 224 68V160A8 8 0 0 1 216 168H185A4 4 0 0 0 181 172V183A5 5 0 0 1 176 188H158A4 4 0 0 0 154 192V205A5 5 0 0 1 149 210H91A5 5 0 0 1 86 205V192A4 4 0 0 0 82 188H64A5 5 0 0 1 59 183V172A4 4 0 0 0 55 168H24A8 8 0 0 1 16 160V68A8 8 0 0 1 24 60Z'/%3E%3C/svg%3E");
+  --rj45-mask-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cpath fill='%23fff' transform='rotate(180 120 120)' d='M24 60H52V40A2 2 0 0 1 54 38H60A2 2 0 0 1 62 40V60H70V40A2 2 0 0 1 72 38H78A2 2 0 0 1 80 40V60H88V40A2 2 0 0 1 90 38H96A2 2 0 0 1 98 40V60H106V40A2 2 0 0 1 108 38H114A2 2 0 0 1 116 40V60H124V40A2 2 0 0 1 126 38H132A2 2 0 0 1 134 40V60H142V40A2 2 0 0 1 144 38H150A2 2 0 0 1 152 40V60H160V40A2 2 0 0 1 162 38H168A2 2 0 0 1 170 40V60H178V40A2 2 0 0 1 180 38H186A2 2 0 0 1 188 40V60H216A8 8 0 0 1 224 68V160A8 8 0 0 1 216 168H185A4 4 0 0 0 181 172V183A5 5 0 0 1 176 188H158A4 4 0 0 0 154 192V205A5 5 0 0 1 149 210H91A5 5 0 0 1 86 205V192A4 4 0 0 0 82 188H64A5 5 0 0 1 59 183V172A4 4 0 0 0 55 168H24A8 8 0 0 1 16 160V68A8 8 0 0 1 24 60Z'/%3E%3C/svg%3E");
+}
+
+html[data-theme-switching] * {
+  view-transition-name: none !important;
+}
+
 @layer base {
   ::view-transition-group(root) {
-    animation-duration: 0.7s;
-    animation-timing-function: var(--expo-out);
-  }
-
-  ::view-transition-new(root) {
-    animation-name: reveal-light;
-    animation-fill-mode: both;
+    animation-duration: 0.68s;
   }
 
   ::view-transition-old(root),
   .dark::view-transition-old(root) {
     animation: none;
-    animation-fill-mode: both;
-    z-index: -1;
+    mix-blend-mode: normal;
+    z-index: 1;
+  }
+
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    z-index: 2;
+    -webkit-mask-image: var(--rj45-mask-up);
+    mask-image: var(--rj45-mask-up);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: 50% 50%;
+    mask-position: 50% 50%;
+    animation: rj45-port-unplug 0.68s linear both;
   }
 
   .dark::view-transition-new(root) {
-    animation-name: reveal-dark;
-    animation-fill-mode: both;
+    -webkit-mask-image: var(--rj45-mask-down);
+    mask-image: var(--rj45-mask-down);
+    animation: rj45-port-plug 0.68s linear both;
   }
 }
 
-@keyframes reveal-dark {
-  from {
-    clip-path: polygon(50% -71%, -50% 71%, -50% 71%, 50% -71%);
+@keyframes rj45-port-plug {
+  0% {
+    -webkit-mask-size: 0vmax 0vmax;
+    mask-size: 0vmax 0vmax;
+    -webkit-mask-position: 50% 47%;
+    mask-position: 50% 47%;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  to {
-    clip-path: polygon(50% -71%, -50% 71%, 50% 171%, 171% 50%);
+  26% {
+    -webkit-mask-size: 30vmax 30vmax;
+    mask-size: 30vmax 30vmax;
+    -webkit-mask-position: 50% 50.6%;
+    mask-position: 50% 50.6%;
+    animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+
+  38% {
+    -webkit-mask-size: 34vmax 34vmax;
+    mask-size: 34vmax 34vmax;
+    -webkit-mask-position: 50% 50%;
+    mask-position: 50% 50%;
+    animation-timing-function: cubic-bezier(0.32, 0, 0.15, 1);
+  }
+
+  100% {
+    -webkit-mask-size: 290vmax 290vmax;
+    mask-size: 290vmax 290vmax;
+    -webkit-mask-position: 50% 50%;
+    mask-position: 50% 50%;
   }
 }
 
-@keyframes reveal-light {
-  from {
-    clip-path: polygon(171% 50%, 50% 171%, 50% 171%, 171% 50%);
+@keyframes rj45-port-unplug {
+  0% {
+    -webkit-mask-size: 0vmax 0vmax;
+    mask-size: 0vmax 0vmax;
+    -webkit-mask-position: 50% 53%;
+    mask-position: 50% 53%;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  to {
-    clip-path: polygon(171% 50%, 50% 171%, -50% 71%, 50% -71%);
+  26% {
+    -webkit-mask-size: 30vmax 30vmax;
+    mask-size: 30vmax 30vmax;
+    -webkit-mask-position: 50% 49.4%;
+    mask-position: 50% 49.4%;
+    animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+
+  38% {
+    -webkit-mask-size: 34vmax 34vmax;
+    mask-size: 34vmax 34vmax;
+    -webkit-mask-position: 50% 50%;
+    mask-position: 50% 50%;
+    animation-timing-function: cubic-bezier(0.32, 0, 0.15, 1);
+  }
+
+  100% {
+    -webkit-mask-size: 290vmax 290vmax;
+    mask-size: 290vmax 290vmax;
+    -webkit-mask-position: 50% 50%;
+    mask-position: 50% 50%;
   }
 }
 
@@ -764,6 +1043,8 @@
   ::view-transition-new(root),
   ::view-transition-old(root) {
     animation: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
   }
 }
 
@@ -902,139 +1183,64 @@ a.seg-node:hover {
 }
 
 
-/* ── Design system ────────────────────────────────────────────────────────
-   PersonalDesignSystem (raiz-toff/PersonalDesignSystem v0.2.x) laid over the
-   site. It began as a preview behind ?ds=1; since 2026-11-21 the root layout
-   always sets html[data-ds], so these rules are the site's design. The
-   selector is kept so the layer stays easy to find and to lift out.
-   Step 1: surfaces, text, borders and fonts. Links, accents and decoration
-   come in later steps. */
-html[data-ds] {
-  --font-geist-sans: var(--font-figtree);
-  --font-geist-mono: var(--font-jetbrains-mono);
-  --background: #f8f8f6;
-  --foreground: #09090b;
-  --muted: #efefec;
-  --muted-foreground: #71717a;
-  --border: #e2e2de;
-  --color-fd-background: #f8f8f6;
-  --color-fd-foreground: #09090b;
-  --color-fd-card: #efefec;
-  --color-fd-card-foreground: #09090b;
-  --color-fd-popover: #ffffff;
-  --color-fd-popover-foreground: #09090b;
-  --color-fd-muted: #efefec;
-  --color-fd-muted-foreground: #71717a;
-  --color-fd-secondary: #efefec;
-  --color-fd-secondary-foreground: #09090b;
-  --color-fd-border: #e2e2de;
-}
-html[data-ds].dark {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --muted: #18181b;
-  --muted-foreground: #8e8e98;
-  --border: #27272a;
-  --color-fd-background: #09090b;
-  --color-fd-foreground: #fafafa;
-  --color-fd-card: #18181b;
-  --color-fd-card-foreground: #fafafa;
-  --color-fd-popover: #18181b;
-  --color-fd-popover-foreground: #fafafa;
-  --color-fd-muted: #18181b;
-  --color-fd-muted-foreground: #8e8e98;
-  --color-fd-secondary: #18181b;
-  --color-fd-secondary-foreground: #fafafa;
-  --color-fd-border: #27272a;
+/* ── Locked Mira + Geist Serif + Pure Neutral System (2026-12-30) ── */
+
+/* Geist Serif Regular on H1 + H2 across Docs & Blog prose (H3+ stay Geist Sans) */
+html[data-ds] #nd-page h1,
+html[data-ds] .prose :is(h1, h2) {
+  font-family: var(--font-geist-serif), Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
 }
 
-/* Step 2: signals. Night for links, the primary action and focus; Saffron for
-   selected text; status lights on the Leaf, Saffron and Glacier ramps.
-   fumadocs' "accent" is a hover background, so it maps to the state layer,
-   never to Saffron (DESIGN.md, library adapter rule). */
-html[data-ds] {
-  --link: #0a71b1;
-  --ring: #348dcf;
-  --selection: #fece92;
-  --selection-foreground: #051220;
-  --led-green: #048233;
-  --led-amber: #db8f03;
-  --led-teal: #087988;
-  --color-fd-primary: #0a71b1;
-  --color-fd-primary-foreground: #ffffff;
-  --color-fd-accent: color-mix(in srgb, #09090b 8%, transparent);
-  --color-fd-accent-foreground: #09090b;
-  --color-fd-ring: #348dcf;
-}
-html[data-ds].dark {
-  --link: #58a9e9;
-  --ring: #58a9e9;
-  --selection: #fece92;
-  --selection-foreground: #051220;
-  --led-green: #4cbc64;
-  --led-amber: #f2af54;
-  --led-teal: #4eb2c2;
-  --color-fd-primary: #58a9e9;
-  --color-fd-primary-foreground: #001324;
-  --color-fd-accent: color-mix(in srgb, #fafafa 8%, transparent);
-  --color-fd-accent-foreground: #fafafa;
-  --color-fd-ring: #58a9e9;
-}
-
-/* Step 2: links in running text are underlined in Night (DESIGN.md, links). */
+/* Pure-neutral prose links: crisp foreground ink + subtle underline turning solid on hover */
 html[data-ds] .prose a:not([data-link-button], [class*="not-prose"], [class*="not-prose"] *, .not-content *):not(:is(h1, h2, h3, h4, h5, h6) a) {
-  color: var(--link);
+  color: var(--foreground);
   text-decoration-line: underline;
-  text-decoration-color: currentColor;
+  text-decoration-color: color-mix(in oklab, var(--muted-foreground) 65%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease;
+}
+html[data-ds] .prose a:not([data-link-button], [class*="not-prose"], [class*="not-prose"] *, .not-content *):not(:is(h1, h2, h3, h4, h5, h6) a):hover {
+  text-decoration-color: var(--foreground);
 }
 
-/* Step 3: decoration out. The conductor stripe goes; the hatching stays. Monospace is for code
-   only, so labels move to Figtree. The navbar mark shows its real colours (the small tile file
-   under 32px) instead of being filled with the primary colour.
-   Owner's choices (2026-11-21), do not remove again: the coloured wire tips on the hatched
-   divider bands stay (his own detail, `stripe-divider` above), and the reading-progress strip
-   keeps the conductor colours. */
+/* Hide decorative conductor stripes except the top ReadingStripe */
 html[data-ds] [data-conductor-stripe]:not(.reading-stripe) {
   display: none;
 }
-html[data-ds] .font-mono:not(pre, pre *, code, code *, kbd, kbd *) {
-  font-family: var(--font-figtree), system-ui, sans-serif;
-  letter-spacing: 0;
-}
+
+/* Keep real T568B colours on the Home navbar mark */
 html[data-ds] a[aria-label="Home"] > span[aria-hidden="true"] {
   background: url(/favicon.svg) center / contain no-repeat !important;
   -webkit-mask-image: none !important;
   mask-image: none !important;
 }
 
-/* Step 4: project pages. Buttons look the same in any library: pill shape,
-   weight 700 (DESIGN.md, Components). Secondary buttons are a hairline on the
-   page, not a filled card. */
+/* Compact Mira link buttons on docs/project pages (replaces rounded-full pills) */
 html[data-ds] [data-link-button] {
-  border-radius: 9999px;
-  font-weight: 700;
-  padding-inline: 1.25rem;
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  font-size: 0.75rem;
+  height: 2rem;
+  min-height: 2rem;
+  padding-inline: 0.75rem;
+  text-decoration: none;
 }
 html[data-ds] [data-link-button].border {
   background: transparent;
 }
 
-/* Step 4: the MileWage cover is real app screens (Play Store screenshots from
-   the MileWage repo) instead of the pre-system pixel-art cover. Preview only:
-   the swap happens here, so production keeps the old file until approved. */
+/* MileWage & tunit real covers */
 html[data-ds] img:is([src*="covers/milewage.png"], [src*="covers%2Fmilewage.png"]) {
   content: url(/blog/covers/milewage-app.png);
 }
 html[data-ds].dark img:is([src*="covers/milewage.png"], [src*="covers%2Fmilewage.png"]) {
   content: url(/blog/covers/milewage-app-dark.png);
 }
-
-/* Step 4: the tunit cover is a Plotter drawing (one binary, four tests) in the
-   system's ink with one Saffron part, instead of the pre-system pixel nameplate. */
 html[data-ds] [data-nameplate="tunit"] {
-  background: #f8f8f6 url(/blog/covers/tunit-plotter.png) center / cover no-repeat !important;
+  background: #ffffff url(/blog/covers/tunit-plotter.png) center / cover no-repeat !important;
 }
 html[data-ds].dark [data-nameplate="tunit"] {
   background: #09090b url(/blog/covers/tunit-plotter-dark.png) center / cover no-repeat !important;
@@ -1043,10 +1249,7 @@ html[data-ds] [data-nameplate="tunit"] > * {
   visibility: hidden;
 }
 
-/* Step 5a: one streamlined navbar (dev preview). Four plain links, search and
-   theme on every page; on phones the links move to a bottom tab bar. No
-   dropdowns, nothing hover-only, every target at least 44px. It replaces the
-   home header, the fumadocs header, the docs RN pill and the old phone bar. */
+/* Translucent frosted Mira top navbar + Signal & Guard Stitch rail on centered pages */
 .ds-nav { display: none; }
 html[data-ds] .ds-top {
   display: block;
@@ -1054,7 +1257,9 @@ html[data-ds] .ds-top {
   top: 0;
   z-index: 60;
   height: 56px;
-  background: var(--background);
+  background-color: color-mix(in oklab, var(--background) 82%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
 html[data-ds] { --fd-banner-height: 56px; }
@@ -1066,19 +1271,48 @@ html[data-ds] .ds-top-inner {
   --bar-edge: 12px;
   padding: 0;
 }
-/* Contain the top bar inside the centered 48rem (md:max-w-3xl) rail with matching side
-   hairlines on rail pages (home, full, about). Docs and blog pages stay full-width. */
-html[data-ds] body:not(:has(#nd-sidebar)):not(:has([data-fd-zone])) .ds-top {
+/* Every non-sidebar centered page (Home, Blog, Blog post, Story, Contact) gets the exact
+   48rem (max-w-3xl) Signal + Guard Stitch side rails inside the top bar (0px shift across pages). */
+html[data-ds] body:not(:has(#nd-sidebar)) .ds-top {
   padding-inline: 0.5rem;
 }
-html[data-ds] body:not(:has(#nd-sidebar)):not(:has([data-fd-zone])) .ds-top-inner {
+html[data-ds] body:not(:has(#nd-sidebar)) .ds-top-inner {
+  position: relative;
   width: 100%;
   max-width: 48rem;
   margin-inline: auto;
-  border-inline: 1px solid var(--line);
+  border-inline: 0;
 }
-/* The insets live on the items, not the bar, so the grid's side columns stay equal and the
-   links stay truly centred. */
+html[data-ds] body:not(:has(#nd-sidebar)) .ds-top-inner::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 5px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--border), var(--border)),
+    linear-gradient(to bottom, var(--guard-stitch) 0 2px, transparent 2px 6px);
+  background-size: 1px 100%, 1px 6px;
+  background-position: left top, right top;
+  background-repeat: no-repeat, repeat-y;
+}
+html[data-ds] body:not(:has(#nd-sidebar)) .ds-top-inner::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 5px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--border), var(--border)),
+    linear-gradient(to bottom, var(--guard-stitch) 0 2px, transparent 2px 6px);
+  background-size: 1px 100%, 1px 6px;
+  background-position: right top, left top;
+  background-repeat: no-repeat, repeat-y;
+}
 html[data-ds] .ds-home { margin-left: max(0px, calc(var(--bar-edge) - 3px)); }
 html[data-ds] .ds-tools { margin-right: max(0px, calc(var(--bar-edge) - 8px)); }
 @media (min-width: 768px) { html[data-ds] .ds-top-inner { --bar-edge: 16px; } }
@@ -1088,7 +1322,7 @@ html[data-ds] .ds-home {
   justify-content: center;
   min-width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
 html[data-ds] .ds-home img { height: 26px; width: auto; }
 html[data-ds] .ds-links { display: none; align-items: center; gap: 2px; margin-left: 8px; }
@@ -1096,32 +1330,25 @@ html[data-ds] .ds-link {
   position: relative;
   display: inline-flex;
   align-items: center;
-  height: 36px;
-  padding: 0 14px;
-  gap: 7px;
-  border-radius: 9999px;
-  font-size: 15px;
+  height: 28px;
+  padding: 0 10px;
+  gap: 6px;
+  border-radius: var(--radius-md);
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--muted-foreground);
   transition: color 150ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms cubic-bezier(0.2, 0, 0, 1);
   -webkit-tap-highlight-color: transparent;
 }
-html[data-ds] .ds-link:active { background: color-mix(in srgb, var(--foreground) 10%, transparent); }
-html[data-ds] .ds-link[aria-current="page"] { color: var(--foreground); }
-/* The pill (and its focus ring) is 36px; this keeps the touch target at 44px. */
-html[data-ds] .ds-link::before { content: ""; position: absolute; inset: -4px 0; }
-html[data-ds] .ds-link[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 3px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--link);
+html[data-ds] .ds-link:active { background: var(--muted); }
+html[data-ds] .ds-link[aria-current="page"] {
+  color: var(--foreground);
+  background: var(--muted);
 }
+/* Keep touch target at 44px around the compact 28px Mira pill */
+html[data-ds] .ds-link::before { content: ""; position: absolute; inset: -8px 0; }
 @media (hover: hover) {
-  html[data-ds] .ds-link:hover { color: var(--foreground); background: color-mix(in srgb, var(--foreground) 8%, transparent); }
+  html[data-ds] .ds-link:hover { color: var(--foreground); background: var(--muted); }
 }
 html[data-ds] .ds-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 0; }
 html[data-ds] .ds-home:focus-visible,
@@ -1132,11 +1359,11 @@ html[data-ds] .ds-tools > * { min-height: 44px; min-width: 44px; }
 /* Phone: bottom tabs within thumb reach, clear of the home indicator. */
 html[data-ds] .ds-tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   position: fixed;
   inset: auto 0 0 0;
   z-index: 60;
-  padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+  padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
   background: var(--background);
   border-top: 1px solid var(--border);
 }
@@ -1147,8 +1374,8 @@ html[data-ds] .ds-tab {
   justify-content: center;
   gap: 2px;
   min-height: 56px;
-  border-radius: 12px;
-  font-size: 12px;
+  border-radius: var(--radius-md);
+  font-size: 11.5px;
   font-weight: 500;
   color: var(--muted-foreground);
   -webkit-tap-highlight-color: transparent;
@@ -1216,7 +1443,7 @@ html[data-ds] #nd-subnav a[href="/docs"].rounded-full {
 /* The docs page list on phones: a solid page, not a blurred see-through layer. */
 html[data-ds] div.fixed:has(> div > #nd-sidebar) { background: var(--background); backdrop-filter: none; -webkit-backdrop-filter: none; }
 html[data-ds] .ds-pages { display: none; align-items: center; justify-content: center; color: var(--muted-foreground); }
-html[data-ds] .ds-tools button { min-height: 44px; min-width: 44px; border-radius: 9999px; border-color: transparent; background-color: transparent; box-shadow: none; }
+html[data-ds] .ds-tools button { min-height: 44px; min-width: 44px; border-radius: var(--radius-md); border-color: transparent; background-color: transparent; box-shadow: none; }
 html[data-ds] [data-nav-pill] { display: none !important; }
 
 /* Step 5b: fixes from the phone review. The aurora behind docs and blog pages is a blurred,
@@ -1225,11 +1452,10 @@ html[data-ds] [data-nav-pill] { display: none !important; }
    with its foreground, outline is ink, neither underlined. */
 html[data-ds] body:has([data-fd-zone])::before,
 html[data-ds] body:has([data-fd-zone])::after { display: none; }
-html[data-ds] [data-link-button] { text-decoration: none; min-height: 44px; }
 html[data-ds] [data-link-button]:not(.border) { background: var(--color-fd-primary); color: var(--color-fd-primary-foreground); }
 html[data-ds] [data-link-button].border { color: var(--color-fd-foreground); border-color: var(--color-fd-border); }
 @media (hover: hover) {
-  html[data-ds] [data-link-button]:not(.border):hover { background: color-mix(in srgb, var(--color-fd-primary) 90%, var(--color-fd-foreground)); }
+  html[data-ds] [data-link-button]:not(.border):hover { opacity: 0.86; }
   html[data-ds] [data-link-button].border:hover { background: var(--color-fd-accent); }
 }
 
@@ -1274,10 +1500,8 @@ html:not([data-ds])::view-transition-new(.home-swap) { animation: none; }
 
 /* ── Small details (2026-11-21) ───────────────────────────────────────────── */
 
-/* Reading progress: the conductor stripe pinned to the top, filled by scrolling (pure CSS). */
-/* Starts empty: if the scroll timeline is inactive (a page too short to scroll), it stays empty
-   instead of falling back to a full stripe. */
-.reading-stripe { position: fixed; inset-inline: 0; top: 0; z-index: 70; pointer-events: none; display: none; clip-path: inset(0 100% 0 0); }
+/* Reading progress: the T568B conductor stripe matched to the global container width, filled by scrolling. */
+.reading-stripe { pointer-events: none; display: none; clip-path: inset(0 100% 0 0); }
 @supports (animation-timeline: scroll()) {
   .reading-stripe { display: grid; animation: reading-fill linear both; animation-timeline: scroll(root block); }
 }
@@ -1288,16 +1512,17 @@ html:not([data-ds])::view-transition-new(.home-swap) { animation: none; }
 .copied-note.is-shown { opacity: 1; transform: translate(var(--copied-x), 0) rotate(-4deg); }
 @media (prefers-reduced-motion: reduce) { .copied-note { transition: none; } }
 
-/* Lab steps: the step number is a button that ticks the step off. */
+/* Lab steps: compact Mira 4.3px square step number that ticks the step off in pure neutral. */
 .prose ol.lab-steps { list-style: none; padding-inline-start: 2.25rem; }
 .prose ol.lab-steps > li.lab-step { position: relative; padding-inline-start: 0; }
 .prose ol.lab-steps > li.lab-step::marker { content: none; }
 .lab-step-mark {
   position: absolute; left: -2.25rem; top: 0.1rem;
   display: inline-flex; align-items: center; justify-content: center;
-  width: 1.5rem; height: 1.5rem; border-radius: 9999px;
+  width: 1.5rem; height: 1.5rem; border-radius: var(--radius-sm);
   border: 1px solid var(--color-fd-border); background: var(--color-fd-card);
-  color: var(--color-fd-muted-foreground); font-size: 0.75rem; font-variant-numeric: tabular-nums; line-height: 1;
+  color: var(--color-fd-muted-foreground); font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.75rem; font-variant-numeric: tabular-nums; line-height: 1;
   cursor: pointer; transition: background-color 150ms, color 150ms, border-color 150ms;
 }
 /* A 44px hit area around the 24px mark. */
@@ -1348,44 +1573,40 @@ html[data-ds] pre:focus-visible {
 /* Heading link buttons are invisible until hover; keyboard focus shows them too. */
 html[data-ds] :is(h1, h2, h3, h4, h5, h6) :is(a, button):focus-visible { opacity: 1; }
 
-/* Zen home: sections that read as sections (owner's choice, option B, 2026-11-21). The list was
-   a wall of equal rows; the section titles are heavier, and the hatched bands between sections
-   are taller and drawn darker so each one marks a clear break. */
-html[data-ds] .zen-home {
-  /* The owner's two dials for the bands between sections: the line colour and how strong it is. */
-  --zen-hatch-color: var(--foreground);
-  --zen-hatch-opacity: 15%; /* owner's pick, 2026-11-21: neutral at 15% (he tried 80% and rejected it) */
-}
-html[data-ds] .zen-home [data-slot="panel"][id] > header h2 { font-weight: 600; }
-html[data-ds] .zen-home .stripe-divider { height: 44px; }
-html[data-ds] .zen-home .stripe-divider::before {
-  --pattern-foreground: color-mix(in srgb, var(--zen-hatch-color) var(--zen-hatch-opacity), transparent);
-}
-
-/* Section colour (owner's request, 2026-11-21). Each docs section has its own colour (Labs
-   amber, Projects blue, CCNA Labs cyan; `--section-color` from components/docs/section-theme.tsx).
-   It shows as ONE soft glow in the page's top-left corner. The top bar and the docs layout both
-   paint the same gradient with `background-attachment: fixed`, so it is measured from the
-   screen, not from each box: the glow runs across the two without a seam and fades to nothing
-   before it reaches the sidebar's right edge or the fold. No blur, no hard edge. Desktop only;
-   pages without a section colour get no glow. The old page-wide aurora stays off. */
+/* Prevent any first-paint flash of an open sidebar on /docs/labs and /docs/projects
+   before client layout effect syncs `collapsed = true`. */
 @media (min-width: 768px) {
-  html[data-ds] {
-    --section-glow: radial-gradient(
-      ellipse 440px 420px at 0 0,
-      color-mix(in oklab, var(--section-color, transparent) 15%, transparent) 0%,
-      color-mix(in oklab, var(--section-color, transparent) 9%, transparent) 30%,
-      color-mix(in oklab, var(--section-color, transparent) 4%, transparent) 58%,
-      color-mix(in oklab, var(--section-color, transparent) 1%, transparent) 82%,
-      transparent 100%
-    );
+  [data-docs-sidebar-init="collapsed"] #fd-spacious-layout {
+    --fd-sidebar-col: 0.5rem !important;
+    transition: none !important;
   }
-  /* Painted on the top bar and on the docs layout itself (not on the sidebar box), so the glow
-     also fills the gap between the sidebar and the content card; the card covers the rest. */
-  html[data-ds] .ds-top,
-  html[data-ds] #fd-spacious-layout {
-    background-image: var(--section-glow);
-    background-attachment: fixed;
-    background-repeat: no-repeat;
+  [data-docs-sidebar-init="collapsed"] #nd-sidebar {
+    opacity: 0 !important;
+    pointer-events: none !important;
   }
+}
+/* Fumadocs Spacious layout: no extra Signal + Guard Stitch lines on #nd-sidebar or #nd-page <hr>
+   (Spacious #nd-page-panel already provides its own clean 7.2px inset panel border).
+   Enforce concentric Mira radii across sidebar controls, dropdown menus, and inner items:
+   - Outer popup / panel: --radius-lg (7.2px, via clamped --radius-2xl / --radius-xl)
+   - Sidebar switcher, search bar, nav items, and inner menu rows: --radius-md (5.76px)
+   - Inner tab icon chips (site-tabs.tsx): --radius-sm (4.32px) */
+html[data-ds] #nd-sidebar .rounded-xl,
+html[data-ds] #nd-sidebar :is(a, button).rounded-lg,
+html[data-ds] :is([role="menu"], [data-open], [data-closed]) :is(a, button, [role="menuitem"]).rounded-lg {
+  border-radius: var(--radius-md) !important;
+}
+html[data-ds] #nd-sidebar :is(button, a).h-10 {
+  height: 2.125rem;
+  font-size: 0.8125rem;
+}
+html[data-ds] [role="menu"].rounded-2xl,
+html[data-ds] [data-open].rounded-2xl,
+html[data-ds] [data-closed].rounded-2xl,
+html[data-ds] [role="menu"].rounded-xl,
+html[data-ds] [data-open].rounded-xl,
+html[data-ds] [data-closed].rounded-xl {
+  border-radius: var(--radius-lg) !important;
+  border-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  box-shadow: 0 4px 16px -4px rgb(0 0 0 / 0.12);
 }

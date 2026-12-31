@@ -4,6 +4,8 @@ import { useCallback, useEffect } from "react";
 import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
 import { useClickSound } from "@/hooks/use-click-sound";
+import { haptic } from "@/lib/haptic";
+import { playRj45LatchSound } from "@/lib/soundcn/sound-engine";
 import { DarkSideIcon } from "./icons";
 import Tooltip from "./tooltip";
 
@@ -19,6 +21,7 @@ export default function ThemeToggle() {
 
   const handleClick = useCallback(() => {
     click();
+    haptic([12, 45, 22]);
     // Paint the button press first, then swap the theme. Inline, the view-
     // transition snapshot plus the flushSync re-render blocked the next
     // paint for ~208ms (INP). Run after that paint, they no longer count.
@@ -27,8 +30,20 @@ export default function ThemeToggle() {
     requestAnimationFrame(() => {
       setTimeout(() => {
         const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (reduceMotion || !document.startViewTransition) switchTheme();
-        else document.startViewTransition(switchTheme);
+        if (reduceMotion || !document.startViewTransition) {
+          switchTheme();
+          return;
+        }
+        const root = document.documentElement;
+        root.dataset.themeSwitching = "";
+        const latchTimer = window.setTimeout(() => {
+          playRj45LatchSound();
+        }, 165);
+        const vt = document.startViewTransition(switchTheme);
+        vt.finished.finally(() => {
+          window.clearTimeout(latchTimer);
+          delete root.dataset.themeSwitching;
+        });
       }, 0);
     });
   }, [click, switchTheme]);

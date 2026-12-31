@@ -3,10 +3,12 @@ import { SEED_ROADMAPS } from "./seed";
 import type { RoadmapSeed } from "./schema";
 
 const revalidateTagMock = vi.fn();
+const revalidatePathMock = vi.fn();
 
 vi.mock("next/cache", () => ({
   unstable_cache: <T extends (...args: unknown[]) => unknown>(fn: T) => fn,
   revalidateTag: (...args: unknown[]) => revalidateTagMock(...args),
+  revalidatePath: (...args: unknown[]) => revalidatePathMock(...args),
 }));
 
 const REMOTE_SEED: RoadmapSeed = {
@@ -32,6 +34,7 @@ const REMOTE_SEED: RoadmapSeed = {
 
 beforeEach(() => {
   revalidateTagMock.mockReset();
+  revalidatePathMock.mockReset();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });

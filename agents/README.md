@@ -28,6 +28,7 @@ agents/
 ├── writing-guide.md               reusable MDX components (MarkerText, HandNote, etc.) for blogs and notes
 ├── lab-guides.md                  how to write and edit a lab guide
 ├── handwritten-notes.md           how S Pen notes get from the tablet onto the site
+├── gallery-drive.md               how /gallery loads photos & EXIF from Google Drive without rebuilds
 ├── roadmap-gist.md                how to edit the roadmap.json GitHub Gist without breaking /roadmap
 └── skill-inbox.md                 shared dump log for future notes, references, and skill candidates
 .claude/                           files in Claude's own format
@@ -54,6 +55,7 @@ The files under `.claude/` are plain Markdown. Any agent can read them.
 | Make a network figure | [../.claude/skills/net-figure/SKILL.md](../.claude/skills/net-figure/SKILL.md) |
 | Dump a note, link, rule, or reference to save for later | [skill-inbox.md](skill-inbox.md) and [../.agents/skills/skill-inbox/SKILL.md](../.agents/skills/skill-inbox/SKILL.md) |
 | Edit or sync the `/roadmap` GitHub Gist (`roadmap.json`) | [roadmap-gist.md](roadmap-gist.md) |
+| Configure or update the `/gallery` Google Drive folder & EXIF pipeline | [gallery-drive.md](gallery-drive.md) |
 
 ## How to add a guide
 

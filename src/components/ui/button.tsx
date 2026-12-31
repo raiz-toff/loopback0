@@ -4,34 +4,30 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 
-// shadcn/ui button (Base UI flavour) mapped onto this site's tokens: there is
-// no primary/secondary/destructive scale here, so `default` inverts
-// foreground/background and `destructive` uses the rose palette directly.
-
-const buttonVariants = cva(
-  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+export const buttonVariants = cva(
+  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center border border-transparent bg-clip-padding text-xs/relaxed font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
   {
     variants: {
       variant: {
-        default: "bg-foreground text-background hover:bg-foreground/85",
+        default: "bg-primary text-primary-foreground hover:opacity-85",
         outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
-        secondary: "bg-muted text-foreground hover:bg-muted/70 aria-expanded:bg-muted",
+          "border-border bg-input/15 text-foreground hover:bg-muted dark:bg-input/25",
+        secondary:
+          "bg-secondary text-secondary-foreground hover:opacity-90",
         ghost:
-          "text-muted-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
-        destructive:
-          "bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 focus-visible:ring-rose-500/30 dark:text-rose-400",
-        link: "text-link underline-offset-4 hover:underline",
+          "text-muted-foreground hover:bg-muted hover:text-foreground",
+        link: "text-foreground underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-8 gap-1.5 px-2.5",
-        xs: "h-6 gap-1 rounded-md px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-md px-2.5 text-[0.8rem] [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5",
-        icon: "size-8",
-        "icon-xs": "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-7 rounded-md",
-        "icon-lg": "size-9",
+        default:
+          "h-7 gap-1.5 rounded-md px-2.5 text-xs/relaxed [&_svg:not([class*='size-'])]:size-3.5",
+        xs: "h-5 gap-1 rounded-sm px-2 text-[0.6875rem] [&_svg:not([class*='size-'])]:size-2.5",
+        sm: "h-6 gap-1 rounded-md px-2 text-xs/relaxed [&_svg:not([class*='size-'])]:size-3",
+        lg: "h-8 gap-1.5 rounded-md px-3 text-xs/relaxed [&_svg:not([class*='size-'])]:size-4",
+        icon: "size-7 rounded-md [&_svg:not([class*='size-'])]:size-3.5",
+        "icon-xs": "size-6 rounded-sm [&_svg:not([class*='size-'])]:size-3",
+        "icon-sm": "size-6.5 rounded-md [&_svg:not([class*='size-'])]:size-3.5",
+        "icon-lg": "size-8 rounded-md [&_svg:not([class*='size-'])]:size-4",
       },
     },
     defaultVariants: {
@@ -41,7 +37,7 @@ const buttonVariants = cva(
   }
 );
 
-function Button({
+export function Button({
   className,
   variant = "default",
   size = "default",
@@ -55,5 +51,3 @@ function Button({
     />
   );
 }
-
-export { Button, buttonVariants };

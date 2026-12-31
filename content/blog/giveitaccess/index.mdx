@@ -1,12 +1,14 @@
 ---
 title: "GiveItAccess: A Secret Broker for AI Agents"
-cover: "/blog/covers/giveitaccess.png"
+cover: "/blog/covers/giveitaccess-light.png"
+coverDark: "/blog/covers/giveitaccess-dark.png"
 date: 2026-12-15
-description: "I moved my SSH keys and API tokens to a separate Linux user so AI agents can read immediately while changes wait for my approval."
+description: "I moved my SSH keys and API tokens to a separate system account on Linux and Windows so AI agents can read immediately while changes wait for my approval."
 tags:
   - Python
   - Security
   - Linux
+  - Windows
   - AI Agents
   - Homelab
 categories:
@@ -16,7 +18,7 @@ draft: false
 
 An AI coding agent on your laptop runs as you. It can read your SSH keys, your `.env` files, and your shell history. Writing "ask before restarting nginx" inside a markdown rule file sounds safe until you realize the agent can edit that file too.
 
-[GiveItAccess](https://github.com/raiz-toff/GiveItAccess) solves that with plain Linux permissions instead of prompt instructions. The agent sends a request over a Unix socket to a separate system user (`giveitaccess`). That user owns the secrets, enforces the rules, and runs the command.
+[GiveItAccess](https://github.com/raiz-toff/GiveItAccess) solves that with OS account isolation instead of prompt instructions. On Linux, the agent sends a request over a Unix socket to a separate system user (`giveitaccess`). On Windows, it talks over a Named Pipe to an isolated `NT SERVICE\GiveItAccess` service account. That broker account owns the secrets, enforces the rules, and runs the command.
 
 ## How the split works
 
@@ -57,7 +59,7 @@ If an action needs a token, the broker reads that secret into the environment of
 
 ## Where secrets live
 
-When `systemd-creds` is available on the machine, each secret is encrypted with the host key. Otherwise the broker falls back to plain files inside a `0700` directory with `0600` file permissions owned by the `giveitaccess` user. The desktop window shows which backend is active.
+When `systemd-creds` is available on Linux, each secret is encrypted with the host key. Otherwise the broker falls back to plain files inside a `0700` directory with `0600` file permissions owned by the `giveitaccess` user, and the desktop window shows which backend is active. On Windows, secrets are encrypted with DPAPI (`CryptProtectData`) under the service account and locked inside `C:\ProgramData\GiveItAccess\state` with NTFS ACLs.
 
 Before returning stdout or stderr to the caller, the broker strips out secret values so a noisy error log does not leak the token back to the agent.
 
@@ -71,7 +73,7 @@ You can approve that one call, deny it, or issue a grant for chosen actions on a
 
 ## Try it locally
 
-GiveItAccess is version 0.1, tested on Ubuntu 26.10 with GNOME. Install it with systemd, polkit, and Python 3.11+:
+GiveItAccess is on version 0.2.0 and requires Python 3.11 or later. On Linux (tested on Ubuntu 26.10 with GNOME, systemd, and polkit):
 
 ```bash
 git clone https://github.com/raiz-toff/GiveItAccess.git
@@ -79,7 +81,15 @@ cd GiveItAccess
 sudo ./install.sh
 ```
 
-The installer creates the `giveitaccess` system user, installs the code under `/opt/giveitaccess`, starts the service, and includes two harmless demo actions:
+On Windows, run the installer from an Administrator PowerShell prompt to register the `NT SERVICE\GiveItAccess` service and lock down `C:\ProgramData\GiveItAccess\state`:
+
+```powershell
+git clone https://github.com/raiz-toff/GiveItAccess.git
+cd GiveItAccess
+.\packaging\windows\install.ps1
+```
+
+The Linux installer creates the `giveitaccess` system user, installs the code under `/opt/giveitaccess`, starts the service, and includes two harmless demo actions:
 
 ```bash
 gia status --actions
@@ -87,7 +97,7 @@ gia run demo.uptime
 gia run demo.echo text=hello --reason "first test" --wait 120
 ```
 
-There is also a skill file at `skills/giveitaccess/SKILL.md` that teaches an agent how to call `gia`. The test suite has 22 tests and runs without root, polkit, or network access via `python -m pytest -q`.
+There is also a skill file at `skills/giveitaccess/SKILL.md` that teaches an agent how to call `gia`. The test suite has 31 tests across Linux and Windows broker paths and runs without root, polkit, or network access via `python -m pytest -q`.
 
 ## What it does not stop
 
@@ -100,3 +110,51 @@ A broker is only as tight as the boundary around it. GiveItAccess cannot protect
 - Overly broad action definitions. An `ssh` command with a free-text parameter still hands that text to a remote shell, and a `.*` regex defeats the whole point of `params`.
 
 Read the source and `examples/actions.toml` in [github.com/raiz-toff/GiveItAccess](https://github.com/raiz-toff/GiveItAccess) before wiring it up to real servers.
+
+## Changelog
+
+<Changelog>
+  <ChangelogEntry
+    version="v0.2.0+"
+    date="2026-12-22"
+    title="Native Windows broker"
+    commit="8708a9b"
+    href="https://github.com/raiz-toff/GiveItAccess/commit/8708a9b"
+    tags={["Windows", "DPAPI"]}
+  >
+    - Added Named Pipe transport (`\\.\pipe\giveitaccess`) with DACL and caller SID checks.
+    - Added `install.ps1` to run under `NT SERVICE\GiveItAccess` with locked NTFS ACLs.
+    - Encrypted stored secrets on Windows with DPAPI (`CryptProtectData`).
+    - Added Windows Hello admin prompts cached per caller for 30 minutes (`2fee769`).
+    - Added Windows broker tests (31 tests total, zero third-party packages).
+  </ChangelogEntry>
+
+  <ChangelogEntry
+    version="v0.2.0"
+    date="2026-12-20"
+    title="Plain values, instant wait, and tray icon"
+    commit="64ec705"
+    href="https://github.com/raiz-toff/GiveItAccess/commit/64ec705"
+    tags={["CLI", "GTK 4"]}
+  >
+    - Added `plain` and `labels` in `actions.toml` so non-secret values like `API_USER` stay readable.
+    - Grouped Secrets tab rows by action and blocked names listed in both `secrets` and `plain`.
+    - Replaced 2-second sleep polling with an event-driven `gia wait` socket wake-up.
+    - Added an optional `StatusNotifierItem` top-bar tray icon over D-Bus.
+    - Applied light and dark design-system CSS tokens to the GTK 4 window.
+  </ChangelogEntry>
+
+  <ChangelogEntry
+    version="v0.1.0"
+    date="2026-12-04"
+    title="First Linux release"
+    commit="9e2fee0"
+    href="https://github.com/raiz-toff/GiveItAccess/commit/9e2fee0"
+    tags={["Linux", "Polkit"]}
+  >
+    - Unix socket broker isolated under a dedicated `giveitaccess` Linux user.
+    - Root-owned `/etc/giveitaccess/actions.toml` with regex parameter validation.
+    - Host-key secret encryption via `systemd-creds` with `0600` file fallback.
+    - Polkit approvals, 5-tab GTK 4 + libadwaita window, and `SKILL.md` for agents.
+  </ChangelogEntry>
+</Changelog>

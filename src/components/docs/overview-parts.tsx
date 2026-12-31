@@ -1,43 +1,34 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-
-// Building blocks for overview pages (the main page of a section or project).
-// AGENTS.md requires these pages to be designed components, not MDX prose:
-// each page is one component assembled from the parts below.
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
 
 /** One card in an overview grid. */
 export interface OverviewItem {
-  /** Small label above the headline: a project name or a category. */
   label: string;
-  /** The line a visitor reads first. */
   headline: string;
-  /** One supporting sentence. */
   detail?: string;
-  /** Picture shown at the top of the card, at 1200:630. */
   visual: ReactNode;
-  /** Destination of the whole card. Omit when the card carries `links` instead. */
   href?: string;
-  /** Several destinations, shown as a row at the foot of the card. */
   links?: { label: string; href: string }[];
-  /** Short status tag beside the label, such as "Retired" or "In progress". */
   tag?: string;
-  /** Tones the label down, for items that are no longer active. */
   muted?: boolean;
 }
 
-/**
- * A picture cropped to the card ratio.
- *
- * @param src - Root-absolute image path.
- * @param alt - Text alternative.
- * @param muted - Tones the image down, for retired items.
- * @param eager - Load at once instead of lazily: set it on the first row of a
- *   page's first grid, where the picture is above the fold.
- * @param lead - The page's first picture (its largest paint on a phone): loads at high priority.
- * @returns The image at 1200:630, covering its box.
- */
-export function OverviewPicture({ src, alt, muted, eager, lead }: { src: string; alt: string; muted?: boolean; eager?: boolean; lead?: boolean }) {
+export function OverviewPicture({
+  src,
+  alt,
+  muted,
+  eager,
+  lead,
+}: {
+  src: string;
+  alt: string;
+  muted?: boolean;
+  eager?: boolean;
+  lead?: boolean;
+}) {
   return (
     <Image
       src={src}
@@ -48,39 +39,66 @@ export function OverviewPicture({ src, alt, muted, eager, lead }: { src: string;
       fetchPriority={lead ? 'high' : undefined}
       sizes="(min-width: 640px) 380px, 100vw"
       unoptimized={src.endsWith('.svg')}
-      className={`aspect-[1200/630] w-full bg-white object-cover ${muted ? 'opacity-80 grayscale-[35%]' : ''}`}
+      className={`aspect-[1200/630] w-full bg-white object-cover ${
+        muted ? 'opacity-80 grayscale-[35%]' : ''
+      }`}
     />
   );
 }
 
-/** Section heading inside an overview page. */
+/** Section heading inside an overview page (Geist Serif). */
 export function OverviewHeading({ children }: { children: ReactNode }) {
-  return <h2 className="mt-10 mb-0 text-xl font-semibold tracking-tight text-fd-foreground">{children}</h2>;
+  return (
+    <h2 className="heading-serif mt-10 mb-0 text-2xl text-foreground">
+      {children}
+    </h2>
+  );
 }
 
 function CardBody({ item }: { item: OverviewItem }) {
+  const external = Boolean(item.href?.startsWith('http'));
   return (
     <>
-      <div className="border-b border-fd-border">{item.visual}</div>
-      <div className="flex flex-1 flex-col p-5">
-        <div className={`flex items-center gap-2 text-xs font-semibold ${item.muted ? 'text-fd-muted-foreground' : 'text-fd-primary'}`}>
-          {item.label}
+      <div className="border-b border-border">{item.visual}</div>
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span
+            className={`font-medium ${
+              item.muted ? 'text-muted-foreground' : 'text-foreground'
+            }`}
+          >
+            {item.label}
+            {external ? (
+              <span aria-hidden className="ml-1 text-muted-foreground">
+                ↗
+              </span>
+            ) : null}
+          </span>
           {item.tag ? (
-            <span
-              className={`rounded-full border px-2 py-0.5 font-medium ${
-                item.muted ? 'border-fd-border text-fd-muted-foreground' : 'border-amber-500/50 text-amber-700 dark:text-amber-400'
-              }`}
+            <Badge
+              variant={item.muted ? 'muted' : 'secondary'}
+              className="font-mono"
             >
               {item.tag}
-            </span>
+            </Badge>
           ) : null}
         </div>
-        <h3 className="mt-1.5 text-[1.05rem]/snug font-semibold tracking-tight text-balance text-fd-card-foreground">{item.headline}</h3>
-        {item.detail ? <p className="mt-1.5 text-sm leading-relaxed text-fd-muted-foreground">{item.detail}</p> : null}
+        <h3 className="heading-serif mt-1.5 text-lg leading-snug text-balance text-card-foreground group-hover:underline group-hover:underline-offset-4">
+          {item.headline}
+        </h3>
+        {item.detail ? (
+          <p className="mt-1.5 text-xs/relaxed text-muted-foreground">
+            {item.detail}
+          </p>
+        ) : null}
         {item.links ? (
-          <p className="mt-auto flex flex-wrap gap-x-4 gap-y-1 border-t border-fd-border pt-3.5 text-sm [&:not(:first-child)]:mt-4">
+          <p className="mt-auto flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-3 text-xs [&:not(:first-child)]:mt-4">
             {item.links.map((l) => (
-              <Link key={l.href} href={l.href} className="font-medium text-fd-primary underline-offset-4 hover:underline">
+              <Link
+                key={l.href}
+                href={l.href}
+                className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+              >
                 {l.label}
               </Link>
             ))}
@@ -91,27 +109,37 @@ function CardBody({ item }: { item: OverviewItem }) {
   );
 }
 
-const CARD = 'flex h-full flex-col overflow-hidden rounded-[14px] border border-fd-border bg-fd-card no-underline';
+const CARD_CLASS =
+  'h-full gap-0 py-0 no-underline transition-shadow hover:ring-foreground/25 dark:hover:ring-white/25';
 
-/**
- * Grid of picture cards, two per row from tablet width up.
- *
- * @param items - The cards, in display order.
- * @returns The grid, isolated from prose styles.
- */
 export function OverviewGrid({ items }: { items: OverviewItem[] }) {
   return (
     <ul className="not-prose mt-6 grid list-none gap-4 p-0 sm:grid-cols-2">
       {items.map((item) => (
         <li key={item.headline}>
           {item.href ? (
-            <Link href={item.href} className={`${CARD} transition-colors hover:bg-fd-accent`}>
-              <CardBody item={item} />
-            </Link>
+            item.href.startsWith('http') ? (
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group block h-full no-underline"
+              >
+                <Card className={CARD_CLASS}>
+                  <CardBody item={item} />
+                </Card>
+              </a>
+            ) : (
+              <Link href={item.href} className="group block h-full no-underline">
+                <Card className={CARD_CLASS}>
+                  <CardBody item={item} />
+                </Card>
+              </Link>
+            )
           ) : (
-            <div className={CARD}>
+            <Card className={CARD_CLASS}>
               <CardBody item={item} />
-            </div>
+            </Card>
           )}
         </li>
       ))}
@@ -119,61 +147,78 @@ export function OverviewGrid({ items }: { items: OverviewItem[] }) {
   );
 }
 
-/**
- * Short titled statements in a grid: features, platforms.
- *
- * @param items - Title and one or two sentences each.
- * @returns The grid, isolated from prose styles.
- */
-export function OverviewPoints({ items }: { items: { title: string; text: string }[] }) {
+export function OverviewPoints({
+  items,
+}: {
+  items: { title: string; text: string }[];
+}) {
   return (
     <ul className="not-prose mt-4 grid list-none gap-3 p-0 sm:grid-cols-2">
       {items.map((item) => (
-        <li key={item.title} className="rounded-xl border border-fd-border bg-fd-card p-4">
-          <p className="text-sm font-semibold text-fd-card-foreground">{item.title}</p>
-          <p className="mt-1 text-sm leading-relaxed text-fd-muted-foreground">{item.text}</p>
+        <li key={item.title}>
+          <Card size="sm" className="h-full px-4">
+            <p className="text-sm font-medium text-card-foreground">
+              {item.title}
+            </p>
+            <p className="text-xs/relaxed text-muted-foreground">{item.text}</p>
+          </Card>
         </li>
       ))}
     </ul>
   );
 }
 
-/**
- * Label and value pairs, one per row.
- *
- * @param items - `value` may hold links.
- * @returns A definition list, isolated from prose styles.
- */
-export function OverviewFacts({ items }: { items: { label: string; value: ReactNode }[] }) {
+export function OverviewFacts({
+  items,
+}: {
+  items: { label: string; value: ReactNode }[];
+}) {
   return (
-    <dl className="not-prose mt-4 overflow-hidden rounded-xl border border-fd-border bg-fd-card text-sm">
-      {items.map((item) => (
-        <div key={item.label} className="grid grid-cols-[7.5rem_1fr] gap-4 border-b border-fd-border px-4 py-2.5 last:border-b-0 sm:grid-cols-[10rem_1fr]">
-          <dt className="text-fd-muted-foreground">{item.label}</dt>
-          <dd className="text-fd-card-foreground [&_a]:font-medium [&_a]:text-fd-primary [&_a]:underline-offset-4 hover:[&_a]:underline">{item.value}</dd>
-        </div>
-      ))}
-    </dl>
+    <Card className="not-prose mt-4 py-0">
+      <dl className="divide-y divide-border text-xs/relaxed">
+        {items.map((item) => (
+          <div
+            key={item.label}
+            className="grid grid-cols-[7.5rem_1fr] gap-4 px-4 py-2.5 sm:grid-cols-[10rem_1fr]"
+          >
+            <dt className="font-mono text-muted-foreground">{item.label}</dt>
+            <dd className="text-card-foreground [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:decoration-border [&_a]:underline-offset-4 hover:[&_a]:decoration-foreground">
+              {item.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Card>
   );
 }
 
-/**
- * Links to the pages inside this project or section.
- *
- * @param items - Title, one-line description and destination of each page.
- * @returns The grid, isolated from prose styles.
- */
-export function OverviewPages({ items }: { items: { title: string; description: string; href: string }[] }) {
+export function OverviewPages({
+  items,
+}: {
+  items: { title: string; description: string; href: string }[];
+}) {
   return (
     <ul className="not-prose mt-4 grid list-none gap-3 p-0 sm:grid-cols-2">
       {items.map((item) => (
         <li key={item.href}>
-          <Link href={item.href} className="group block h-full rounded-xl border border-fd-border bg-fd-card p-4 no-underline transition-colors hover:bg-fd-accent">
-            <p className="flex items-center justify-between gap-2 text-sm font-semibold text-fd-card-foreground">
-              {item.title}
-              <span aria-hidden className="text-fd-primary transition-transform group-hover:translate-x-0.5">→</span>
-            </p>
-            <p className="mt-1 text-sm leading-relaxed text-fd-muted-foreground">{item.description}</p>
+          <Link href={item.href} className="group block h-full no-underline">
+            <Card
+              size="sm"
+              className="h-full px-4 transition-colors hover:bg-muted/60"
+            >
+              <p className="flex items-center justify-between gap-2 text-sm font-medium text-card-foreground group-hover:underline group-hover:underline-offset-4">
+                {item.title}
+                <span
+                  aria-hidden
+                  className="text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                >
+                  →
+                </span>
+              </p>
+              <p className="text-xs/relaxed text-muted-foreground">
+                {item.description}
+              </p>
+            </Card>
           </Link>
         </li>
       ))}
@@ -181,67 +226,77 @@ export function OverviewPages({ items }: { items: { title: string; description: 
   );
 }
 
-/**
- * Opening of a project overview: identity, one paragraph, the picture, the actions, an optional status note.
- *
- * @param identity - Logo or wordmark.
- * @param lead - Facts the page description does not already state. Omit rather than repeat the description.
- * @param visual - Picture of the real thing.
- * @param actions - Link buttons.
- * @param note - Status that a visitor must know before reading on.
- * @returns The hero block, isolated from prose styles.
- */
-export function OverviewHero({ identity, lead, visual, actions, note }: { identity?: ReactNode; lead?: ReactNode; visual?: ReactNode; actions?: ReactNode; note?: ReactNode }) {
+export function OverviewHero({
+  identity,
+  lead,
+  visual,
+  actions,
+  note,
+}: {
+  identity?: ReactNode;
+  lead?: ReactNode;
+  visual?: ReactNode;
+  actions?: ReactNode;
+  note?: ReactNode;
+}) {
   return (
     <div className="not-prose">
       {identity ? <div className="mb-4">{identity}</div> : null}
-      {lead ? <p className="text-[15px] leading-relaxed text-fd-foreground">{lead}</p> : null}
-      {visual ? <div className="mt-5 overflow-hidden rounded-xl border border-fd-border">{visual}</div> : null}
-      {actions ? <div className="mt-5 flex flex-wrap gap-3">{actions}</div> : null}
+      {lead ? (
+        <p className="text-[15px] leading-relaxed text-foreground">{lead}</p>
+      ) : null}
+      {visual ? (
+        <div className="mt-5 overflow-hidden rounded-lg ring-1 ring-foreground/10 dark:ring-white/10">
+          {visual}
+        </div>
+      ) : null}
+      {actions ? <div className="mt-4 flex flex-wrap gap-2">{actions}</div> : null}
       {note ? (
-        <p className="mt-5 rounded-lg border border-fd-border border-l-[3px] border-l-amber-500 bg-fd-card px-4 py-3 text-sm leading-relaxed text-fd-muted-foreground [&_a]:font-medium [&_a]:text-fd-primary">
-          {note}
-        </p>
+        <Card size="sm" className="mt-5 border-l-2 border-l-foreground px-4">
+          <p className="text-xs/relaxed text-muted-foreground [&_a]:font-medium [&_a]:text-foreground [&_a]:underline">
+            {note}
+          </p>
+        </Card>
       ) : null}
     </div>
   );
 }
 
-/** One line of a "Long story short" block. */
 export interface OverviewStoryStep {
-  /** What happened, in one short sentence. */
   text: ReactNode;
-  /** Page that tells this part in full. */
   href?: string;
-  /** Name of that page, shown on the link. */
   page?: string;
 }
 
-/**
- * "Long story short": the whole section told in three to five numbered lines, each linking to the page that covers it.
- * Place it after the hero and before the detail sections.
- *
- * @param steps - Problem, what was built, what broke, where it stands. Three to five lines.
- * @returns An ordered list in a card, isolated from prose styles.
- */
 export function OverviewStory({ steps }: { steps: OverviewStoryStep[] }) {
   return (
-    <section aria-labelledby="long-story-short" className="not-prose mt-8 rounded-xl border border-fd-border bg-fd-card p-5">
-      <h2 id="long-story-short" className="font-mono text-xs font-medium tracking-[0.12em] text-fd-muted-foreground uppercase">
+    <Card
+      aria-labelledby="long-story-short"
+      className="not-prose mt-8 px-4 sm:px-5"
+    >
+      <h2 id="long-story-short" className="heading-serif text-lg text-foreground">
         Long story short
       </h2>
-      <ol className="mt-3 list-none p-0">
+      <ol className="list-none divide-y divide-border p-0">
         {steps.map((step, i) => (
-          <li key={i} className="grid grid-cols-[1.75rem_1fr] gap-x-2 border-t border-fd-border py-3 first:border-t-0 first:pt-1 last:pb-0">
-            <span aria-hidden className="pt-px font-mono text-sm font-semibold text-fd-primary">
+          <li
+            key={i}
+            className="grid grid-cols-[1.5rem_1fr] gap-x-2 py-2.5 first:pt-0 last:pb-0"
+          >
+            <span
+              aria-hidden
+              className="pt-0.5 font-mono text-xs text-muted-foreground tabular-nums"
+            >
               {i + 1}
             </span>
             <div className="sm:flex sm:items-baseline sm:justify-between sm:gap-4">
-              <p className="text-[15px] leading-relaxed text-fd-card-foreground">{step.text}</p>
+              <p className="text-sm leading-relaxed text-card-foreground">
+                {step.text}
+              </p>
               {step.href ? (
                 <Link
                   href={step.href}
-                  className="mt-1 inline-flex shrink-0 items-center gap-1 text-sm font-medium whitespace-nowrap text-fd-primary underline-offset-4 hover:underline sm:mt-0"
+                  className="mt-1 inline-flex shrink-0 items-center gap-1 font-mono text-xs font-medium whitespace-nowrap text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground sm:mt-0"
                 >
                   {step.page}
                   <span aria-hidden>→</span>
@@ -251,6 +306,6 @@ export function OverviewStory({ steps }: { steps: OverviewStoryStep[] }) {
           </li>
         ))}
       </ol>
-    </section>
+    </Card>
   );
 }

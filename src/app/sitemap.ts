@@ -37,6 +37,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: abs('/about'), changeFrequency: 'monthly', priority: 0.9 },
     { url: abs('/blog'), changeFrequency: 'weekly', priority: 0.8 },
     { url: abs('/gallery'), changeFrequency: 'weekly', priority: 0.8 },
+    { url: abs('/contact'), changeFrequency: 'monthly', priority: 0.8 },
+    { url: abs('/roadmap'), changeFrequency: 'weekly', priority: 0.8 },
     ...docs,
     ...posts,
   ];

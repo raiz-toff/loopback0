@@ -1,9 +1,26 @@
 "use client";
 
-import { createContext, useContext, useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
+import { usePathname } from "next/navigation";
 import type * as PageTree from "fumadocs-core/page-tree";
+import { useSidebar } from "@fumadocs/base-ui/components/sidebar/base";
 import type { BaseLayoutProps, LayoutTab } from "@fumadocs/base-ui/layouts/shared";
 import { DocsLayout as SpaciousLayout } from "@fumadocs/base-ui/layouts/spacious";
+import {
+  Sidebar as SpaciousSidebar,
+  SidebarDrawer as SpaciousSidebarDrawer,
+  SidebarProvider as SpaciousSidebarProvider,
+} from "@fumadocs/base-ui/layouts/spacious/slots/sidebar";
 import { DocsLayout as FluxLayout } from "@fumadocs/base-ui/layouts/flux";
 import * as SpaciousPage from "@fumadocs/base-ui/layouts/spacious/page";
 import * as FluxPage from "@fumadocs/base-ui/layouts/flux/page";
@@ -17,6 +34,10 @@ import { NavPill } from "./nav-pill";
 // layout family requires its own page components.
 
 const PHONE_QUERY = "(max-width: 767.98px)";
+const OVERVIEW_ROOTS = new Set(["/docs", "/docs/labs", "/docs/projects"]);
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 const VariantContext = createContext<DocsVariant>("spacious");
 
@@ -39,15 +60,85 @@ export function useDocsVariant(): DocsVariant {
   return useContext(VariantContext);
 }
 
+/**
+ * Keeps the desktop Spacious sidebar closed by default when opening Labs or
+ * Projects from the top bar (and on `/docs/labs` & `/docs/projects` overview
+ * landing pages), while still letting the reader toggle it open via the top-left
+ * sidebar button or `Ctrl+B` / `⌘B`.
+ */
+function SidebarCollapseSync({ onReady }: { onReady: () => void }) {
+  const { setCollapsed } = useSidebar();
+  const pathname = usePathname() ?? "";
+  const initialized = useRef(false);
+
+  useIsomorphicLayoutEffect(() => {
+    const cleanPath = pathname.replace(/\/+$/, "") || "/";
+    if (!initialized.current) {
+      initialized.current = true;
+      if (OVERVIEW_ROOTS.has(cleanPath)) {
+        setCollapsed(true);
+      }
+      onReady();
+      return;
+    }
+
+    if (OVERVIEW_ROOTS.has(cleanPath)) {
+      setCollapsed(true);
+    }
+  }, [onReady, pathname, setCollapsed]);
+
+  useEffect(() => {
+    const onTopNavCollapse = () => setCollapsed(true);
+    window.addEventListener("ds:collapse-docs-sidebar", onTopNavCollapse);
+    return () =>
+      window.removeEventListener("ds:collapse-docs-sidebar", onTopNavCollapse);
+  }, [setCollapsed]);
+
+  return null;
+}
+
+function CollapsedDefaultSidebarProvider(
+  props: ComponentProps<typeof SpaciousSidebarProvider>,
+) {
+  const pathname = usePathname() ?? "";
+  const cleanPath = pathname.replace(/\/+$/, "") || "/";
+  const startsCollapsed = OVERVIEW_ROOTS.has(cleanPath);
+  const [ready, setReady] = useState(!startsCollapsed);
+
+  return (
+    <div
+      className="contents"
+      data-docs-sidebar-init={ready ? "ready" : "collapsed"}
+    >
+      <SpaciousSidebarProvider {...props}>
+        <SidebarCollapseSync onReady={() => setReady(true)} />
+        {props.children}
+      </SpaciousSidebarProvider>
+    </div>
+  );
+}
+
+const SPACIOUS_SIDEBAR_SLOTS = {
+  provider: CollapsedDefaultSidebarProvider,
+  main: SpaciousSidebar,
+  drawer: SpaciousSidebarDrawer,
+};
+
 type SwitchProps = BaseLayoutProps & { tree: PageTree.Root; tabs?: LayoutTab[]; children: ReactNode };
 
 /** Renders the Spacious or Flux DocsLayout for the current variant. */
 export function DocsLayoutSwitch({ nav, ...props }: SwitchProps) {
   const variant = useDocsVariant();
-  const Layout = variant === "flux" ? FluxLayout : SpaciousLayout;
-  // The brand pill is a component (two links), so it is attached here on the
-  // client rather than in the server-side baseOptions().
-  return <Layout {...props} nav={{ ...nav, title: NavPill }} />;
+  if (variant === "flux") {
+    return <FluxLayout {...props} nav={{ ...nav, title: NavPill }} />;
+  }
+  return (
+    <SpaciousLayout
+      {...props}
+      nav={{ ...nav, title: NavPill }}
+      slots={{ sidebar: SPACIOUS_SIDEBAR_SLOTS }}
+    />
+  );
 }
 
 // Page parts, each resolved against the active family.

@@ -3,8 +3,8 @@
 
 export const identity = {
   name: "Rajkumar Neupane",
-  // A headline (target role plus the credential behind it), not a job title held.
-  role: "CCNA · Network Support & NOC",
+  // Truthful current standing (not a job title not yet held, and not a job-hunt banner).
+  role: "Networking Graduate",
   location: "Toronto, Canada",
   // Google Maps, the city of Toronto (a city-level place, never a street address).
   locationUrl: "https://maps.app.goo.gl/3Ez7DL1N6Hgpd1Sp8",
@@ -13,12 +13,13 @@ export const identity = {
   status: "",
   // Email: CONTACT_EMAIL env var, served by POST /api/contact on click. No phone on the public site.
   flipSentences: [
-    "I test hardware at work and run a Cisco lab at home.",
-    "CCNA · CCST certified · Toronto.",
+    "Home lab guides on Cisco, MikroTik, and Proxmox.",
+    "CSTN Networking · Canadore College '25.",
+    "Former QC diagnostics tech at Geek Squad City.",
   ],
-  // Short teaser for the homepage panel. The full narrative lives at /story.
+  // Short teaser for the homepage panel. The full narrative lives at /about.
   aboutTeaser:
-    "I didn't start in IT with simulators; I started with a multimeter and soldering iron in Kathmandu fixing dead circuits. Running high-volume hardware diagnostics at Geek Squad City by day and labbing enterprise routing on real Cisco and MikroTik gear by night.",
+    "I'm Raj. In this fast-moving IT world, I love the infrastructure—the bone of the internet. I finished CSTN at Canadore College, completed a quality control role at Best Buy's repair depot, and build open-source tools like Marrow and MileWage alongside my home lab.",
 };
 
 // ── The full story, told chapter by chapter, for /story ─────────────────
@@ -53,7 +54,7 @@ export const story: StoryChapter[] = [
       "In September 2023 I moved to Toronto for the networking diploma at Canadore College. The coursework gave me the theory, but I knew I needed brute-force repetition to pass the CCNA.",
       "I couldn't afford physical Catalyst switches back then, so I installed Proxmox on an old decommissioned desktop and ran everything virtually. For the CCNA I studied 19 days straight, 10 to 12 hours a day, and completed over 300 lab topologies. I passed on the first attempt.",
       "The lab has grown since. A MikroTik hAP ax2 and a Cisco Catalyst 3560-CX now sit in front of the Proxmox host, which runs EVE-NG, Cisco CML, GitLab, and Prometheus with Grafana. I break and rebuild topologies on it, and the ones I finish writing up go into my lab notes.",
-      "By day, I work the depot floor at Geek Squad City in Brampton as a product tester. It's high-volume hardware triage: diagnostics across Windows, macOS, Android and iOS, then QA checks before a device is recertified.",
+      "From August to December 2026, I worked quality control on the depot floor at Geek Squad City in Brampton, running final diagnostics and QA checks on 25 to 30 repaired devices a day before they shipped out.",
     ],
   },
   {
@@ -80,6 +81,7 @@ export const links = {
   blog: "/blog",
   github: "https://github.com/raiz-toff",
   linkedin: "https://www.linkedin.com/in/rjneupane",
+  x: "https://x.com/Raiztoff",
   credly: "https://www.credly.com/users/rajkumarneupane",
   gallery: "/gallery",
   resume: "/resume",
@@ -138,12 +140,11 @@ export const experience: ExperienceCompany[] = [
     where: "Brampton, ON",
     website: "https://www.bestbuy.ca",
     logo: "/img/best-buy-logo.png",
-    current: true,
     positions: [
       {
-        title: "Product Tester (Hardware Diagnostics & QA)",
-        period: "Aug 2026 — present",
-        employmentType: "Contract (6-Month)",
+        title: "Quality Control & Diagnostics Technician (Product Tester)",
+        period: "Aug 2026 – Dec 2026",
+        employmentType: "Contract",
         kind: "tester",
         expanded: true,
         notes: [
@@ -184,7 +185,7 @@ export const experience: ExperienceCompany[] = [
         projects: [
           {
             name: "Marrow",
-            href: "/docs/projects/marrow",
+            href: "https://marrowdiagram.vercel.app/",
             blurb: "Compiles a YAML description into an interactive network diagram.",
             image: "/blog/covers/marrow-bottle.png",
           },
@@ -543,7 +544,6 @@ export const projects: Project[] = [
       "A declarative network topology compiler. Compiles YAML network descriptions into self-contained, interactive HTML diagrams and SVG components.",
     source: "https://github.com/raiz-toff/Marrow",
     docs: "https://marrowdiagram.vercel.app/",
-    page: "/docs/projects/marrow",
   },
   {
     name: "MileWage",

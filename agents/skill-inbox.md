@@ -34,3 +34,7 @@ If a dump contains any of those, strip the value before saving and let the owner
 | Date | Topic | Note / Reference | Status |
 | --- | --- | --- | --- |
 | 2026-12-15 | Setup | Created `skill-inbox` to capture future dumps and route them to skills with owner approval. | active |
+| 2026-12-30 | Globe UI | Prefer clean vector orthographic globes (`d3-geo` + `world-atlas/land-110m.json` with continent outline strokes or flat solid land) over glowing dot-matrix (`cobe`) shaders. | active |
+| 2026-12-30 | Progressive disclosure | Use parenthetical, layered progressive disclosure on editorial/main pages: 1–2 interactive triggers/disclosures per paragraph keeps prose calm, whereas packing 4–5 triggers into one sentence/line reads as visual bloat. | active |
+| 2026-12-30 | Voice & parentheticals | Understatement over hype: honest beginner/annoyance framing builds trust (over-polished self-importance triggers suspicion); use parentheticals `( ... )` like lowering your voice to slip personality/honest detail into a modest main sentence. | active |
+| 2026-12-30 | Bio / About voice rules | Present-first, flat-affect paratactic inventory (field-note voice, no redemption arc): (1) drop causal bridges ("which led me to", "before I ever"); (2) keep work, school, labs, and tools parallel; (3) parentheticals `( )` must stay grammatically removable; (4) no KPI/quota padding (keep numbers only for physical constraints); (5) flat close on what you're looking for (no punchline/thesis). | active |

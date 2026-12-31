@@ -13,7 +13,6 @@ export async function POST(req: Request) {
 
   revalidateTag(ROADMAP_CACHE_TAG, "max");
   revalidatePath("/");
-  revalidatePath("/full");
   revalidatePath("/roadmap");
   return NextResponse.json({ revalidated: true });
 }

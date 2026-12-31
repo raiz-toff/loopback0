@@ -1,37 +1,58 @@
 import type { Metadata } from "next";
 import SiteFooter from "@/components/site-footer";
-import { GalleryView } from "@/components/gallery/gallery-view";
+import { PhotographerGallery } from "@/components/gallery/photographer-gallery";
+import { SignalDivider, SignalRail } from "@/components/ui/signal-rail";
+import { loadGalleryCatalog } from "@/lib/gallery/drive";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Gallery",
   description:
-    "Off the clock. Snaps from trail rides around the valley, streets in Toronto, and things I stopped to look at.",
+    "Photographs from ridge trails in the Kathmandu Valley, streets in Toronto, and frames kept along the way.",
 };
 
-export default function GalleryPage() {
+export default async function GalleryPage() {
+  const catalog = await loadGalleryCatalog();
+  const collectionCount = Math.max(
+    1,
+    catalog.categories.filter((c) => c.id !== "all").length,
+  );
+
   return (
-    <>
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 sm:px-6 py-12 sm:py-16">
-        {/* Header Section */}
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-fd-muted-foreground">
-          index <span className="mx-1 text-fd-muted-foreground/50">/</span> gallery
-        </p>
+    <div className="flex flex-1 flex-col">
+      <SignalRail>
+        <main className="w-full flex-1 px-4 pt-8 pb-16 sm:px-7 sm:pt-11">
+          <header className="flex flex-wrap items-baseline justify-between gap-3">
+            <div>
+              <h1 className="heading-serif text-balance text-3xl text-foreground sm:text-4xl">
+                Gallery
+              </h1>
+              <p className="mt-2 max-w-xl text-pretty text-sm leading-relaxed text-muted-foreground">
+                Ridge trails in the Kathmandu Valley, streets in Toronto, and
+                frames kept along the way.
+              </p>
+            </div>
 
-        <h1 className="mt-4 text-balance text-4xl font-bold tracking-tight text-fd-foreground sm:text-5xl">
-          Gallery<span className="text-fd-primary">.</span>
-        </h1>
+            <p className="font-mono text-xs text-muted-foreground tabular-nums">
+              {catalog.photos.length}{" "}
+              {catalog.photos.length === 1 ? "frame" : "frames"}
+              {catalog.categories.length > 1
+                ? ` · ${collectionCount} series`
+                : ""}
+            </p>
+          </header>
 
-        <p className="mt-4 text-pretty text-[15px] text-fd-muted-foreground max-w-2xl">
-          Off the clock. Snaps from trail rides around the valley, streets in Toronto, and things I stopped to look at.
-        </p>
+          <SignalDivider className="mt-6 mb-5" />
 
-        {/* Gallery Streamlined View */}
-        <div className="mt-10">
-          <GalleryView />
-        </div>
-      </main>
+          <PhotographerGallery
+            photos={catalog.photos}
+            categories={catalog.categories}
+          />
+        </main>
 
-      <SiteFooter />
-    </>
+        <SiteFooter embedded />
+      </SignalRail>
+    </div>
   );
 }

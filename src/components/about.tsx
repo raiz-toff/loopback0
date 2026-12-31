@@ -1,8 +1,6 @@
 import Link from "next/link";
-import { identity } from "@/data/profile";
 import { Greeting } from "./greeting";
 import { Panel, PanelContent, PanelHeader, PanelTitle } from "./panel";
-import { SolderingIronText } from "./soldering-iron-text";
 
 export default function About({ className }: { className?: string } = {}) {
   return (
@@ -14,21 +12,44 @@ export default function About({ className }: { className?: string } = {}) {
       </PanelHeader>
       <PanelContent className="space-y-4">
         <div className="space-y-3.5 text-pretty text-base leading-relaxed text-foreground/90">
-          <p className="relative pl-4 sm:pl-5 before:absolute before:left-0.5 before:top-[0.65em] before:size-1.5 before:rounded-full before:bg-muted-foreground/60 before:content-['']">
-            I’m Rajkumar Neupane, a CCNA- and CCST-certified networking graduate in Toronto, looking for a network support or NOC role.
+          <p>
+            I&apos;m Raj. In this fast-moving IT world, I love the infrastructure—the bone of the internet. At the end of the
+            day, all the dots are connected by it. I finished CSTN at Canadore College (started at CCST, picked up CCNA along the
+            way) and completed a quality control role at Best Buy&apos;s repair depot.
           </p>
-          <p className="relative pl-4 sm:pl-5 before:absolute before:left-0.5 before:top-[0.65em] before:size-1.5 before:rounded-full before:bg-muted-foreground/60 before:content-['']">
-            I test and diagnose hardware at Geek Squad City. After work I build and break routing topologies on a MikroTik and Cisco Catalyst home lab with Proxmox, EVE-NG and Cisco CML.
-          </p>
-          <p className="relative pl-4 sm:pl-5 before:absolute before:left-0.5 before:top-[0.65em] before:size-1.5 before:rounded-full before:bg-muted-foreground/60 before:content-['']">
-            I passed the CCNA on the first attempt after 300+ practice labs in 19 days. The ones I’ve written up are at{" "}
-            <Link
-              href="/docs/labs"
+          <p>
+            Right now, like a lot of builders, I build tools. I hated having to move things around just to add a little note or
+            an IP address for a device—especially when I had a college presentation the next day and almost no time for it. I
+            also wanted to share blogs and labs on my site, and dumping screenshots wasn&apos;t really an efficient way to
+            connect with someone who actually cares about the writing and curation. That&apos;s what led me to create{" "}
+            <a
+              href="https://marrowdiagram.vercel.app"
+              target="_blank"
+              rel="noopener"
               className="font-medium underline decoration-border underline-offset-3 transition-colors hover:text-foreground hover:decoration-foreground"
             >
-              /docs/labs
+              Marrow
+            </a>
+            . Although I used AI to build it, I&apos;m curating it daily.
+          </p>
+          <p>
+            While working part-time as a delivery driver with DoorDash, I also made{" "}
+            <Link
+              href="/docs/projects/milewage"
+              className="font-medium underline decoration-border underline-offset-3 transition-colors hover:text-foreground hover:decoration-foreground"
+            >
+              MileWage
             </Link>
-            . Before networking, I spent 10 months on chip-level board repair with a <SolderingIronText /> in Kathmandu.
+            .
+          </p>
+          <p>
+            Apart from that, I love to curate things. As a beginner on the web and at building things, I sometimes get stuck in
+            the loop thinking there might be a better way—but I keep going back to a line from Sheryl Sandberg: &quot;Done is
+            better than perfect.&quot;
+          </p>
+          <p>
+            And yes, I&apos;m looking for a job. Ideally a mess that needs sorting, not a place that gatekeeps a free thinker. If
+            you find me valuable, hire me :)
           </p>
         </div>
 

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useClickSound } from "@/hooks/use-click-sound";
 import { haptic } from "@/lib/haptic";
-import { PillIcon, PillLabel, pillClass } from "./pill";
+import { PillLabel, pillClass } from "./pill";
 import Tooltip from "@/components/tooltip";
 import {
   EllipsisIcon,
@@ -27,7 +27,7 @@ export type ShareMenuProps = {
 };
 
 const itemClass =
-  "flex w-full items-center gap-2.5 rounded px-2.5 py-1.5 text-left text-sm whitespace-nowrap transition-colors hover:bg-muted [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
+  "flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-xs font-medium whitespace-nowrap transition-colors hover:bg-muted [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
 
 const subscribeNever = () => () => {};
 
@@ -108,7 +108,7 @@ export default function ShareMenu({
 
       {isOpen && (
         <div
-          className={`menu-pop absolute top-full z-50 mt-2 min-w-48 rounded-lg border border-border bg-background p-1.5 shadow-xl ${
+          className={`menu-pop absolute top-full z-50 mt-2 min-w-44 rounded-lg bg-popover/85 p-1 shadow-md ring-1 ring-foreground/10 backdrop-blur-md dark:ring-white/12 ${
             align === "start" ? "left-0" : "right-0"
           }`}
         >

@@ -15,7 +15,7 @@ export function ScrollToTop({
 }: React.ComponentProps<"button">) {
   // Docs pages carry Flux's bottom panel on phones and blog posts the floating
   // TOC panel; keep the button off both.
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
   const onDocs = pathname.startsWith("/docs") || pathname.startsWith("/blog");
   const visible = useIsScrolled() === true;
   const [scrollDirection, setScrollDirection] = useState<"up" | "down">("down");
@@ -40,7 +40,7 @@ export function ScrollToTop({
 
   return (
     <Tooltip
-      label="Back to top"
+      label="Scroll to top"
       side="top"
       align="end"
       className={cn(
@@ -49,26 +49,26 @@ export function ScrollToTop({
         !visible && "pointer-events-none"
       )}
     >
-    <button
-      type="button"
-      data-visible={visible}
-      data-scroll-direction={scrollDirection}
-      aria-label="Scroll to top"
-      tabIndex={visible ? 0 : -1}
-      onClick={handleClick}
-      className={cn(
-        "flex size-9 items-center justify-center rounded-xl border border-line bg-background/90 text-foreground/80 shadow-md backdrop-blur-md ring-1 ring-border/40 cursor-pointer select-none",
-        "transition-[opacity,visibility,transform,background-color,color] duration-300 active:scale-95 hover:bg-muted hover:text-foreground",
-        "data-[scroll-direction=down]:opacity-35 data-[scroll-direction=up]:opacity-100 hover:opacity-100",
-        visible
-          ? "visible opacity-100 translate-y-0"
-          : "invisible opacity-0 pointer-events-none translate-y-2",
-        className
-      )}
-      {...props}
-    >
-      <ArrowUpIcon className="size-4" />
-    </button>
+      <button
+        type="button"
+        data-visible={visible}
+        data-scroll-direction={scrollDirection}
+        aria-label="Scroll to top"
+        tabIndex={visible ? 0 : -1}
+        onClick={handleClick}
+        className={cn(
+          "flex size-8 cursor-pointer items-center justify-center rounded-md border border-border bg-background text-foreground shadow-2xs select-none",
+          "transition-[background-color,opacity,visibility,transform] duration-250 hover:bg-muted active:scale-[0.96]",
+          "data-[scroll-direction=down]:opacity-30 data-[scroll-direction=up]:opacity-100 hover:opacity-100",
+          visible
+            ? "visible translate-y-0 opacity-100"
+            : "pointer-events-none invisible translate-y-1 opacity-0",
+          className
+        )}
+        {...props}
+      >
+        <ArrowUpIcon className="size-4" strokeWidth={1.75} />
+      </button>
     </Tooltip>
   );
 }

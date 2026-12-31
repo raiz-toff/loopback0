@@ -121,7 +121,7 @@ export function CcnaBlueprint() {
           <span className="font-semibold text-foreground text-sm sm:text-base">
             Cisco CCNA Exam Topics & Blueprint (v1.1)
           </span>
-          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-mono text-primary">
+          <span className="rounded-sm border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground">
             200-301
           </span>
         </div>
@@ -234,7 +234,7 @@ export function ModuleBlueprint({ module }: { module: string }) {
           <span className="font-semibold text-foreground text-sm">
             {domain.title}
           </span>
-          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-mono font-semibold text-primary">
+          <span className="rounded-sm border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px] font-medium text-foreground">
             {domain.weight}
           </span>
         </div>

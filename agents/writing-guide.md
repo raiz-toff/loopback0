@@ -11,7 +11,8 @@ Rajkumar decided these. Do not change them without asking him.
 | Date | Choice |
 | --- | --- |
 | 2026-12-11 | Keep a single writing guide listing cool reusable MDX components so they are easy to remember and drop into future blogs and notes. |
-| 2026-12-11 | Use T568B brand colours (`#D9711F` orange, `#2E7D46` green, `#2B5799` blue) when colouring annotations like `<Mark>` instead of default bright yellows. |
+| 2026-12-30 | `<Mark>` inside `<MarkerText>` defaults to pure-neutral monochrome ink/wash (`--foreground` tokens from [design-system.md](design-system.md)) — omit `color` so annotations match light and dark mode automatically. |
+| 2026-12-25 | Changelogs use the collapsible `<Changelog>` rail (`defaultOpen="latest"`) and are always written in clean, short language: one short, plain line per change with no backstory paragraphs inside entries. |
 
 ---
 
@@ -26,15 +27,15 @@ Source: `src/components/kokonutui/marker-text.tsx` (Kokonut UI). Draws animated 
 ```mdx
 <MarkerText>
   I studied 19 days straight, completed{" "}
-  <Mark type="highlight" color="#D9711F">300+ lab topologies</Mark>, and passed
-  the <Mark type="circle" color="#2E7D46">CCNA</Mark> on the first attempt.
+  <Mark type="highlight">300+ lab topologies</Mark>, and passed
+  the <Mark type="circle">CCNA</Mark> on the first attempt.
 </MarkerText>
 ```
 
 | Prop | Component | Options / Notes |
 | --- | --- | --- |
 | `type` | `<Mark>` | `"highlight"` · `"underline"` · `"circle"` · `"box"` · `"strike"` |
-| `color` | `<Mark>` | Any CSS colour (`#D9711F` orange, `#2E7D46` green, `#2B5799` blue) |
+| `color` | `<Mark>` | Defaults to pure-neutral monochrome ink/wash (`var(--foreground)` tokens); omit unless an explicit override is requested |
 | `strokeWidth` | `<Mark>` | Pen width in `px` (optional) |
 | `show` | `<MarkerText>` | Omit to animate once on scroll; pass `true`/`false` to control manually |
 | `gap` | `<MarkerText>` | Milliseconds between consecutive marks |
@@ -70,6 +71,54 @@ Source: `src/components/docs/hand-note.tsx` (see `agents/handwritten-notes.md` f
 | --- | --- | --- |
 | `<DeviceLink>` | `src/components/docs/device-link.tsx` | Linked router/switch/host callouts |
 | `<CableBadge>` | `src/components/docs/cable-badge.tsx` | Physical link/cable type badges |
+
+---
+
+### 5. Release and post changelogs (`<Changelog>` & `<ChangelogEntry>`)
+
+Source: `src/components/docs/changelog.tsx`. Draws one `1px` vertical hairline spine where each release entry is **collapsible** (newest release open by default with a filled `5×5px` square PCB via node; older entries collapsed to one compact row with hollow neutral square nodes, tabular dates, and monospace version/commit chips).
+
+**Mandatory writing rule (clean & short language):** Keep every changelog entry short and plain. Never put backstory paragraphs inside `<ChangelogEntry>`, avoid multi-clause sentences, and write each bullet as one short, direct sentence (around 8 to 15 words) stating what changed.
+
+**Best for:** Appending dated release histories or post-publication updates to project blog posts and docs while keeping the notes as editable Markdown inside `.mdx`.
+
+```mdx
+## Changelog
+
+<Changelog>
+  <ChangelogEntry
+    version="v0.2.0+"
+    date="2026-12-22"
+    title="Native Windows broker"
+    commit="8708a9b"
+    href="https://github.com/raiz-toff/GiveItAccess/commit/8708a9b"
+    tags={["Windows", "DPAPI"]}
+  >
+    - Added Named Pipe transport and caller SID verification.
+    - Cached Windows Hello admin prompts per caller for 30 minutes.
+  </ChangelogEntry>
+
+  <ChangelogEntry version="v0.2.0" date="2026-12-20" title="Plain values and instant wait">
+    - Added `plain` and `labels` keys to `actions.toml`.
+    - Replaced 2-second polling with event-driven `gia wait`.
+  </ChangelogEntry>
+</Changelog>
+```
+
+| Prop | Component | Options / Notes |
+| --- | --- | --- |
+| `version` | `<ChangelogEntry>` | Monospace version chip, e.g. `"v0.2.0"` (optional) |
+| `date` | `<ChangelogEntry>` | ISO or short date string shown in `tabular-nums` |
+| `title` | `<ChangelogEntry>` | Short, sentence-case headline for the update |
+| `commit` | `<ChangelogEntry>` | Short commit hash or PR label; becomes a link when `href` is set (optional) |
+| `href` | `<ChangelogEntry>` | External commit, tag, or PR URL (optional) |
+| `tags` | `<ChangelogEntry>` | Array of short scope tags, e.g. `["Windows", "DPAPI"]` (optional) |
+| `collapsible` | `<ChangelogEntry>` | Defaults to `true` (click header row to expand/collapse) |
+| `defaultOpen` | `<ChangelogEntry>` | Override initial open state for one entry (optional) |
+| `latest` | `<ChangelogEntry>` | Explicit highlight override; defaults automatically to the first entry |
+| `defaultOpen` | `<Changelog>` | `"latest"` (default) · `"all"` · `"none"` |
+| `initialVisible` | `<Changelog>` | Number of entries visible before showing an older-updates toggle (optional) |
+| `framed` | `<Changelog>` | Set `true` to wrap the rail in a single hairline card container (optional) |
 
 ---
 

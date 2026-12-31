@@ -1,17 +1,14 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { TagIcon } from 'lucide-react';
-import { getPostsWithMinutes, getTags } from '@/lib/blog-posts';
+import { Rss, TagIcon } from 'lucide-react';
 import Image from 'next/image';
-import { BlogFeaturedCard, BrandStripe } from '@/components/blog';
+import { getPostsWithMinutes, getTags, type BlogPost } from '@/lib/blog-posts';
+import { BlogFeaturedCard } from '@/components/blog';
 import RNMark from '@/components/rn-mark';
-import type { BlogPost } from '@/lib/blog-posts';
 import SiteFooter from '@/components/site-footer';
-
-// Blog index: the editorial header and mono meta line, a tag strip that
-// leads to the tag pages, a featured slot for the newest post, then every
-// earlier post as a compact row (thumbnail, title, description, date) so a
-// reader can skim the whole list.
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { SignalDivider, SignalRail } from '@/components/ui/signal-rail';
 
 const description = 'Stories, field notes, and the occasional detour.';
 
@@ -23,21 +20,24 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: 'Blog', description, images: '/og/blog/index' },
 };
 
-const rowDate = (d?: Date) => (d ? `${MONTHS[d.getMonth()]} ${d.getFullYear()}` : '');
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const rowDate = (d?: Date) => (d ? `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}` : '');
 
-// One earlier post as a row: thumbnail, title, one line of description, date.
 function PostRow({ post }: { post: BlogPost }) {
   return (
-    <li className="border-b border-fd-border last:border-b-0">
-      <Link href={post.url} className="group grid grid-cols-[96px_1fr] items-center gap-4 px-3 py-3 transition-colors hover:bg-fd-accent/50 sm:grid-cols-[152px_1fr] sm:gap-5 sm:px-4">
-        <div className="relative aspect-video overflow-hidden rounded-md border border-fd-border bg-[#E8E4DA]">
+    <li>
+      <Link
+        href={post.url}
+        className="group grid grid-cols-[96px_1fr] items-center gap-4 rounded-md px-2 py-2.5 transition-colors hover:bg-muted sm:grid-cols-[132px_1fr_auto]"
+      >
+        <div className="relative aspect-video overflow-hidden rounded-sm bg-muted outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10">
           {post.image ? (
             <>
               <Image
                 src={post.image}
                 alt=""
                 fill
-                sizes="152px"
+                sizes="132px"
                 unoptimized={post.image.startsWith('http')}
                 className={post.imageDark ? 'object-cover dark:hidden' : 'object-cover'}
               />
@@ -46,138 +46,120 @@ function PostRow({ post }: { post: BlogPost }) {
                   src={post.imageDark}
                   alt=""
                   fill
-                  sizes="152px"
+                  sizes="132px"
                   unoptimized={post.imageDark.startsWith('http')}
                   className="hidden object-cover dark:block"
                 />
               ) : null}
             </>
           ) : (
-            // no cover yet: the RN mark on paper
             <span className="absolute inset-0 flex items-center justify-center">
-              <RNMark className="h-auto w-[38%]" />
+              <RNMark className="h-auto w-[36%]" />
             </span>
           )}
         </div>
+
         <div className="min-w-0">
-          <h3 className="text-[15px]/snug font-semibold tracking-tight text-balance text-fd-foreground group-hover:text-fd-primary sm:text-base/snug">
+          <h3 className="text-sm leading-snug font-medium tracking-tight text-balance text-foreground group-hover:underline group-hover:underline-offset-4 sm:text-[15px]">
             {post.title}
           </h3>
-          <p className="mt-1 hidden truncate text-sm text-fd-muted-foreground sm:block">{post.description}</p>
-          <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-fd-muted-foreground">
+          {post.description ? (
+            <p className="mt-0.5 hidden truncate text-xs/relaxed text-muted-foreground sm:block">
+              {post.description}
+            </p>
+          ) : null}
+          <p className="mt-1 font-mono text-[11px] text-muted-foreground tabular-nums sm:hidden">
             {rowDate(post.date)}
-            {post.minutes ? <span className="mx-1.5 text-fd-muted-foreground/40">/</span> : null}
-            {post.minutes ? `${post.minutes} min` : null}
+            {post.minutes ? ` · ${post.minutes}m` : ''}
           </p>
+        </div>
+
+        <div className="hidden text-right font-mono text-[11px] text-muted-foreground tabular-nums sm:block">
+          <div>{rowDate(post.date)}</div>
+          {post.minutes ? <div className="opacity-70">{post.minutes}m</div> : null}
         </div>
       </Link>
     </li>
   );
 }
 
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-const updatedDate = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()].toUpperCase()} ${d.getFullYear()}`;
-
 const TAG_STRIP = 8;
-
-function DottedLeader() {
-  return <span aria-hidden className="mx-4 flex-1 self-center border-t border-dotted border-fd-border" />;
-}
 
 export default async function BlogIndexPage() {
   const posts = await getPostsWithMinutes();
   const [latest, ...rest] = posts;
   const tags = getTags(posts);
-  const latestDate = posts.find((p) => p.date)?.date;
 
   return (
     <div className="flex flex-1 flex-col">
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 sm:py-14">
-        {/* header card: brand stripe, eyebrow, title, meta line, tags entry point */}
-        <header className="overflow-hidden rounded-xl border bg-fd-card text-fd-card-foreground shadow-sm">
-          <BrandStripe />
-          <div className="flex flex-col gap-3 px-5 pt-4 pb-5 sm:px-6">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-fd-muted-foreground">
-              index <span className="mx-1 text-fd-muted-foreground/50">/</span> blog posts
-            </p>
-            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <SignalRail>
+        <main className="w-full flex-1 px-4 pt-8 pb-12 sm:px-7 sm:pt-11">
+          <header className="flex flex-col gap-4 pb-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h1 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-                  Blog<span className="text-fd-primary">.</span>
-                </h1>
-                <p className="mt-2 text-pretty text-[15px] text-fd-muted-foreground">
-                  Stories, field notes, and the occasional detour.
-                </p>
+                <h1 className="heading-serif text-3xl text-foreground">Blog</h1>
+                <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>
               </div>
-              <Link
-                href="/blog/tags"
-                className="inline-flex items-center gap-2 rounded-lg border bg-fd-secondary/50 px-3 py-1.5 font-mono text-xs text-fd-foreground transition-colors hover:bg-fd-accent"
-              >
-                <TagIcon className="size-3.5" />
-                All tags
-              </Link>
+
+              <div className="flex items-center gap-1.5">
+                <Link href="/blog/tags">
+                  <Button variant="outline">
+                    <TagIcon />
+                    <span>All tags ({tags.length})</span>
+                  </Button>
+                </Link>
+                <Link href="/rss.xml">
+                  <Button variant="outline" size="icon" aria-label="RSS feed">
+                    <Rss />
+                  </Button>
+                </Link>
+              </div>
             </div>
-            <div className="flex font-mono text-[11px] uppercase tracking-[0.16em] text-fd-muted-foreground">
-              <span>{posts.length} entries</span>
-              <DottedLeader />
-              {latestDate ? (
-                <span>
-                  updated {updatedDate(latestDate)}
-                  <span className="mx-2 text-fd-muted-foreground/40">/</span>
+
+            {tags.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {tags.slice(0, TAG_STRIP).map((tag) => (
+                  <Link key={tag.slug} href={tag.url}>
+                    <Badge variant="secondary" className="font-mono hover:bg-muted">
+                      {tag.name}
+                    </Badge>
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+          </header>
+
+          {latest ? (
+            <>
+              <SignalDivider />
+              <section aria-label="Latest post" className="pb-6">
+                <BlogFeaturedCard post={latest} />
+              </section>
+            </>
+          ) : null}
+
+          {rest.length > 0 ? (
+            <section aria-labelledby="earlier-posts" className="pt-2">
+              <SignalDivider />
+              <div className="mb-2.5 flex items-baseline justify-between">
+                <h2 id="earlier-posts" className="heading-serif text-xl text-foreground">
+                  Earlier posts
+                </h2>
+                <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                  {rest.length} posts
                 </span>
-              ) : null}
-              <a href="/rss.xml" className="transition-colors hover:text-fd-primary">
-                rss
-              </a>
-            </div>
-          </div>
-        </header>
+              </div>
+              <ul className="-mx-2 divide-y divide-border/65">
+                {rest.map((post) => (
+                  <PostRow key={post.url} post={post} />
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </main>
 
-        {/* tag strip: most used first */}
-        {tags.length > 0 && (
-          <nav aria-label="Browse by tag" className="mt-4 flex flex-wrap items-center gap-1.5">
-            {tags.slice(0, TAG_STRIP).map((tag) => (
-              <Link
-                key={tag.slug}
-                href={tag.url}
-                className="rounded-md border border-fd-border bg-fd-card px-2 py-1 font-mono text-[11px] text-fd-muted-foreground transition-colors hover:border-fd-primary/40 hover:text-fd-foreground"
-              >
-                {tag.name} <span className="text-fd-muted-foreground/50">{tag.count}</span>
-              </Link>
-            ))}
-            {tags.length > TAG_STRIP && (
-              <Link href="/blog/tags" className="px-1 font-mono text-[11px] text-fd-muted-foreground transition-colors hover:text-fd-primary">
-                +{tags.length - TAG_STRIP} more
-              </Link>
-            )}
-          </nav>
-        )}
-
-        {posts.length === 0 ? (
-          <p className="mt-10 text-fd-muted-foreground">Nothing here yet — the first post is being written.</p>
-        ) : (
-          <>
-            <div className="mt-6">
-              <BlogFeaturedCard post={latest} />
-            </div>
-            {rest.length > 0 && (
-              <>
-                <div className="mt-8 flex font-mono text-[11px] uppercase tracking-[0.16em] text-fd-muted-foreground">
-                  <span>earlier</span>
-                  <DottedLeader />
-                  <span>{rest.length} posts</span>
-                </div>
-                <ul className="mt-4 overflow-hidden rounded-xl border border-fd-border bg-fd-card">
-                  {rest.map((post) => (
-                    <PostRow key={post.url} post={post} />
-                  ))}
-                </ul>
-              </>
-            )}
-          </>
-        )}
-      </main>
-      <SiteFooter />
+        <SiteFooter embedded />
+      </SignalRail>
     </div>
   );
 }

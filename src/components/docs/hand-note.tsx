@@ -51,7 +51,7 @@ export function HandNote({ slug, alt }: HandNoteProps) {
             key={n}
             role="img"
             aria-label={count > 1 ? `${alt} Page ${n} of ${count}.` : alt}
-            className="relative w-full overflow-hidden rounded-xl border"
+            className="relative w-full overflow-hidden rounded-lg ring-1 ring-foreground/10 dark:ring-white/10"
             style={{ aspectRatio: `${width} / ${height}` }}
           >
             <div aria-hidden className="bg-foreground absolute inset-0" style={mask} />

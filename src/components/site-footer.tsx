@@ -1,175 +1,292 @@
-import { FluidGradientText } from "@/components/fluid-gradient-text";
-import { links } from "@/data/profile";
-import { ProtectedEmail } from "./protected-contact";
-import { ResumeDownloadButton } from "./resume-download-button";
-import Tooltip from "@/components/tooltip";
-import RNMark from "@/components/rn-mark";
-import { HandwrittenArrow, HandwrittenNote } from "@/components/handwritten-note";
+"use client";
+
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import {
-  ArrowUpRightIcon,
   GitHubIcon,
   LinkedInIcon,
-  MailIcon,
   XBrandIcon,
-} from "./icons";
+} from "@/components/icons";
+import { ProtectedEmail } from "@/components/protected-contact";
+import { ResumeDownloadButton } from "@/components/resume-download-button";
+import RNMark from "@/components/rn-mark";
+import Tooltip from "@/components/tooltip";
+import { SignalDivider } from "@/components/ui/signal-rail";
+import { identity, links } from "@/data/profile";
+import { useClickSound } from "@/hooks/use-click-sound";
+import { cn } from "@/lib/cn";
+import { githubRepoUrl } from "@/lib/shared";
 
-function CornerTicks() {
-  return (
-    <>
-      <span className="absolute -top-1.5 -left-1.5 select-none font-mono text-[10px] text-muted-foreground/40">
-        +
-      </span>
-      <span className="absolute -top-1.5 -right-1.5 select-none font-mono text-[10px] text-muted-foreground/40">
-        +
-      </span>
-      <span className="absolute -bottom-1.5 -left-1.5 select-none font-mono text-[10px] text-muted-foreground/40">
-        +
-      </span>
-      <span className="absolute -bottom-1.5 -right-1.5 select-none font-mono text-[10px] text-muted-foreground/40">
-        +
-      </span>
-    </>
-  );
-}
+const FOUR_COL_CELL =
+  "flex flex-col gap-1.5 border-border/75 px-4 py-3.5 sm:px-5 max-sm:odd:border-r max-sm:[&:nth-child(-n+2)]:border-b sm:border-r sm:last:border-r-0";
+const CELL_LABEL =
+  "font-mono text-[10.5px] leading-none text-muted-foreground/80 select-none";
+const CELL_LINK =
+  "w-fit text-foreground underline decoration-muted-foreground/35 decoration-1 underline-offset-4 transition-colors hover:decoration-foreground";
 
 /**
- * Site footer: contact and links cards, the bottom bar, and the Nepali name
- * (pointer-lit, with its handwritten note) inside the contact card.
+ * Minimal collapsible 2×4 hairline box footer inside the `max-w-3xl`
+ * `Signal + Guard Stitch` rail.
  *
- * @returns The footer.
+ * Pass `embedded` when rendered inside an existing `<SignalRail>`.
  */
-export default function SiteFooter() {
-  return (
-    <footer id="contact" className="max-w-screen overflow-x-clip px-2">
-      <div className="mx-auto border-x border-line md:max-w-3xl">
-        <div className="stripe-divider h-6 w-full" aria-hidden />
+export default function SiteFooter({
+  embedded = false,
+  defaultOpen = false,
+}: {
+  embedded?: boolean;
+  defaultOpen?: boolean;
+} = {}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const panelId = useId();
+  const footerRef = useRef<HTMLElement>(null);
+  const scrollRafRef = useRef<number>(0);
+  const [click] = useClickSound();
 
-        {/* 2-Column HUD Cards */}
-        <div className="screen-line-top grid grid-cols-1 gap-3 p-3 md:grid-cols-2">
-          {/* Left Card */}
-          <div className="relative flex flex-col justify-between gap-4 border border-line bg-background/80 p-4 font-mono text-xs shadow-xs">
-            <CornerTicks />
-            <div className="space-y-2.5 text-muted-foreground">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-muted-foreground/70">contact:</span>
-                <MailIcon className="size-3.5 shrink-0 text-muted-foreground" />
-                <ProtectedEmail />
-              </div>
+  // Glide the viewport down frame-by-frame in lockstep with the 220ms accordion
+  // expansion so the opened 2x4 grid lands 100% in view without manual scrolling.
+  const followOpenIntoView = useCallback(() => {
+    cancelAnimationFrame(scrollRafRef.current);
+    const start = performance.now();
+    const durationMs = 280;
 
-              <div className="flex items-center gap-2">
-                <span className="text-muted-foreground/70">resume:</span>
-                <ResumeDownloadButton className="inline-flex cursor-pointer items-center gap-1 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-500 transition-colors hover:bg-amber-500/20">
-                  pdf ↓
-                </ResumeDownloadButton>
-              </div>
-            </div>
-            {/* The name in Nepali: an outline that fills where the pointer or a finger is. */}
-            <div className="relative w-fit">
-              <FluidGradientText variant="inline" className="h-10 w-fit text-foreground" />
-              <HandwrittenNote
-                className="top-0 left-full ml-1 flex w-max max-w-[8.5rem] items-start text-base sm:max-w-none"
-                aria-hidden
-              >
-                <HandwrittenArrow className="size-6 shrink-0 translate-y-2 rotate-[35deg]" />
-                <span className="-rotate-3 leading-tight">that&apos;s my name in Nepali</span>
-              </HandwrittenNote>
-            </div>
-          </div>
+    const abort = () => cancelAnimationFrame(scrollRafRef.current);
+    window.addEventListener("wheel", abort, { passive: true, once: true });
+    window.addEventListener("touchmove", abort, { passive: true, once: true });
 
-          {/* Right Card */}
-          <div className="relative border border-line bg-background/80 p-4 font-mono text-xs shadow-xs">
-            <CornerTicks />
-            <div className="space-y-2.5 text-muted-foreground">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-muted-foreground/70">blog:</span>
-                <a
-                  href={links.blog}
-                  className="text-foreground underline decoration-muted-foreground/40 decoration-1 underline-offset-4 transition-colors hover:decoration-foreground"
-                >
-                  rajkumarneupane.com/blog
-                </a>
-              </div>
+    const step = (now: number) => {
+      const el = footerRef.current;
+      if (el) {
+        const bottomInset = window.innerWidth < 640 ? 72 : 0;
+        const overflow =
+          el.getBoundingClientRect().bottom - (window.innerHeight - bottomInset);
+        if (overflow > 0.5) {
+          window.scrollBy(0, overflow);
+        }
+      }
+      if (now - start < durationMs) {
+        scrollRafRef.current = requestAnimationFrame(step);
+      } else {
+        window.removeEventListener("wheel", abort);
+        window.removeEventListener("touchmove", abort);
+      }
+    };
 
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-muted-foreground/70">gallery:</span>
-                <a
-                  href={links.gallery}
-                  className="text-foreground underline decoration-muted-foreground/40 decoration-1 underline-offset-4 transition-colors hover:decoration-foreground"
-                >
-                  rajkumarneupane.com/gallery
-                </a>
-              </div>
+    scrollRafRef.current = requestAnimationFrame(step);
+  }, []);
 
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-muted-foreground/70">labs:</span>
-                <a
-                  href={links.labs}
-                  className="text-foreground underline decoration-muted-foreground/40 decoration-1 underline-offset-4 transition-colors hover:decoration-foreground"
-                >
-                  rajkumarneupane.com/docs/labs
-                </a>
-              </div>
+  useEffect(() => {
+    return () => cancelAnimationFrame(scrollRafRef.current);
+  }, []);
 
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-muted-foreground/70">design:</span>
-                <a
-                  href="https://github.com/ncdai/chanhdai.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-foreground underline decoration-muted-foreground/40 decoration-1 underline-offset-4 transition-colors hover:decoration-foreground"
-                >
-                  adapted from chanhdai.com (MIT)
-                  <ArrowUpRightIcon className="size-3 text-muted-foreground/60" />
-                </a>
-              </div>
-            </div>
-          </div>
+  // Automatically expand if a visitor navigates to `#contact`
+  useEffect(() => {
+    const syncFromHash = () => {
+      if (window.location.hash === "#contact") {
+        setOpen(true);
+        followOpenIntoView();
+      }
+    };
+    const timer = window.setTimeout(syncFromHash, 0);
+    window.addEventListener("hashchange", syncFromHash);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("hashchange", syncFromHash);
+    };
+  }, [followOpenIntoView]);
+
+  const inner = (
+    <footer
+      ref={footerRef}
+      id="contact"
+      className="relative w-full pt-3 pb-4 font-mono text-xs sm:pb-5"
+    >
+      <SignalDivider bleed={false} className="!mb-0" />
+
+      {/* Stationary Full-Width Header Bar (aligned to main's px-4 sm:px-7 grid) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-7">
+        <div className="flex min-w-0 items-center gap-2">
+          <RNMark className="h-3.5 w-auto shrink-0" />
+          <span className="heading-serif shrink-0 text-[15px] text-foreground">
+            Rajkumar Neupane
+          </span>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="screen-line-top grid grid-cols-1 items-center gap-2 px-4 py-3 font-mono text-xs text-muted-foreground/70 sm:grid-cols-3">
-          <div className="hidden sm:block" />
-          <span className="inline-flex items-center justify-center gap-2 text-center">
-            <RNMark className="h-3 w-auto" />
-            © 2026 rajkumar neupane
-          </span>
-          <div className="flex items-center justify-center gap-3 sm:justify-end">
-            <Tooltip label="GitHub · raiz-toff" side="top" align="center">
+        <div className="ml-auto flex items-center gap-1">
+          <Tooltip label="GitHub · raiz-toff" side="top" align="center">
             <a
               href={links.github}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"
-              className="text-muted-foreground transition-colors hover:text-[#A9520F] dark:hover:text-[#E8843A]"
+              className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-[#A9520F] dark:hover:text-[#E8843A]"
             >
-              <GitHubIcon className="size-4" />
+              <GitHubIcon className="size-3.5" />
             </a>
-            </Tooltip>
-            <Tooltip label="LinkedIn · rjneupane" side="top" align="center">
+          </Tooltip>
+
+          <Tooltip label="LinkedIn · rjneupane" side="top" align="center">
             <a
               href={links.linkedin}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"
-              className="text-muted-foreground transition-colors hover:text-[#2B5799] dark:hover:text-[#6E97D8]"
+              className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-[#2B5799] dark:hover:text-[#6E97D8]"
             >
-              <LinkedInIcon className="size-4" />
+              <LinkedInIcon className="size-3.5" />
             </a>
-            </Tooltip>
-            <Tooltip label="X" side="top" align="end">
+          </Tooltip>
+
+          <Tooltip label="X · Raiztoff" side="top" align="center">
             <a
-              href="https://x.com"
+              href={links.x}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="X (Twitter)"
-              className="text-muted-foreground transition-colors hover:text-[#2E7D46] dark:hover:text-[#4FA36A]"
+              className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-[#2E7D46] dark:hover:text-[#4FA36A]"
             >
-              <XBrandIcon className="size-4" />
+              <XBrandIcon className="size-3.5" />
             </a>
-            </Tooltip>
+          </Tooltip>
+
+          <span className="mx-1 h-3.5 w-px bg-border" aria-hidden />
+
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={() => {
+              click();
+              setOpen((prev) => {
+                const next = !prev;
+                if (next) followOpenIntoView();
+                return next;
+              });
+            }}
+            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 font-mono text-xs text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span>{open ? "close" : "details"}</span>
+            <ChevronDown
+              className={cn(
+                "size-3.5 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.2,0,0,1)]",
+                open && "rotate-180",
+              )}
+            />
+          </button>
+        </div>
+      </div>
+
+      {/* Collapsible 2×4 Compact Hairline Box Grid */}
+      <div
+        id={panelId}
+        inert={!open ? true : undefined}
+        className={cn(
+          "grid transition-[grid-template-rows,opacity] duration-220 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
+          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+        )}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <SignalDivider bleed={false} className="!mb-0" />
+
+          {/* Row 1 */}
+          <div className="grid grid-cols-2 border-b border-border/75 sm:grid-cols-4">
+            <div className={FOUR_COL_CELL}>
+              <span className={CELL_LABEL}>location</span>
+              <a
+                href={identity.locationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={CELL_LINK}
+              >
+                Toronto, ON
+              </a>
+            </div>
+
+            <div className={FOUR_COL_CELL}>
+              <span className={CELL_LABEL}>certified</span>
+              <a
+                href={links.credly}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={CELL_LINK}
+              >
+                CCNA · CCST
+              </a>
+            </div>
+
+            <div className={FOUR_COL_CELL}>
+              <span className={CELL_LABEL}>email</span>
+              <div className="text-foreground">
+                <ProtectedEmail label="show address" />
+              </div>
+            </div>
+
+            <div className={FOUR_COL_CELL}>
+              <span className={CELL_LABEL}>resume</span>
+              <ResumeDownloadButton
+                className={cn(CELL_LINK, "cursor-pointer text-left")}
+              >
+                download pdf ↓
+              </ResumeDownloadButton>
+            </div>
+          </div>
+
+          {/* Row 2 */}
+          <div className="grid grid-cols-2 sm:grid-cols-4">
+            <div className={FOUR_COL_CELL}>
+              <span className={CELL_LABEL}>contact</span>
+              <Link href="/contact" className={CELL_LINK}>
+                /contact
+              </Link>
+            </div>
+
+            <div className={FOUR_COL_CELL}>
+              <span className={CELL_LABEL}>source</span>
+              <a
+                href={githubRepoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={CELL_LINK}
+              >
+                GitHub
+              </a>
+            </div>
+
+            <div className={FOUR_COL_CELL}>
+              <span className={CELL_LABEL}>feeds &amp; agents</span>
+              <div className="flex items-center gap-2.5">
+                <Link href="/rss.xml" className={CELL_LINK}>
+                  rss.xml
+                </Link>
+                <Link href="/llms.txt" className={CELL_LINK}>
+                  llms.txt
+                </Link>
+              </div>
+            </div>
+
+            <div className={FOUR_COL_CELL}>
+              <span className={CELL_LABEL}>copyright</span>
+              <span className="text-foreground">
+                © 2026{" "}
+                <span className="heading-serif text-[13.5px]">
+                  Rajkumar Neupane
+                </span>
+              </span>
+            </div>
           </div>
         </div>
       </div>
+
+      <SignalDivider bleed={false} className="!mb-0" />
     </footer>
+  );
+
+  if (embedded) return inner;
+
+  return (
+    <div className="mx-auto w-full max-w-screen px-2">
+      <div className="signal-guard-rail mx-auto w-full max-w-3xl">{inner}</div>
+    </div>
   );
 }

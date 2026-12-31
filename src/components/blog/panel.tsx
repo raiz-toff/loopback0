@@ -8,12 +8,10 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@fumadocs/b
 import { useCopyButton } from '@fumadocs/base-ui/utils/use-copy-button';
 import { cn } from '@/lib/cn';
 
-// Ported from the fumadocs.dev blog (apps/docs/components/blog/panel.tsx, MIT).
-
 const buttonClass =
-  'inline-flex items-center gap-2 rounded-lg px-3 py-2 font-medium transition-all duration-150 hover:bg-fd-accent hover:text-fd-accent-foreground active:scale-95';
+  'inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-[background-color,color,transform] duration-150 hover:bg-muted hover:text-foreground active:scale-[0.96]';
 
-/** The table of contents and share button of a post, floating at the bottom. */
+/** Floating translucent Mira Table of Contents & Share bar on blog posts. */
 export function BlogPanel() {
   const items = useTOCItems();
   const [open, setOpen] = useState(false);
@@ -27,10 +25,10 @@ export function BlogPanel() {
     <Collapsible
       open={open}
       onOpenChange={setOpen}
-      className="fixed bottom-2 left-1/2 z-20 w-full max-w-[calc(100%-1rem)] -translate-x-1/2 rounded-xl border bg-fd-secondary/80 p-1 text-sm shadow-md backdrop-blur-sm sm:bottom-4 sm:max-w-[400px]"
+      className="fixed bottom-3 left-1/2 z-20 w-full max-w-[calc(100%-1rem)] -translate-x-1/2 rounded-lg bg-popover p-1 text-xs shadow-md ring-1 ring-foreground/10 backdrop-blur-md sm:bottom-4 sm:max-w-[380px] dark:ring-white/12"
     >
       <CollapsibleContent>
-        <TOCScrollArea className="max-h-[min(600px,calc(100vh-7.5rem))]">
+        <TOCScrollArea className="max-h-[min(560px,calc(100vh-7.5rem))]">
           <TOCItems>
             {items.map((item) => (
               <TOCItem key={item.url} item={item} onClick={() => setOpen(false)} />
@@ -38,16 +36,23 @@ export function BlogPanel() {
           </TOCItems>
         </TOCScrollArea>
       </CollapsibleContent>
-      <div className="flex flex-row gap-2">
+      <div className="flex flex-row gap-1.5">
         {items.length > 0 && (
-          <CollapsibleTrigger className={cn(buttonClass, 'min-w-0')}>
-            <span className="truncate">Table of Contents</span>
+          <CollapsibleTrigger className={cn(buttonClass, 'min-w-0 text-foreground')}>
+            <span className="truncate">On this page</span>
             <ChevronDown
-              className={cn('size-3.5 shrink-0 text-fd-muted-foreground transition-transform', open && 'rotate-180')}
+              className={cn(
+                'size-3.5 shrink-0 text-muted-foreground transition-transform',
+                open && 'rotate-180',
+              )}
             />
           </CollapsibleTrigger>
         )}
-        <button type="button" className={cn(buttonClass, 'ms-auto text-fd-muted-foreground')} onClick={onShare}>
+        <button
+          type="button"
+          className={cn(buttonClass, 'ms-auto text-muted-foreground')}
+          onClick={onShare}
+        >
           <ShareIcon className="size-3.5 shrink-0" />
           {shared ? 'Copied' : 'Share'}
         </button>

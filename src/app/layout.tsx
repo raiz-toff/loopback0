@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { Caveat, Figtree, Geist, Geist_Mono, JetBrains_Mono } from "next/font/google";
+import { Caveat } from "next/font/google";
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
+import { GeistSerif } from "geist/font/serif/variable";
 import { Provider } from "@/components/docs/provider";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -8,36 +11,19 @@ import { siteOpenGraph, siteTitle } from "@/lib/site-metadata";
 import { BottomNavProvider } from "@/components/bottom-nav/context";
 import ScrollToTop from "@/components/scroll-to-top";
 import DsNavbar from "@/components/ds-navbar";
+import type { CommandDocItem } from "@/components/command-menu";
 import { ResumeLinks } from "@/components/resume-links";
+import { getPosts } from "@/lib/blog-posts";
+import { source } from "@/lib/source";
 import "./globals.css";
 
-// Geist stays as the fallback behind the design system's faces (globals.css points
-// --font-geist-sans at Figtree), so it is not preloaded.
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  preload: false,
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  preload: false,
-});
-
-// Decorative faces: not preloaded, so they don't compete with the LCP image
-// and the body fonts. They still load as soon as text using them renders.
+// Decorative handwritten face: not preloaded, so it doesn't compete with LCP
+// and body fonts. Loads only when handwritten notes render.
 const caveat = Caveat({
   variable: "--font-caveat",
   subsets: ["latin"],
   preload: false,
 });
-
-// PersonalDesignSystem faces (globals.css "Design system"): Figtree is the site's text face, so
-// it is preloaded; JetBrains Mono is for code and loads when a code block renders.
-const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
-const jetbrainsMono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["latin"], preload: false });
-
 
 const description = siteDescription;
 
@@ -60,8 +46,6 @@ export const metadata: Metadata = {
   alternates: {
     types: { "application/rss+xml": "/rss.xml" },
   },
-  // app/favicon.ico covers the classic path; these add the sharp variants.
-  // The svg is scheme-aware (its tile swaps dark via an embedded media query).
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml", sizes: "any" },
@@ -75,17 +59,56 @@ export const metadata: Metadata = {
   },
 };
 
+function buildSearchDocs(): CommandDocItem[] {
+  const items: CommandDocItem[] = [];
+
+  for (const page of source.getPages()) {
+    if (page.path.endsWith("index.mdx")) continue;
+    if (/^\/docs\/(labs|ccna-labs)\//.test(page.url)) {
+      const hint = page.url.startsWith("/docs/ccna-labs/") ? "CCNA lab" : "Lab";
+      items.push({
+        title: page.data.title,
+        href: page.url,
+        category: "lab",
+        hint,
+      });
+    } else if (page.url.startsWith("/docs/projects/")) {
+      items.push({
+        title: page.data.title,
+        href: page.url,
+        category: "project",
+        hint: "Docs",
+      });
+    }
+  }
+
+  for (const post of getPosts()) {
+    items.push({
+      title: post.title,
+      href: post.url,
+      category: "blog",
+      hint: post.date?.toLocaleDateString("en-CA", {
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      }),
+    });
+  }
+
+  return items;
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const searchDocs = buildSearchDocs();
+
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${caveat.variable} ${figtree.variable} ${jetbrainsMono.variable} h-full antialiased`}
-      // The design system's styles are all scoped to html[data-ds] (globals.css). It began as a
-      // preview behind ?ds=1; the attribute is now always set, so it is the site's design.
+      className={`${GeistSans.variable} ${GeistMono.variable} ${GeistSerif.variable} ${caveat.variable} h-full antialiased`}
       data-ds="1"
       suppressHydrationWarning
     >
@@ -121,8 +144,6 @@ export default function RootLayout({
                   }
                 };
               }
-              // Plain-HTTP origins (LAN dev) also lack ClipboardItem, which
-              // Fumadocs' "Copy Markdown" uses. Copy its text/plain part as text.
               if (typeof window !== 'undefined' && typeof window.ClipboardItem === 'undefined') {
                 window.ClipboardItem = function(items) { this.items = items; };
                 navigator.clipboard.write = function(entries) {
@@ -138,22 +159,17 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col pb-16 sm:pb-0" suppressHydrationWarning>
-        {/* RootProvider's next-themes reads the same localStorage "theme" key
-            the old inline script wrote, so saved preferences carry over. */}
         <Provider>
           <BottomNavProvider>
-            <DsNavbar />
+            <DsNavbar searchDocs={searchDocs} />
             <ResumeLinks />
             {children}
             <ScrollToTop />
           </BottomNavProvider>
         </Provider>
         <Analytics />
-        {/* Real-user Core Web Vitals (LCP, INP, CLS) per route. CrUX has
-            too little traffic data for a personal site to report field data. */}
         <SpeedInsights />
       </body>
     </html>
   );
 }
-

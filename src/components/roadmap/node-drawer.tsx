@@ -109,7 +109,9 @@ function resolveThumbnail(res: RoadmapResource): string | null {
   if (lower.includes("multi-vendor")) return "/img/lab-log/multi-vendor.jpg";
   if (lower.includes("windows-powershell")) return "/img/lab-log/remoting.jpg";
   if (lower.includes("my-homelab")) return "/img/lab-log/cml.jpg";
-  if (lower.includes("/docs/projects/marrow")) return "/img/marrow/wordmark-dark.svg";
+  if (lower.includes("/docs/projects/marrow") || lower.includes("marrowdiagram.vercel.app")) {
+    return "/img/marrow/wordmark-dark.svg";
+  }
   if (lower.includes("/docs/projects/milewage")) return "/img/milewage/lockup-reverse.svg";
 
   // Automatically pull your site's live OG card for any blog post or docs/lab page

@@ -1,13 +1,23 @@
 import { ConductorStripe } from "./conductor-stripe";
 
 /**
- * Reading progress as the brand's conductor stripe: a 3px T568B strip pinned to the top of the
- * viewport that fills left to right as the page scrolls, pin by pin. Pure CSS (a scroll-driven
- * animation, `.reading-stripe` in globals.css), so it costs no script; browsers without
- * scroll-driven animations simply don't show it.
- *
- * @returns The stripe; render it once on a blog post or lab guide.
+ * Reading progress as the brand's T568B conductor stripe, pinned to the top of
+ * the viewport and constrained to match the global layout width (`max-w-3xl` on
+ * centered Blog pages, full docs shell width when `wide` is true).
  */
-export function ReadingStripe() {
-  return <ConductorStripe className="reading-stripe h-[3px]" />;
+export function ReadingStripe({ wide = false }: { wide?: boolean } = {}) {
+  return (
+    <div
+      aria-hidden
+      className={`pointer-events-none fixed inset-x-0 top-0 z-70 ${
+        wide ? "" : "px-2"
+      }`}
+    >
+      <div
+        className={`mx-auto w-full ${wide ? "max-w-[90rem]" : "max-w-3xl"}`}
+      >
+        <ConductorStripe className="reading-stripe h-[3px] w-full" />
+      </div>
+    </div>
+  );
 }

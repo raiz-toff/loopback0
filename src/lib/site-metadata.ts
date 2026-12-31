@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { siteDescription } from '@/lib/shared';
 
-/** Default page title: name plus the target-role headline (not a job title held). */
-export const siteTitle = 'Rajkumar Neupane — CCNA · Network Support & NOC';
+/** Default page title: name + real credentials and focus. */
+export const siteTitle = 'Rajkumar Neupane · CCNA · Home Lab & Network Notes';
 
 /**
  * Site-wide Open Graph defaults. Used by the root layout, and spread by any page
@@ -19,7 +19,7 @@ export const siteOpenGraph = {
       url: '/social.png',
       width: 2848,
       height: 1504,
-      alt: 'RN monogram built from the 8 twisted-pair conductors in T568B order — Rajkumar Neupane, CCNA · Network Support',
+      alt: 'RN monogram built from the 8 twisted-pair conductors in T568B order - Rajkumar Neupane',
     },
   ],
 } satisfies NonNullable<Metadata['openGraph']>;

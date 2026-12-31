@@ -7,14 +7,6 @@ import {
   type MarkType,
 } from "@/components/kokonutui/marker-text";
 
-const MARK_COLORS: Record<MarkType, string> = {
-  highlight: "#D9711F",
-  underline: "#2E7D46",
-  circle: "#D9711F",
-  box: "#2E7D46",
-  strike: "#D9711F",
-};
-
 const MARK_TOKEN_RE = /\{\{(highlight|underline|circle|box|strike):([^}]+)\}\}/;
 
 /**
@@ -38,7 +30,6 @@ function renderInline(text: string): ReactNode[] {
         <Mark
           key={i}
           type={type}
-          color={MARK_COLORS[type]}
           className="font-medium text-foreground"
         >
           {label}
@@ -56,7 +47,7 @@ function renderInline(text: string): ReactNode[] {
       return (
         <code
           key={i}
-          className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground"
+          className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground"
         >
           {part.slice(1, -1)}
         </code>

@@ -113,8 +113,8 @@ const TRACE_D = [
 ];
 
 const THEME_VARS = {
-  '--seg-light': '#0e7490',
-  '--seg-dark': '#2dd4bf',
+  '--seg-light': 'var(--foreground)',
+  '--seg-dark': 'var(--foreground)',
 } as React.CSSProperties;
 
 export function CcnaTopology() {
@@ -129,37 +129,37 @@ export function CcnaTopology() {
       {/* MOBILE (< md): Vertical tree list with sleek indicator strip */}
       <div className="flex flex-col gap-3 md:hidden">
         {/* Core Router Badge */}
-        <div className="flex items-center gap-3 rounded-xl border border-fd-border bg-fd-card/80 p-3.5 backdrop-blur-sm shadow-xs">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-[var(--seg)]/30 bg-[var(--seg)]/10 text-[var(--seg)]">
-            <Network className="size-5" strokeWidth={1.8} />
+        <div className="flex items-center gap-3 rounded-lg bg-card p-3.5 ring-1 ring-foreground/10 dark:ring-white/10">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-foreground">
+            <Network className="size-4.5" strokeWidth={1.75} />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-fd-foreground">
+              <span className="font-mono text-xs font-medium text-foreground">
                 CCNA 200-301 · Core
               </span>
-              <span className="rounded-full bg-[var(--seg)]/15 px-2 py-0.5 font-mono text-[9px] font-medium text-[var(--seg)]">
-                6 Domains
+              <span className="rounded-sm border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-foreground">
+                6 domains
               </span>
             </div>
-            <div className="mt-0.5 font-mono text-[11px] text-fd-muted-foreground">
-              v1.1 Blueprint · 120 Mins
+            <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+              v1.1 blueprint · 120 mins
             </div>
           </div>
         </div>
 
         {/* Domain Cards */}
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2">
           {MODULES.map((m) => {
             const Icon = ICONS[m.icon];
             return (
               <Link
                 key={m.id}
                 href={m.href}
-                className="group relative flex items-center gap-3.5 rounded-xl border border-fd-border bg-fd-card/70 p-3.5 no-underline backdrop-blur-sm transition-all duration-200 hover:-translate-y-px hover:border-[var(--seg)] hover:shadow-xs active:scale-[0.98]"
+                className="group relative flex items-center gap-3 rounded-lg bg-card p-3 no-underline ring-1 ring-foreground/10 transition-colors hover:bg-muted/60 active:scale-[0.98] dark:ring-white/10"
               >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-fd-border bg-fd-muted/40 text-[var(--seg)] transition-colors group-hover:border-[var(--seg)]">
-                  <Icon className="size-4.5" strokeWidth={1.8} />
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50 text-foreground">
+                  <Icon className="size-4" strokeWidth={1.75} />
                 </span>
 
                 <span className="min-w-0 flex-1">
@@ -194,20 +194,20 @@ export function CcnaTopology() {
       {/* DESKTOP (>= md): Authentic Marrow Hardware Chassis & PCB Bus */}
       <div className="hidden w-full items-center md:flex">
         {/* Core Router */}
-        <div className="group/core shrink-0 flex-col items-center justify-center gap-2 rounded-xl border border-fd-border bg-fd-card/70 px-4 py-6 text-center backdrop-blur-sm transition-all duration-200 hover:-translate-y-px hover:border-[var(--seg)] hover:shadow-md md:flex md:w-36">
-          <div className="flex size-11 items-center justify-center rounded-lg border border-fd-border bg-fd-muted/50 text-[var(--seg)] shadow-xs transition-transform duration-200 group-hover/core:scale-105">
-            <Network className="size-5.5" strokeWidth={1.9} />
+        <div className="group/core shrink-0 flex-col items-center justify-center gap-2 rounded-lg bg-card px-4 py-6 text-center ring-1 ring-foreground/10 md:flex md:w-36 dark:ring-white/10">
+          <div className="flex size-10 items-center justify-center rounded-md border border-border bg-muted/60 text-foreground">
+            <Network className="size-5" strokeWidth={1.8} />
           </div>
           <div>
-            <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-fd-foreground">
+            <div className="font-mono text-[11px] font-semibold text-foreground">
               CCNA 200-301
             </div>
-            <div className="mt-0.5 font-mono text-[9.5px] tracking-wide text-fd-muted-foreground">
+            <div className="mt-0.5 font-mono text-[10px] text-muted-foreground">
               v1.1 blueprint
             </div>
           </div>
-          <div className="mt-1 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-[var(--seg)]">
-            <span className="size-1.5 rounded-full bg-[var(--seg)] motion-safe:animate-pulse" />
+          <div className="mt-1 flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground">
+            <span className="size-1.5 rounded-full bg-foreground" />
             6 domains
           </div>
         </div>
@@ -266,7 +266,7 @@ export function CcnaTopology() {
               <Link
                 key={m.id}
                 href={m.href}
-                className="group relative flex w-full min-w-0 items-center gap-3.5 rounded-xl border border-fd-border bg-fd-card/70 px-4 py-3 no-underline backdrop-blur-sm transition-all duration-200 hover:-translate-y-px hover:border-[var(--seg-light)] hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-ring"
+                className="group relative flex w-full min-w-0 items-center gap-3.5 rounded-lg bg-card px-4 py-3 no-underline ring-1 ring-foreground/10 transition-colors hover:bg-muted/60 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:ring-white/10"
                 onMouseEnter={() => setHovered(m.id)}
                 onMouseLeave={() => setHovered(null)}
                 onFocus={() => setHovered(m.id)}

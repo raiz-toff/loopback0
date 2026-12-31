@@ -9,7 +9,6 @@ export interface CableBadgeProps {
   status?: DeviceStatus;
   animated?: boolean;
   label?: string;
-  /** 'badge' (standalone pill), 'wire' (stretched cable line with center chip), or 'pill' (compact) */
   variant?: 'badge' | 'wire' | 'pill';
   className?: string;
 }
@@ -24,11 +23,11 @@ export const MODE_LABEL: Record<LinkMode, string> = {
 };
 
 export const CABLE_STATUS_COLOR: Record<DeviceStatus, string> = {
-  up: 'bg-emerald-500 border-emerald-500 text-emerald-500',
-  degraded: 'bg-amber-500 border-amber-500 text-amber-500',
-  down: 'bg-rose-500 border-rose-500 text-rose-500',
-  planned: 'bg-sky-500 border-sky-500 text-sky-500',
-  unknown: 'bg-slate-400 border-slate-400 text-slate-400',
+  up: 'bg-foreground',
+  degraded: 'bg-muted-foreground',
+  down: 'bg-muted-foreground/45',
+  planned: 'bg-muted-foreground/60',
+  unknown: 'bg-muted-foreground/35',
 };
 
 export function CableBadge({
@@ -40,45 +39,37 @@ export function CableBadge({
   variant = 'badge',
   className,
 }: CableBadgeProps) {
-  // Wire mode: stretches horizontally between devices with extending lines and a center speed pill
   if (variant === 'wire') {
     return (
-      <div className={cn('relative flex items-center justify-center w-full my-0.5', className)}>
-        {/* Full-width cable wire */}
+      <div className={cn('relative my-0.5 flex w-full items-center justify-center', className)}>
         <div
           className={cn(
-            'w-full transition-all',
-            mode === 'trunk' && 'border-y border-emerald-500 h-2 bg-emerald-500/10',
-            mode === 'tunnel' && 'border-b-2 border-dashed border-sky-500 h-0',
-            mode === 'peering' && 'border-b-2 border-dotted border-purple-500 h-0',
-            mode === 'stack' && 'h-1.5 rounded-full bg-indigo-500',
+            'w-full transition-colors',
+            mode === 'trunk' && 'h-1.5 border-y border-foreground/40 bg-muted',
+            mode === 'tunnel' && 'h-0 border-b border-dashed border-foreground/45',
+            mode === 'peering' && 'h-0 border-b border-dotted border-foreground/45',
+            mode === 'stack' && 'h-1 rounded-xs bg-foreground/70',
             mode !== 'trunk' &&
               mode !== 'tunnel' &&
               mode !== 'peering' &&
               mode !== 'stack' &&
-              cn('h-1 rounded-full', CABLE_STATUS_COLOR[status]?.split(' ')[0]),
+              cn('h-px', CABLE_STATUS_COLOR[status]),
           )}
         />
 
-        {/* Center badge chip */}
-        <div className="absolute flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-fd-border bg-fd-background shadow-xs text-[10.5px] font-mono font-bold tracking-tight">
+        <div className="absolute flex items-center gap-1.5 rounded-sm border border-border bg-background px-1.5 py-0.5 font-mono text-[10.5px] font-medium tracking-tight">
           {animated && (
-            <span
-              className={cn(
-                'size-1.5 rounded-full animate-ping',
-                status === 'up' ? 'bg-emerald-400' : 'bg-amber-400',
-              )}
-            />
+            <span className="size-1.5 animate-ping rounded-full bg-foreground" />
           )}
-          <span className="text-fd-foreground">{label || speed}</span>
+          <span className="text-foreground">{label || speed}</span>
           {mode === 'trunk' && (
-            <span className="text-[9px] font-sans font-medium text-fd-muted-foreground uppercase">
-              Trunk
+            <span className="font-sans text-[10px] text-muted-foreground">
+              trunk
             </span>
           )}
           {mode === 'tunnel' && (
-            <span className="text-[9px] font-sans font-medium text-sky-500 uppercase">
-              Tunnel
+            <span className="font-sans text-[10px] text-muted-foreground">
+              tunnel
             </span>
           )}
         </div>
@@ -86,55 +77,53 @@ export function CableBadge({
     );
   }
 
-  // Pill mode: ultra-compact cable connection for inline text
   if (variant === 'pill') {
     return (
-      <span className={cn('relative inline-flex items-center justify-center px-1 shrink-0', className)}>
+      <span className={cn('relative inline-flex shrink-0 items-center justify-center px-1', className)}>
         <span
           className={cn(
-            'w-8 transition-all',
-            mode === 'trunk' && 'border-y border-emerald-500 h-1.5 bg-transparent',
-            mode === 'tunnel' && 'border-b-2 border-dashed border-sky-500 h-0',
-            mode === 'peering' && 'border-b-2 border-dotted border-purple-500 h-0',
+            'w-8',
+            mode === 'trunk' && 'h-1 border-y border-foreground/40 bg-transparent',
+            mode === 'tunnel' && 'h-0 border-b border-dashed border-foreground/45',
+            mode === 'peering' && 'h-0 border-b border-dotted border-foreground/45',
             mode !== 'trunk' &&
               mode !== 'tunnel' &&
               mode !== 'peering' &&
-              cn('h-0.5', CABLE_STATUS_COLOR[status]?.split(' ')[0]),
+              cn('h-px', CABLE_STATUS_COLOR[status]),
           )}
         />
-        <span className="absolute flex items-center gap-1 px-1.5 py-0.2 rounded-full border border-fd-border bg-fd-background text-[9px] font-mono font-medium shadow-xs">
+        <span className="absolute flex items-center gap-1 rounded-sm border border-border bg-background px-1.5 py-0.2 font-mono text-[9px] font-medium">
           <span>{label || speed}</span>
         </span>
       </span>
     );
   }
 
-  // Standalone badge mode: pill with status LED indicator and optional pulse animation
   return (
     <div
       className={cn(
-        'inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-fd-border bg-fd-card text-xs font-mono font-medium shadow-xs transition-colors',
+        'inline-flex items-center gap-2 rounded-sm border border-border bg-card px-2 py-0.5 font-mono text-xs font-medium transition-colors',
         className,
       )}
     >
-      <span className="relative flex size-2">
+      <span className="relative flex size-1.5">
         {animated && (
           <span
             className={cn(
-              'animate-ping absolute inline-flex h-full w-full rounded-full opacity-75',
-              CABLE_STATUS_COLOR[status]?.split(' ')[0],
+              'absolute inline-flex h-full w-full animate-ping rounded-full opacity-75',
+              CABLE_STATUS_COLOR[status],
             )}
           />
         )}
         <span
           className={cn(
-            'relative inline-flex rounded-full size-2',
-            CABLE_STATUS_COLOR[status]?.split(' ')[0],
+            'relative inline-flex size-1.5 rounded-full',
+            CABLE_STATUS_COLOR[status],
           )}
         />
       </span>
-      <span className="text-fd-foreground font-semibold">{label || speed}</span>
-      <span className="text-fd-muted-foreground border-l border-fd-border pl-2 text-[10px] font-sans font-normal uppercase tracking-wider">
+      <span className="font-medium text-foreground">{label || speed}</span>
+      <span className="border-l border-border pl-2 font-sans text-[11px] font-normal text-muted-foreground">
         {MODE_LABEL[mode]}
       </span>
     </div>

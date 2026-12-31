@@ -65,8 +65,8 @@ export function CommaOverview() {
       <OverviewHero
         identity={
           <div className="flex items-center gap-4">
-            <img src="/img/comma/logo.png" alt="Comma logo" className="size-[72px] rounded-2xl" />
-            <span className="text-[1.75rem] font-bold tracking-tight text-fd-foreground">Comma</span>
+            <img src="/img/comma/logo.png" alt="Comma logo" className="size-16 rounded-lg outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10" />
+            <span className="heading-serif text-3xl text-foreground">Comma</span>
           </div>
         }
         note={
@@ -89,7 +89,7 @@ export function CommaOverview() {
       <div className="not-prose">
         <ul className="mt-6 grid list-none grid-cols-3 gap-3 p-0">
           {SHOTS.map((s) => (
-            <li key={s.src} className="overflow-hidden rounded-xl border border-fd-border">
+            <li key={s.src} className="overflow-hidden rounded-lg ring-1 ring-foreground/10 dark:ring-white/10">
               <Image src={s.src} alt={s.alt} width={480} height={1000} sizes="(min-width: 640px) 240px, 33vw" className="aspect-[9/16] w-full object-cover object-top" />
             </li>
           ))}

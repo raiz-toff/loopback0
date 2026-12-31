@@ -1,115 +1,186 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { links } from "@/data/profile";
-import { useClickSound } from "@/hooks/use-click-sound";
-import { useIsClient } from "@/hooks/use-is-client";
-import { downloadResume } from "@/lib/resume-download";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { useRouter } from "next/navigation";
+import { Dialog } from "@base-ui/react/dialog";
+import { flushSync } from "react-dom";
+import { useTheme } from "next-themes";
+import {
+  BookOpen,
+  Copy,
+  EthernetPort,
+  FileDown,
+  FolderGit2,
+  Images,
+  Mail,
+  Monitor,
+  Moon,
+  PenLine,
+  Route,
+  Rss,
+  SunMedium,
+  User,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import RNMark from "@/components/rn-mark";
+import {
+  CornerDownLeftIcon,
+  GitHubIcon,
+  LinkedInIcon,
+  SearchIcon,
+  VerifiedIcon,
+  XBrandIcon,
+} from "@/components/icons";
+import { links, projects } from "@/data/profile";
 import { cn } from "@/lib/cn";
-import { CornerDownLeftIcon, SearchIcon } from "./icons";
 import { getContactEmail } from "@/lib/contact";
+import { haptic } from "@/lib/haptic";
+import { downloadResume } from "@/lib/resume-download";
+import {
+  isSoundEnabled,
+  playClickSound,
+  playCopySuccessSound,
+  playRj45LatchSound,
+  subscribeSoundPreference,
+  toggleSoundEnabled,
+} from "@/lib/soundcn/sound-engine";
 
-type Command = {
-  group: string;
-  label: string;
+export type CommandDocItem = {
+  title: string;
+  href: string;
+  category: "project" | "lab" | "blog";
   hint?: string;
+};
+
+type CommandKind = "page" | "project" | "lab" | "post" | "link" | "command";
+
+type CommandEntry = {
+  id: string;
+  group: string;
+  title: string;
+  kind: CommandKind;
+  icon: React.ReactNode;
+  hint?: string;
+  shortcut?: string;
+  keywords?: string[];
   action: () => void;
 };
 
-function buildCommands(close: () => void): Command[] {
-  const go = (hash: string) => () => {
-    close();
-    // On the homepage the section exists — smooth-scroll to it. From any
-    // other route (/about, /blog…) it doesn't, so navigate home with the
-    // hash and let the browser land on the section.
-    const el = document.querySelector(hash);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
-    else window.location.assign(`/${hash}`);
-  };
-  const open = (url: string) => () => {
-    close();
-    window.open(url, "_blank", "noopener,noreferrer");
-  };
-  // Same-site destinations navigate in place instead of spawning a tab.
-  const visit = (url: string) => () => {
-    close();
-    window.location.assign(url);
-  };
+const ENTER_ACTION_LABELS: Record<CommandKind, string> = {
+  page: "Go to page",
+  project: "Go to project",
+  lab: "Go to lab",
+  post: "Read post",
+  link: "Open link",
+  command: "Run command",
+};
 
-  return [
-    { group: "Sections", label: "About", action: go("#about") },
-    { group: "Sections", label: "Stack", action: go("#stack") },
-    { group: "Sections", label: "Experience", action: go("#experience") },
-    { group: "Sections", label: "Certifications", action: go("#certs") },
-    { group: "Sections", label: "Blog", action: go("#blog") },
-    { group: "Sections", label: "Labs", action: go("#lab-log") },
-    { group: "Sections", label: "Projects", action: go("#projects") },
-    { group: "Sections", label: "Roadmap", action: go("#roadmap") },
-    { group: "Sections", label: "Contact", action: go("#contact") },
-    { group: "Links", label: "GitHub", hint: "raiz-toff", action: open(links.github) },
-    { group: "Links", label: "LinkedIn", hint: "rjneupane", action: open(links.linkedin) },
-    { group: "Links", label: "Credly", hint: "verify badges", action: open(links.credly) },
-    { group: "Links", label: "Labs", hint: "rajkumarneupane.com/docs/labs", action: visit(links.labs) },
-    { group: "Links", label: "Blog", hint: "rajkumarneupane.com/blog", action: visit("/blog") },
-    { group: "Links", label: "Gallery", hint: "rajkumarneupane.com/gallery", action: visit("/gallery") },
-    {
-      group: "Links",
-      label: "Resume",
-      hint: "pdf",
-      action: () => {
-        close();
-        downloadResume().catch(visit(links.resume));
-      },
-    },
-    {
-      group: "Links",
-      label: "Email",
-      hint: "opens your mail app",
-      action: () => {
-        close();
-        // the address is fetched on demand (lib/contact.ts), never shipped in the bundle
-        getContactEmail()
-          .then((email) => { window.location.href = `mailto:${email}`; })
-          .catch(visit(links.linkedin));
-      },
-    },
-  ];
+const CHORD_ROUTES: Record<string, string> = {
+  h: "/",
+  l: "/docs/labs",
+  p: "/docs/projects",
+  b: "/blog",
+  s: "/about",
+  g: "/gallery",
+  c: "/contact",
+  r: "/roadmap",
+};
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return (
+    target.tagName === "INPUT" ||
+    target.tagName === "TEXTAREA" ||
+    target.tagName === "SELECT" ||
+    target.isContentEditable
+  );
 }
 
-export function Kbd({ children }: { children: React.ReactNode }) {
+/**
+ * Inset 1px keycap adapted from ncdai/chanhdai.com `ds/ui/kbd.tsx` (MIT).
+ */
+export function Kbd({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"kbd">) {
   return (
-    <kbd className="pointer-events-none inline-flex h-5 min-w-5 items-center justify-center rounded border bg-muted px-1 font-mono text-[10px] font-medium text-muted-foreground select-none">
+    <kbd
+      data-slot="kbd"
+      className={cn(
+        "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-xs px-1 font-sans text-xs/none font-normal tracking-tight text-muted-foreground select-none [&_svg:not([class*='size-'])]:size-3",
+        "bg-black/5 shadow-[inset_0_0_1px] shadow-black/12 dark:bg-white/10 dark:shadow-white/20",
+        className
+      )}
+      {...props}
+    >
       {children}
     </kbd>
   );
 }
 
+export function KbdGroup({
+  className,
+  ...props
+}: React.ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="kbd-group"
+      className={cn("inline-flex items-center gap-0.75", className)}
+      {...props}
+    />
+  );
+}
+
+function subscribeNoop() {
+  return () => {};
+}
+
+function getIsMacSnapshot(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+}
+
 export default function CommandMenu({
+  docs = [],
+  enableHotkeys = false,
   triggerClassName,
 }: {
+  docs?: CommandDocItem[];
+  enableHotkeys?: boolean;
   triggerClassName?: string;
 } = {}) {
+  const router = useRouter();
+  const { setTheme } = useTheme();
+
   const [isOpen, setIsOpen] = useState(false);
-  const mounted = useIsClient();
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState(0);
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const isMac = useSyncExternalStore(
+    subscribeNoop,
+    getIsMacSnapshot,
+    () => false
+  );
+  const soundEnabled = useSyncExternalStore(
+    subscribeSoundPreference,
+    isSoundEnabled,
+    () => true
+  );
+
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  // True when the last cursor move came from the keyboard: only then does the list scroll to
-  // follow it (a hover must never scroll the list under the pointer).
   const movedByKeys = useRef(false);
-  // Where the pointer last really was. Scrolling the list under a resting pointer makes the
-  // browser report it over a new row; without this check that row would steal the highlight.
   const lastPointer = useRef({ x: -1, y: -1 });
-  const [click] = useClickSound();
-
-  // Soft click on selection, whether picked by mouse or the Enter key.
-  const select = (cmd?: Command) => {
-    if (!cmd) return;
-    click();
-    cmd.action();
-  };
 
   const close = useCallback(() => {
     setIsOpen(false);
@@ -117,61 +188,518 @@ export default function CommandMenu({
     setCursor(0);
   }, []);
 
-  const commands = buildCommands(close);
-  const q = query.trim().toLowerCase();
-  const filtered = q
-    ? commands.filter(
-        (c) =>
-          c.label.toLowerCase().includes(q) || c.hint?.toLowerCase().includes(q)
-      )
-    : commands;
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setIsOpen((v) => !v);
-      } else if (e.key === "Escape") {
+  const handleOpenChange = useCallback(
+    (nextOpen: boolean) => {
+      void playClickSound({ volume: 0.45 });
+      if (nextOpen) {
+        lastPointer.current = { x: -1, y: -1 };
+        setIsOpen(true);
+      } else {
         close();
       }
+    },
+    [close]
+  );
+
+  const applyTheme = useCallback(
+    (theme: "light" | "dark" | "system") => {
+      void playClickSound({ volume: 0.5 });
+      haptic([12, 45, 22]);
+      close();
+      const reduceMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const run = () => flushSync(() => setTheme(theme));
+      if (reduceMotion || typeof document === "undefined" || !document.startViewTransition) {
+        run();
+      } else {
+        const root = document.documentElement;
+        root.dataset.themeSwitching = "";
+        const latchTimer = window.setTimeout(() => {
+          playRj45LatchSound();
+        }, 165);
+        const vt = document.startViewTransition(run);
+        vt.finished.finally(() => {
+          window.clearTimeout(latchTimer);
+          delete root.dataset.themeSwitching;
+        });
+      }
+    },
+    [close, setTheme]
+  );
+
+  const entries = useMemo<CommandEntry[]>(() => {
+    const navigate = (href: string) => () => {
+      close();
+      router.push(href);
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [close]);
 
-  useEffect(() => {
-    if (isOpen) {
-      // forget where the pointer was the last time the menu was open
-      lastPointer.current = { x: -1, y: -1 };
-      inputRef.current?.focus();
-      const origOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = origOverflow;
-      };
+    const jumpSection = (hash: string) => () => {
+      close();
+      const el =
+        typeof document !== "undefined" ? document.querySelector(hash) : null;
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+      else router.push(`/${hash}`);
+    };
+
+    const openExternal = (url: string) => () => {
+      close();
+      window.open(url, "_blank", "noopener,noreferrer");
+    };
+
+    const list: CommandEntry[] = [
+      // Menu (sentence-case headings per chanhdai.com 2026-12-28 convention)
+      {
+        id: "menu-home",
+        group: "Menu",
+        title: "Home",
+        kind: "page",
+        icon: <RNMark className="h-3.5 w-auto" />,
+        shortcut: "GH",
+        keywords: ["front", "index", "bio"],
+        action: navigate("/"),
+      },
+      {
+        id: "menu-labs",
+        group: "Menu",
+        title: "Labs",
+        kind: "page",
+        icon: <EthernetPort strokeWidth={1.75} />,
+        shortcut: "GL",
+        keywords: ["ccna", "homelab", "guides", "networking"],
+        action: navigate(links.labs),
+      },
+      {
+        id: "menu-projects",
+        group: "Menu",
+        title: "Projects",
+        kind: "page",
+        icon: <FolderGit2 strokeWidth={1.75} />,
+        shortcut: "GP",
+        keywords: ["open source", "tools", "apps"],
+        action: navigate(links.projects),
+      },
+      {
+        id: "menu-blog",
+        group: "Menu",
+        title: "Blog",
+        kind: "page",
+        icon: <PenLine strokeWidth={1.75} />,
+        shortcut: "GB",
+        keywords: ["writing", "articles", "posts"],
+        action: navigate(links.blog),
+      },
+      {
+        id: "menu-story",
+        group: "Menu",
+        title: "My story",
+        kind: "page",
+        icon: <User strokeWidth={1.75} />,
+        shortcut: "GS",
+        keywords: ["about", "kathmandu", "background"],
+        action: navigate("/about"),
+      },
+      {
+        id: "menu-gallery",
+        group: "Menu",
+        title: "Gallery",
+        kind: "page",
+        icon: <Images strokeWidth={1.75} />,
+        shortcut: "GG",
+        keywords: ["photos", "photography", "workshop"],
+        action: navigate(links.gallery),
+      },
+      {
+        id: "menu-contact",
+        group: "Menu",
+        title: "Contact",
+        kind: "page",
+        icon: <Mail strokeWidth={1.75} />,
+        shortcut: "GC",
+        keywords: ["email", "hire", "message", "postcard", "globe"],
+        action: navigate("/contact"),
+      },
+      {
+        id: "menu-roadmap",
+        group: "Menu",
+        title: "Roadmap",
+        kind: "page",
+        icon: <Route strokeWidth={1.75} />,
+        shortcut: "GR",
+        keywords: ["learning", "progress", "goals"],
+        action: navigate("/roadmap"),
+      },
+
+      // Portfolio sections on /
+      {
+        id: "sec-about",
+        group: "Portfolio",
+        title: "About",
+        kind: "page",
+        icon: <User strokeWidth={1.75} />,
+        action: jumpSection("#about"),
+      },
+      {
+        id: "sec-projects",
+        group: "Portfolio",
+        title: "Recent projects",
+        kind: "page",
+        icon: <FolderGit2 strokeWidth={1.75} />,
+        action: jumpSection("#projects"),
+      },
+      {
+        id: "sec-labs",
+        group: "Portfolio",
+        title: "Lab notes",
+        kind: "page",
+        icon: <EthernetPort strokeWidth={1.75} />,
+        action: jumpSection("#lab-log"),
+      },
+      {
+        id: "sec-writing",
+        group: "Portfolio",
+        title: "Writing",
+        kind: "page",
+        icon: <PenLine strokeWidth={1.75} />,
+        action: jumpSection("#blog"),
+      },
+    ];
+
+    // Projects (from profile.ts + docs)
+    const seenProjectHrefs = new Set<string>();
+    for (const p of projects) {
+      const target = p.page ?? p.docs ?? p.source ?? "#";
+      const external = target.startsWith("http");
+      seenProjectHrefs.add(target);
+      list.push({
+        id: `proj-${p.name}`,
+        group: "Projects",
+        title: p.name,
+        kind: external ? "link" : "project",
+        icon: <FolderGit2 strokeWidth={1.75} />,
+        hint: p.stack,
+        keywords: [p.kind, p.stack, p.description],
+        action: external ? openExternal(target) : navigate(target),
+      });
     }
-  }, [isOpen]);
 
-  // Keep the highlighted row in view when the keyboard moves it.
+    for (const d of docs) {
+      if (d.category === "project" && !seenProjectHrefs.has(d.href)) {
+        list.push({
+          id: `doc-proj-${d.href}`,
+          group: "Projects",
+          title: d.title,
+          kind: "project",
+          icon: <FolderGit2 strokeWidth={1.75} />,
+          hint: d.hint,
+          keywords: ["project", d.hint ?? ""],
+          action: navigate(d.href),
+        });
+      }
+    }
+
+    // Lab guides
+    for (const d of docs) {
+      if (d.category === "lab") {
+        list.push({
+          id: `doc-lab-${d.href}`,
+          group: "Lab guides",
+          title: d.title,
+          kind: "lab",
+          icon: <BookOpen strokeWidth={1.75} />,
+          hint: d.hint,
+          keywords: ["lab", "ccna", "guide", d.hint ?? ""],
+          action: navigate(d.href),
+        });
+      }
+    }
+
+    // Blog posts
+    for (const d of docs) {
+      if (d.category === "blog") {
+        list.push({
+          id: `doc-blog-${d.href}`,
+          group: "Blog",
+          title: d.title,
+          kind: "post",
+          icon: <PenLine strokeWidth={1.75} />,
+          hint: d.hint,
+          keywords: ["blog", "post", "article", d.hint ?? ""],
+          action: navigate(d.href),
+        });
+      }
+    }
+
+    // Social links
+    list.push(
+      {
+        id: "social-github",
+        group: "Social links",
+        title: "GitHub",
+        kind: "link",
+        icon: <GitHubIcon className="size-4" />,
+        hint: "raiz-toff",
+        keywords: ["code", "repos"],
+        action: openExternal(links.github),
+      },
+      {
+        id: "social-linkedin",
+        group: "Social links",
+        title: "LinkedIn",
+        kind: "link",
+        icon: <LinkedInIcon className="size-4" />,
+        hint: "rjneupane",
+        keywords: ["work", "career", "connect"],
+        action: openExternal(links.linkedin),
+      },
+      {
+        id: "social-x",
+        group: "Social links",
+        title: "X",
+        kind: "link",
+        icon: <XBrandIcon className="size-3.5" />,
+        hint: "Raiztoff",
+        keywords: ["twitter", "social", "x"],
+        action: openExternal(links.x),
+      },
+      {
+        id: "social-credly",
+        group: "Social links",
+        title: "Credly",
+        kind: "link",
+        icon: <VerifiedIcon className="size-4" />,
+        hint: "verify badges",
+        keywords: ["ccna", "ccst", "certifications"],
+        action: openExternal(links.credly),
+      }
+    );
+
+    // Theme
+    list.push(
+      {
+        id: "theme-light",
+        group: "Theme",
+        title: "Light",
+        kind: "command",
+        icon: <SunMedium strokeWidth={1.75} />,
+        keywords: ["theme", "appearance", "day", "light mode"],
+        action: () => applyTheme("light"),
+      },
+      {
+        id: "theme-dark",
+        group: "Theme",
+        title: "Dark",
+        kind: "command",
+        icon: <Moon strokeWidth={1.75} />,
+        keywords: ["theme", "appearance", "night", "dark mode"],
+        action: () => applyTheme("dark"),
+      },
+      {
+        id: "theme-system",
+        group: "Theme",
+        title: "System",
+        kind: "command",
+        icon: <Monitor strokeWidth={1.75} />,
+        keywords: ["theme", "appearance", "auto", "os"],
+        action: () => applyTheme("system"),
+      }
+    );
+
+    // Sound preference
+    list.push({
+      id: "cmd-sound",
+      group: "Sound",
+      title: soundEnabled ? "Turn off sound" : "Turn on sound",
+      kind: "command",
+      icon: soundEnabled ? (
+        <VolumeX strokeWidth={1.75} />
+      ) : (
+        <Volume2 strokeWidth={1.75} />
+      ),
+      keywords: ["mute", "unmute", "audio", "volume", "sound"],
+      action: () => {
+        const next = toggleSoundEnabled();
+        if (next) void playClickSound({ volume: 0.5 });
+        haptic(20);
+        setFeedback(next ? "Sound turned on" : "Sound turned off");
+        window.setTimeout(() => setFeedback(null), 1600);
+      },
+    });
+
+    // Other commands & resources
+    list.push(
+      {
+        id: "other-resume",
+        group: "Other",
+        title: "Download resume",
+        kind: "command",
+        icon: <FileDown strokeWidth={1.75} />,
+        hint: "PDF",
+        keywords: ["cv", "pdf", "hire"],
+        action: () => {
+          close();
+          downloadResume().catch(() => router.push(links.resume));
+        },
+      },
+      {
+        id: "other-copy-email",
+        group: "Other",
+        title: "Copy email address",
+        kind: "command",
+        icon: <Copy strokeWidth={1.75} />,
+        keywords: ["contact", "mail", "email", "hire"],
+        action: () => {
+          getContactEmail()
+            .then(async (addr) => {
+              void playCopySuccessSound();
+              haptic();
+              await navigator.clipboard.writeText(addr);
+              setFeedback("Email copied");
+              window.setTimeout(() => {
+                setFeedback(null);
+                close();
+              }, 850);
+            })
+            .catch(() => {
+              close();
+              router.push("/contact");
+            });
+        },
+      },
+      {
+        id: "other-send-email",
+        group: "Other",
+        title: "Send email",
+        kind: "command",
+        icon: <Mail strokeWidth={1.75} />,
+        hint: "mail app",
+        keywords: ["contact", "mailto"],
+        action: () => {
+          close();
+          getContactEmail()
+            .then((addr) => {
+              window.location.href = `mailto:${addr}`;
+            })
+            .catch(() => router.push("/contact"));
+        },
+      },
+      {
+        id: "other-rss",
+        group: "Other",
+        title: "RSS feed",
+        kind: "link",
+        icon: <Rss strokeWidth={1.75} />,
+        hint: "/rss.xml",
+        keywords: ["feed", "atom", "subscribe"],
+        action: openExternal("/rss.xml"),
+      }
+    );
+
+    return list;
+  }, [applyTheme, close, docs, router, soundEnabled]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return entries;
+    const terms = q.split(/\s+/);
+    return entries.filter((item) => {
+      const hay = [
+        item.title,
+        item.group,
+        item.hint ?? "",
+        ...(item.keywords ?? []),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return terms.every((t) => hay.includes(t));
+    });
+  }, [entries, query]);
+
+  const safeCursor = Math.min(cursor, Math.max(0, filtered.length - 1));
+  const activeEntry = filtered[safeCursor];
+  const activeKind: CommandKind = activeEntry?.kind ?? "page";
+
+  const select = useCallback((item?: CommandEntry) => {
+    if (!item) return;
+    if (item.id !== "cmd-sound" && item.id !== "other-copy-email") {
+      void playClickSound({ volume: 0.5 });
+    }
+    item.action();
+  }, []);
+
+  // Global Cmd/Ctrl+K, `/` slash, and `G > *` navigation chords
+  useEffect(() => {
+    if (!enableHotkeys) return;
+    // Skip navigation shortcuts inside embedded preview iframes (chanhdai.com 2026-12-30 fix)
+    const inIframe =
+      typeof window !== "undefined" && window.self !== window.top;
+
+    let gArmedUntil = 0;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        handleOpenChange(!isOpen);
+        return;
+      }
+
+      if (isOpen || inIframe) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isEditableTarget(e.target)) return;
+
+      if (e.key === "/") {
+        e.preventDefault();
+        handleOpenChange(true);
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      const now = performance.now();
+
+      if (now < gArmedUntil && CHORD_ROUTES[key]) {
+        e.preventDefault();
+        gArmedUntil = 0;
+        void playClickSound({ volume: 0.45 });
+        router.push(CHORD_ROUTES[key]!);
+        return;
+      }
+
+      if (key === "g" && !e.shiftKey) {
+        gArmedUntil = now + 850;
+      } else {
+        gArmedUntil = 0;
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [enableHotkeys, handleOpenChange, isOpen, router]);
+
+  // Keep highlighted row visible when moving via keyboard
   useEffect(() => {
     if (!movedByKeys.current) return;
     movedByKeys.current = false;
     const list = listRef.current;
     if (!list) return;
-    if (cursor === 0) {
-      // the first row has a group label above it: show that too
+    if (safeCursor === 0) {
       list.scrollTop = 0;
       return;
     }
-    list.querySelector('[role="option"][aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
-  }, [cursor]);
+    list
+      .querySelector('[role="option"][aria-selected="true"]')
+      ?.scrollIntoView({ block: "nearest" });
+  }, [safeCursor]);
 
   const moveCursor = (next: (current: number) => number) => {
+    if (filtered.length === 0) return;
     movedByKeys.current = true;
-    setCursor((c) => Math.max(0, Math.min(next(c), filtered.length - 1)));
+    setCursor((c) => {
+      const base = Math.min(c, filtered.length - 1);
+      return Math.max(0, Math.min(next(base), filtered.length - 1));
+    });
   };
 
-  const onInputKeyDown = (e: React.KeyboardEvent) => {
+  const onInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
       moveCursor((c) => c + 1);
@@ -180,10 +708,10 @@ export default function CommandMenu({
       moveCursor((c) => c - 1);
     } else if (e.key === "PageDown") {
       e.preventDefault();
-      moveCursor((c) => c + 5);
+      moveCursor((c) => c + 6);
     } else if (e.key === "PageUp") {
       e.preventDefault();
-      moveCursor((c) => c - 5);
+      moveCursor((c) => c - 6);
     } else if (e.key === "Home" && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
       moveCursor(() => 0);
@@ -192,7 +720,7 @@ export default function CommandMenu({
       moveCursor(() => filtered.length - 1);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      select(filtered[cursor]);
+      select(filtered[safeCursor]);
     }
   };
 
@@ -200,128 +728,187 @@ export default function CommandMenu({
     <>
       <button
         type="button"
-        onClick={() => {
-          click();
-          setIsOpen(true);
-        }}
+        data-slot="command-menu-trigger"
+        onClick={() => handleOpenChange(true)}
         aria-label="Search"
         className={cn(
-          "relative flex h-8 items-center gap-1.5 rounded-md px-1.5 text-muted-foreground transition-[color,scale] duration-150 ease-out after:absolute after:-inset-1.5 after:content-[''] hover:text-foreground active:scale-[0.96]",
+          "relative inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 text-muted-foreground transition-[color,background-color,scale] duration-150 ease-out select-none hover:bg-foreground/6 hover:text-foreground active:scale-[0.96]",
           triggerClassName
         )}
       >
         <SearchIcon className="size-4 shrink-0" />
-        <span className="font-sans text-sm font-medium sm:sr-only">
-          Search…
-        </span>
-        <span className="hidden gap-0.5 sm:flex">
-          <Kbd>Ctrl</Kbd>
-          <Kbd>K</Kbd>
-        </span>
+        <span className="sr-only">Search…</span>
+        <KbdGroup className="hidden md:inline-flex">
+          <Kbd className={cn(isMac && "w-5 min-w-0")}>{isMac ? "⌘" : "Ctrl"}</Kbd>
+          <Kbd className="w-5 min-w-0">K</Kbd>
+        </KbdGroup>
       </button>
 
-      {isOpen &&
-        mounted &&
-        createPortal(
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Search and quick jump"
-            className="backdrop-fade fixed inset-0 z-[100] flex items-start justify-center bg-black/60 p-3 pt-4 sm:p-4 sm:pt-[15vh] backdrop-blur-xs"
-            onMouseDown={(e) => {
-              if (e.target === e.currentTarget) close();
-            }}
-          >
-            <div className="menu-pop w-full max-w-md overflow-hidden rounded-lg border bg-background shadow-2xl">
-              <div className="flex items-center gap-2 border-b px-3">
-                <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
-                <input
-                  ref={inputRef}
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setCursor(0);
-                  }}
-                  onKeyDown={onInputKeyDown}
-                  placeholder="Type to search…"
-                  aria-label="Search commands and sections"
-                  aria-autocomplete="list"
-                  aria-controls="command-results-list"
-                  className="h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-                />
-                <span className="hidden sm:inline-flex">
-                  <Kbd>Esc</Kbd>
-                </span>
-                <button
-                  type="button"
-                  onClick={close}
-                  aria-label="Close search"
-                  className="rounded px-2 py-1 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground sm:hidden"
-                >
-                  Done
-                </button>
-              </div>
+      <Dialog.Root
+        open={isOpen}
+        onOpenChange={(open) => {
+          if (!open) close();
+          else setIsOpen(true);
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Backdrop className="fixed inset-0 isolate z-80 bg-black/25 transition-opacity duration-150 dark:bg-black/48 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
 
+          <Dialog.Popup
+            data-slot="command-dialog-content"
+            initialFocus={inputRef}
+            className={cn(
+              "fixed top-14 left-1/2 z-90 w-[calc(100%-1.5rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-lg bg-surface px-1 pt-0 pb-0 text-sm text-foreground shadow-xl ring-1 ring-foreground/10 outline-none sm:top-[14vh] dark:ring-white/12",
+              "transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.2,0,0,1)] data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0"
+            )}
+          >
+            <Dialog.Title className="sr-only">Command palette</Dialog.Title>
+            <Dialog.Description className="sr-only">
+              Search pages, lab guides, projects, blog posts, and site commands.
+            </Dialog.Description>
+
+            {/* Top search input row */}
+            <div
+              data-slot="command-input-wrapper"
+              className="flex h-12 items-center gap-2.5 px-3"
+            >
+              <SearchIcon className="size-4.5 shrink-0 text-muted-foreground/70" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setCursor(0);
+                }}
+                onKeyDown={onInputKeyDown}
+                placeholder="Type a command or search…"
+                aria-label="Type a command or search"
+                aria-autocomplete="list"
+                aria-controls="command-results-list"
+                className="flex h-10 w-full bg-transparent py-2 text-base text-foreground outline-none placeholder:text-muted-foreground md:text-sm"
+              />
+              <button
+                type="button"
+                onClick={close}
+                aria-label="Close search"
+                className="cursor-pointer rounded-sm px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground sm:hidden"
+              >
+                Done
+              </button>
+            </div>
+
+            {/* Inset results card with CSS scroll-driven top/bottom edge fade */}
+            <div className="rounded-md bg-background ring-1 ring-border">
               <ul
                 ref={listRef}
                 id="command-results-list"
                 role="listbox"
-                aria-label="Search results"
-                className="max-h-80 overflow-y-auto p-1.5"
+                aria-label="Command results"
+                className="scroll-fade-effect-y max-h-80 min-h-64 scroll-py-2 overflow-x-hidden overflow-y-auto p-1.5 outline-none"
               >
-                {filtered.length === 0 && (
-                  <li className="px-2.5 py-6 text-center font-mono text-xs text-muted-foreground">
-                    no path to this page — nothing matches &quot;{query}&quot;
+                {filtered.length === 0 ? (
+                  <li className="py-12 text-center text-sm text-muted-foreground">
+                    No results found for &ldquo;{query}&rdquo;.
                   </li>
-                )}
-                {filtered.map((cmd, i) => {
-                  const showGroup = i === 0 || filtered[i - 1].group !== cmd.group;
-                  return (
-                    <li key={`${cmd.group}-${cmd.label}`} role="presentation">
-                      {showGroup && (
-                        <p className="px-2.5 pt-2 pb-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground/70">
-                          {cmd.group}
-                        </p>
-                      )}
-                      <button
-                        type="button"
-                        role="option"
-                        aria-selected={i === cursor}
-                        onClick={() => select(cmd)}
-                        onPointerMove={(e) => {
-                          // only a pointer that really moved selects a row
-                          if (e.pointerType !== "mouse") return;
-                          const last = lastPointer.current;
-                          if (e.clientX === last.x && e.clientY === last.y) return;
-                          lastPointer.current = { x: e.clientX, y: e.clientY };
-                          // the first report after opening only records where the pointer rests
-                          if (last.x === -1) return;
-                          if (i !== cursor) setCursor(i);
-                        }}
-                        className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-md px-2.5 py-2.5 text-left text-sm ${
-                          i === cursor ? "bg-muted" : ""
-                        }`}
-                      >
-                        <span className="flex min-w-0 items-baseline gap-2">
-                          {cmd.label}
-                          {cmd.hint && (
-                            <span className="truncate font-mono text-xs text-muted-foreground">
-                              {cmd.hint}
-                            </span>
+                ) : (
+                  filtered.map((item, i) => {
+                    const showHeading =
+                      i === 0 || filtered[i - 1]?.group !== item.group;
+                    const isSelected = i === safeCursor;
+
+                    return (
+                      <li key={item.id} role="presentation">
+                        {showHeading ? (
+                          <div
+                            className={cn(
+                              "px-2.5 pb-1 text-xs font-medium text-muted-foreground select-none",
+                              i === 0 ? "pt-1.5" : "pt-3"
+                            )}
+                          >
+                            {item.group}
+                          </div>
+                        ) : null}
+
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          onClick={() => select(item)}
+                          onPointerMove={(e) => {
+                            if (e.pointerType !== "mouse") return;
+                            const last = lastPointer.current;
+                            if (e.clientX === last.x && e.clientY === last.y) {
+                              return;
+                            }
+                            lastPointer.current = {
+                              x: e.clientX,
+                              y: e.clientY,
+                            };
+                            if (last.x === -1) return;
+                            if (i !== safeCursor) setCursor(i);
+                          }}
+                          className={cn(
+                            "relative flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm outline-none select-none",
+                            "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-']):not([class*='h-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
+                            isSelected
+                              ? "bg-muted text-foreground"
+                              : "text-foreground/90"
                           )}
-                        </span>
-                        {i === cursor && (
-                          <CornerDownLeftIcon className="size-3.5 shrink-0 text-muted-foreground" />
-                        )}
-                      </button>
-                    </li>
-                  );
-                })}
+                        >
+                          {item.icon}
+
+                          <span className="line-clamp-1 min-w-0 flex-1">
+                            {item.title}
+                          </span>
+
+                          {item.shortcut ? (
+                            <span className="ml-auto shrink-0 font-mono text-xs tracking-[0.2em] text-muted-foreground max-sm:hidden">
+                              <code>{item.shortcut}</code>
+                            </span>
+                          ) : item.hint ? (
+                            <span className="ml-auto max-w-44 shrink-0 truncate text-xs text-muted-foreground tabular-nums max-sm:hidden">
+                              {item.hint}
+                            </span>
+                          ) : null}
+                        </button>
+                      </li>
+                    );
+                  })
+                )}
               </ul>
             </div>
-          </div>,
-          document.body
-        )}
+
+            {/* Bottom contextual footer bar */}
+            <div className="flex h-10 items-center justify-between gap-2 px-3.5 text-xs font-medium text-muted-foreground">
+              <div className="flex items-center gap-2.5">
+                <RNMark className="h-3.5 w-auto opacity-80" />
+                {feedback ? (
+                  <span className="text-foreground">{feedback}</span>
+                ) : null}
+              </div>
+
+              <div className="flex items-center gap-3 max-sm:hidden">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-foreground/85">
+                    {ENTER_ACTION_LABELS[activeKind]}
+                  </span>
+                  <Kbd>
+                    <CornerDownLeftIcon className="size-3" />
+                  </Kbd>
+                </div>
+
+                <span className="h-3.5 w-px bg-border" aria-hidden />
+
+                <div className="flex items-center gap-1.5">
+                  <span>Exit</span>
+                  <Kbd>Esc</Kbd>
+                </div>
+              </div>
+            </div>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
     </>
   );
 }

@@ -13,12 +13,12 @@ import { CopiedNote } from "@/components/copied-note";
 // CodeBlockContent + CodeBlockLine remain for hand-built blocks.
 
 const codeBlockVariants = cva(
-  "group/code-block relative flex w-full min-w-0 flex-col overflow-hidden rounded-xl text-sm has-[>[data-slot=code-block-content]:focus-visible]:ring-2 has-[>[data-slot=code-block-content]:focus-visible]:ring-ring/50 data-[size=sm]:text-xs",
+  "group/code-block relative flex w-full min-w-0 flex-col overflow-hidden rounded-lg text-sm has-[>[data-slot=code-block-content]:focus-visible]:ring-2 has-[>[data-slot=code-block-content]:focus-visible]:ring-ring/50 data-[size=sm]:text-xs",
   {
     variants: {
       variant: {
-        default: "border border-line bg-muted/30 text-foreground shadow-xs",
-        destructive: "border border-rose-500/30 text-rose-600 dark:border-rose-500/40 dark:text-rose-400",
+        default: "bg-card text-card-foreground ring-1 ring-foreground/10 dark:ring-white/10",
+        destructive: "bg-card text-foreground ring-1 ring-foreground/25",
       },
     },
     defaultVariants: { variant: "default" },
@@ -48,7 +48,7 @@ function CodeBlockHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="code-block-header"
       className={cn(
-        "flex min-w-0 shrink-0 items-center gap-2 border-b border-line/70 bg-muted/40 px-3 py-1.5 text-muted-foreground group-data-[size=sm]/code-block:px-2.5 group-data-[variant=destructive]/code-block:text-rose-600 *:has-[>[data-slot=code-block-title]]:min-w-0",
+        "flex min-w-0 shrink-0 items-center gap-2 border-b border-border bg-muted/45 px-3 py-1.5 text-muted-foreground group-data-[size=sm]/code-block:px-2.5 *:has-[>[data-slot=code-block-title]]:min-w-0",
         className
       )}
       {...props}
@@ -113,7 +113,7 @@ function CodeBlockCopyButton({
         variant={variant}
         size={size}
         aria-label={copied ? "Copied" : "Copy code"}
-        className={cn(copied && "text-emerald-600 dark:text-emerald-400", className)}
+        className={cn(copied && "text-foreground", className)}
         onClick={(event) => {
           onClick?.(event);
           const text = typeof value === "function" ? value() : value;
@@ -182,8 +182,8 @@ const codeBlockLineVariants = cva(
     variants: {
       variant: {
         default: "",
-        added: "bg-emerald-500/10 after:text-emerald-600 after:content-['+']",
-        removed: "bg-rose-500/10 after:text-rose-600 after:content-['−']",
+        added: "bg-foreground/[0.06] after:text-foreground after:content-['+']",
+        removed: "bg-foreground/[0.03] opacity-70 after:text-muted-foreground after:content-['−']",
         highlighted: "bg-muted",
       },
     },

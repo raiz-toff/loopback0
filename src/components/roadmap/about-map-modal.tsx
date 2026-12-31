@@ -47,12 +47,12 @@ export function AboutMapModal({ open, onClose }: AboutMapModalProps) {
             exit={{ opacity: 0, scale: 0.98, y: 4 }}
             transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl overflow-hidden rounded-md border border-line bg-background shadow-2xl"
+            className="w-full max-w-xl overflow-hidden rounded-lg bg-background shadow-xl ring-1 ring-foreground/10 dark:ring-white/12"
           >
             {/* Header bar */}
-            <div className="flex items-center justify-between border-b border-line px-5 py-3">
+            <div className="flex items-center justify-between border-b border-border px-5 py-3">
               <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
-                <span className="h-1.5 w-1.5 rounded-xs bg-brand-orange" />
+                <span className="size-[5px] bg-foreground" />
                 <h2
                   id="about-map-title"
                   className="font-medium text-foreground"
@@ -64,9 +64,9 @@ export function AboutMapModal({ open, onClose }: AboutMapModalProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="Close note"
-                className="rounded-sm p-1 text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
+                className="inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
-                <X className="h-4 w-4" />
+                <X className="size-3.5" />
               </button>
             </div>
 
@@ -79,15 +79,15 @@ export function AboutMapModal({ open, onClose }: AboutMapModalProps) {
                 className="text-base leading-relaxed text-foreground sm:text-[17px]"
               >
                 My study{" "}
-                <Mark type="highlight" color="#D9711F">
+                <Mark type="highlight">
                   motivation board
                 </Mark>{" "}
                 and living{" "}
-                <Mark type="underline" color="#2E7D46">
+                <Mark type="underline">
                   mind map
                 </Mark>{" "}
                 toward{" "}
-                <Mark type="circle" color="#D9711F">
+                <Mark type="circle">
                   network engineering
                 </Mark>{" "}
                 — every cert, lab, and tool tracked in the graph below.
@@ -100,8 +100,8 @@ export function AboutMapModal({ open, onClose }: AboutMapModalProps) {
               </p>
 
               {/* Handwritten sign-off with arrow */}
-              <div className="flex items-center justify-end gap-2 border-t border-line pt-4">
-                <HandwrittenArrow className="size-6 -scale-x-100 -rotate-12 text-brand-orange/80" />
+              <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
+                <HandwrittenArrow className="size-6 -scale-x-100 -rotate-12 text-muted-foreground" />
                 <span className="font-handwritten text-xl/none text-muted-foreground">
                   PVST or STP, I am still spinning
                 </span>

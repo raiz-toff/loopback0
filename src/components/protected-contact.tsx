@@ -92,12 +92,12 @@ export function ProtectedEmail({
             onClick={handleCopy}
             aria-label={copied ? "Copied email address" : "Copy email address"}
             className={cn(
-              "inline-flex size-5 shrink-0 items-center justify-center rounded transition-all",
-              "text-muted-foreground/60 hover:bg-muted hover:text-foreground active:scale-95",
-              copied && "text-led-green"
+              "inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-all",
+              "text-muted-foreground/70 hover:bg-muted hover:text-foreground active:scale-95",
+              copied && "text-foreground"
             )}
           >
-            {copied ? <CheckIcon className="size-3.5 text-led-green" /> : <CopyIcon className="size-3.5" />}
+            {copied ? <CheckIcon className="size-3.5 text-foreground" /> : <CopyIcon className="size-3.5" />}
           </button>
         </Tooltip>
         </span>

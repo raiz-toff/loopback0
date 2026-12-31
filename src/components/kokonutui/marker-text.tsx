@@ -87,11 +87,11 @@ interface Entry {
 }
 
 const DEFAULT_COLOR: Record<MarkType, string> = {
-  highlight: "#facc15",
-  underline: "#f97316",
-  circle: "#2563eb",
-  box: "#16a34a",
-  strike: "#dc2626",
+  highlight: "var(--foreground)",
+  underline: "color-mix(in oklab, var(--foreground) 65%, transparent)",
+  circle: "color-mix(in oklab, var(--foreground) 55%, transparent)",
+  box: "color-mix(in oklab, var(--foreground) 50%, transparent)",
+  strike: "color-mix(in oklab, var(--foreground) 72%, transparent)",
 };
 
 // How fast the pen travels, in px per ms. A hand slows down on long strokes,
@@ -269,7 +269,7 @@ function strokesFor(
         length: lengthOf(pen),
         color,
         under: true,
-        alpha: 0.42,
+        alpha: entry.color ? 0.32 : 0.12,
       };
     });
   }
@@ -619,9 +619,8 @@ export function MarkerText({
               </mask>
               <path
                 d={s.shape}
-                fill={s.color}
-                fillOpacity={s.alpha}
                 mask={`url(#${id})`}
+                style={{ fill: s.color, fillOpacity: s.alpha }}
               />
             </g>
           );
@@ -652,15 +651,15 @@ export default function MarkerTextDemo({ className }: { className?: string }) {
   return (
     <div className={cn("w-full max-w-xl px-2 py-6", className)}>
       <MarkerText
-        className="text-zinc-900 dark:text-zinc-100"
+        className="text-foreground"
         key={round}
         onDrawn={() => setDone(true)}
         show={round === 0 ? undefined : true}
       >
-        <h2 className="text-balance font-semibold text-3xl leading-[1.15] tracking-tight sm:text-[2.6rem]">
+        <h2 className="heading-serif text-balance text-3xl leading-[1.15] sm:text-[2.4rem]">
           Notes that keep up with <Mark>how fast you think</Mark>.
         </h2>
-        <p className="mt-6 text-[17px] text-zinc-600 leading-8 dark:text-zinc-400">
+        <p className="mt-5 text-[15px] leading-7 text-muted-foreground">
           Every edit syncs{" "}
           <Mark type="underline">the moment you stop typing</Mark>, search opens
           in <Mark type="circle">under a second</Mark>, and your notes live in a{" "}
@@ -670,7 +669,7 @@ export default function MarkerTextDemo({ className }: { className?: string }) {
       </MarkerText>
       <button
         className={cn(
-          "mt-8 inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-medium text-[13px] text-zinc-500 transition-[color,opacity] duration-200 hover:text-zinc-900 dark:hover:text-zinc-100",
+          "mt-6 inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-muted-foreground transition-[color,background-color,opacity] duration-150 hover:bg-muted hover:text-foreground",
           done ? "opacity-100" : "pointer-events-none opacity-0"
         )}
         disabled={!done}

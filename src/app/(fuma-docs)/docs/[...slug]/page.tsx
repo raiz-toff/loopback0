@@ -12,7 +12,6 @@ import { notFound } from 'next/navigation';
 import { CheckIcon } from 'lucide-react';
 import { getMDXComponents } from '@/components/docs/mdx';
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
 import { createRelativeLink } from '@fumadocs/base-ui/mdx';
 import { githubFileUrl, githubIssueUrl, siteUrl } from '@/lib/shared';
 import { WEBSITE_ID, jsonLd, personRef } from '@/lib/person-schema';
@@ -20,6 +19,8 @@ import { Topology } from '@/components/docs/topology';
 import { LabSteps } from '@/components/docs/lab-steps';
 import { ReadingStripe } from '@/components/reading-stripe';
 import { CautionFrame } from '@/components/docs/hazard';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
 import { Lightbox } from '@fumadocs/base-ui/components/image-zoom';
 import { PageComments } from '@/components/comments/page-comments';
 import { RelatedPages } from '@/components/related-pages';
@@ -91,32 +92,35 @@ export default async function Page(props: PageProps<'/docs/[...slug]'>) {
   return (
     <DocsPage toc={page.data.toc} full={page.data.full}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(docJsonLd) }} />
-      {isLab && !isOverview ? <ReadingStripe /> : null}
+      {isLab && !isOverview ? <ReadingStripe wide /> : null}
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       {isLab && (built || updated || tags.length > 0) ? (
-        // facts line: when the lab was built and what it touches
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-fd-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 font-mono text-xs text-muted-foreground tabular-nums">
           {built ? <span>Built {built}</span> : null}
-          {updated ? <span className="text-fd-foreground">· Updated {updated}</span> : null}
+          {updated ? <span className="text-foreground">· Updated {updated}</span> : null}
           {tags.map((tag) => (
-            <span key={tag} className="rounded-md border border-fd-border bg-fd-card px-2 py-0.5 font-mono text-[11px]">
+            <Badge key={tag} variant="outline" className="font-mono">
               {tag}
-            </span>
+            </Badge>
           ))}
         </div>
       ) : null}
       {covers.length > 0 ? (
-        <ul className="grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
-          {covers.map((item) => (
-            <li key={item} className="flex items-start gap-2">
-              <CheckIcon className="mt-0.5 size-4 shrink-0 text-fd-primary" aria-hidden />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
+        <Card size="sm" className="not-prose mt-1">
+          <CardContent>
+            <ul className="grid gap-x-6 gap-y-1.5 text-xs/relaxed sm:grid-cols-2">
+              {covers.map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <CheckIcon className="mt-0.5 size-3.5 shrink-0 text-foreground" aria-hidden />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
       ) : null}
-      <hr className="border-fd-border" />
+      <hr className="border-border" />
       <DocsBody>
         {page.data.construction ? (
           <CautionFrame title="This section is being built.">

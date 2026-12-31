@@ -6,6 +6,38 @@ const CLICK_SOFT_DATA_URI =
 
 let audioContext: AudioContext | null = null;
 const bufferCache = new Map<string, AudioBuffer>();
+const SOUND_STORAGE_KEY = "rn:sound-enabled";
+const soundListeners = new Set<() => void>();
+
+export function isSoundEnabled(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    return window.localStorage.getItem(SOUND_STORAGE_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
+
+export function setSoundEnabled(enabled: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(SOUND_STORAGE_KEY, enabled ? "1" : "0");
+  } catch {}
+  for (const fn of soundListeners) fn();
+}
+
+export function toggleSoundEnabled(): boolean {
+  const next = !isSoundEnabled();
+  setSoundEnabled(next);
+  return next;
+}
+
+export function subscribeSoundPreference(listener: () => void): () => void {
+  soundListeners.add(listener);
+  return () => {
+    soundListeners.delete(listener);
+  };
+}
 
 export function getAudioContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -61,6 +93,7 @@ export async function decodeAudioData(dataUri: string): Promise<AudioBuffer | nu
  * Guarantees crisp tactile sound even if asset decoding is delayed or unsupported.
  */
 export function playSyntheticTap(volume = 0.5) {
+  if (!isSoundEnabled()) return;
   const ctx = getAudioContext();
   if (!ctx) return;
   if (ctx.state === "suspended") {
@@ -92,6 +125,7 @@ export function playSyntheticTap(volume = 0.5) {
  * Primary UI click sound — Kenney click-soft from soundcn, decoded into Web Audio buffer.
  */
 export async function playClickSound(options?: { volume?: number }) {
+  if (!isSoundEnabled()) return;
   const volume = options?.volume ?? 0.6;
   const ctx = getAudioContext();
   if (!ctx) return;
@@ -124,9 +158,55 @@ export async function playClickSound(options?: { volume?: number }) {
 }
 
 /**
+ * Tactile two-stage polycarbonate RJ45 modular clip snap (housing seat + latch lock),
+ * timed to the View Transition port detent when toggling themes.
+ */
+export function playRj45LatchSound(volume = 0.36) {
+  if (!isSoundEnabled()) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  if (ctx.state === "suspended") {
+    void ctx.resume();
+  }
+  try {
+    const now = ctx.currentTime;
+
+    // 1. Subtle housing seat thud
+    const seatOsc = ctx.createOscillator();
+    const seatGain = ctx.createGain();
+    seatOsc.type = "triangle";
+    seatOsc.frequency.setValueAtTime(520, now);
+    seatOsc.frequency.exponentialRampToValueAtTime(120, now + 0.016);
+    seatGain.gain.setValueAtTime(Math.min(volume * 0.28, 1), now);
+    seatGain.gain.exponentialRampToValueAtTime(0.001, now + 0.016);
+    seatOsc.connect(seatGain);
+    seatGain.connect(ctx.destination);
+    seatOsc.start(now);
+    seatOsc.stop(now + 0.018);
+
+    // 2. Crisp polycarbonate retention-tab click 22ms later
+    const latchAt = now + 0.022;
+    const latchOsc = ctx.createOscillator();
+    const latchGain = ctx.createGain();
+    latchOsc.type = "sine";
+    latchOsc.frequency.setValueAtTime(1750, latchAt);
+    latchOsc.frequency.exponentialRampToValueAtTime(290, latchAt + 0.018);
+    latchGain.gain.setValueAtTime(Math.min(volume * 0.42, 1), latchAt);
+    latchGain.gain.exponentialRampToValueAtTime(0.001, latchAt + 0.018);
+    latchOsc.connect(latchGain);
+    latchGain.connect(ctx.destination);
+    latchOsc.start(latchAt);
+    latchOsc.stop(latchAt + 0.02);
+  } catch {
+    // Ignore audio graph errors
+  }
+}
+
+/**
  * Silky harmonic chime for copy actions (like Apple / Chánh Đại success chime)
  */
 export function playSilkyChime(volume = 0.4) {
+  if (!isSoundEnabled()) return;
   const ctx = getAudioContext();
   if (!ctx) return;
   if (ctx.state === "suspended") {
@@ -153,6 +233,7 @@ export function playSilkyChime(volume = 0.4) {
  * Silky smooth copy feedback sound — replaces the harsh tick-tick click.
  */
 export async function playCopySuccessSound(volume = 0.4) {
+  if (!isSoundEnabled()) return;
   const ctx = getAudioContext();
   if (!ctx) return;
   if (ctx.state === "suspended") {

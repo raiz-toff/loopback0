@@ -6,6 +6,8 @@ import { ArrowRight, Maximize2, Minimize2, ExternalLink, Waypoints } from 'lucid
 import { GitHubIcon } from '@/components/icons';
 import { cn } from '@/lib/cn';
 import Tooltip from '@/components/tooltip';
+import { Badge } from '@/components/ui/badge';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { PixelText } from '@/components/covers';
 import { MarrowMark } from '@/components/marrow-mark';
 
@@ -84,27 +86,28 @@ export function Topology({
   return (
     <figure
       className={cn(
-        'not-prose my-6 flex flex-col overflow-hidden rounded-xl border border-fd-border bg-fd-card shadow-sm',
-        fullscreen && 'fixed inset-3 z-50 my-0 shadow-2xl',
+        'not-prose my-6 flex flex-col overflow-hidden rounded-lg bg-card ring-1 ring-foreground/10 dark:ring-white/10',
+        fullscreen && 'fixed inset-3 z-[100] my-0 shadow-2xl',
       )}
     >
       {/* header bar */}
-      <div className="flex items-center gap-2 border-b border-fd-border bg-fd-muted/40 px-3 py-2">
-        <Waypoints className="size-4 shrink-0 text-fd-primary" />
-        <span className="truncate text-sm font-medium text-fd-foreground">{title}</span>
-        <span className="ml-1 rounded-full border border-fd-border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-fd-muted-foreground">
+      <div className="flex items-center gap-2 border-b border-border bg-muted/45 px-3 py-1.5">
+        <Waypoints className="size-3.5 shrink-0 text-muted-foreground" />
+        <span className="truncate font-mono text-xs font-medium text-foreground">{title}</span>
+        <Badge variant="outline" className="ml-0.5 font-mono">
           Interactive
-        </span>
-        <div className="ml-auto flex items-center gap-1">
+        </Badge>
+        <div className="ml-auto flex items-center gap-0.5">
           <Tooltip label={fullscreen ? 'Exit fullscreen' : 'Fullscreen'} side="bottom" align="end">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-xs"
               onClick={() => setFullscreen((v) => !v)}
               aria-label={fullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-              className="inline-flex size-7 items-center justify-center rounded-md text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
             >
-              {fullscreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
-            </button>
+              {fullscreen ? <Minimize2 /> : <Maximize2 />}
+            </Button>
           </Tooltip>
           <Tooltip label="Open in a new tab" side="bottom" align="end">
             <a
@@ -112,9 +115,9 @@ export function Topology({
               target="_blank"
               rel="noreferrer noopener"
               aria-label="Open topology in a new tab"
-              className="inline-flex size-7 items-center justify-center rounded-md text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
+              className={buttonVariants({ variant: 'ghost', size: 'icon-xs' })}
             >
-              <ExternalLink className="size-4" />
+              <ExternalLink />
             </a>
           </Tooltip>
         </div>

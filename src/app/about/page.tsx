@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { story, workshopPhotos } from "@/data/profile";
-import { Panel, PanelContent, Separator } from "@/components/panel";
 import SiteFooter from "@/components/site-footer";
 import { PublishBottomNav } from "@/components/bottom-nav/context";
-import { ProtectedEmail } from "@/components/protected-contact";
+import { SignalDivider, SignalRail } from "@/components/ui/signal-rail";
 import { WEBSITE_ID, jsonLd, personNode } from "@/lib/person-schema";
 import { siteOpenGraph } from "@/lib/site-metadata";
 import { siteUrl } from "@/lib/shared";
@@ -13,15 +12,18 @@ import { siteUrl } from "@/lib/shared";
 const description =
   "How I got from a chip-level repair bench in Kathmandu to a home lab in Toronto.";
 
-// The layout's title template adds " · Rajkumar Neupane"; don't repeat the name here.
 export const metadata: Metadata = {
   title: "My Story",
   description,
   alternates: { canonical: "/about" },
-  openGraph: { ...siteOpenGraph, title: "My Story · Rajkumar Neupane", description, url: "/about" },
+  openGraph: {
+    ...siteOpenGraph,
+    title: "My Story · Rajkumar Neupane",
+    description,
+    url: "/about",
+  },
 };
 
-// ProfilePage: this page is about the site's one Person entity (lib/person-schema.ts).
 const profileJsonLd = {
   "@context": "https://schema.org",
   "@type": "ProfilePage",
@@ -35,8 +37,11 @@ const profileJsonLd = {
 
 export default function StoryPage() {
   return (
-    <div className="relative isolate flex-1">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(profileJsonLd) }} />
+    <div className="relative isolate flex flex-1 flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(profileJsonLd) }}
+      />
       <PublishBottomNav
         sections={{
           label: "Chapters",
@@ -46,102 +51,72 @@ export default function StoryPage() {
         back={{ label: "Front page", href: "/" }}
       />
 
-      <main className="max-w-screen overflow-x-clip px-2">
-        <div className="mx-auto md:max-w-3xl">
-          <Panel className="screen-line-bottom-none">
-            <PanelContent className="space-y-3">
-              <Link
-                href="/#about"
-                className="font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
-              >
-                ← back to front page
-              </Link>
+      <SignalRail>
+        <main className="w-full flex-1 px-4 pt-8 pb-12 sm:px-7 sm:pt-11">
+          <header className="space-y-3 pb-6">
+            <Link
+              href="/#about"
+              className="font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+            >
+              ← back to front page
+            </Link>
 
-              <div>
-                <h1 className="text-3xl font-medium tracking-tight text-balance">
-                  My Story
-                </h1>
+            <div>
+              <h1 className="heading-serif text-3xl text-balance text-foreground">
+                My Story
+              </h1>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                {description}
+              </p>
+            </div>
+          </header>
+
+          {story.map((chapter) => (
+            <article key={chapter.id} id={chapter.id} className="pt-2 pb-6">
+              <SignalDivider />
+              <h2 className="heading-serif text-2xl text-foreground">
+                {chapter.title}
+              </h2>
+
+              <div className="mt-3 space-y-3">
+                {chapter.paragraphs.map((para, pi) => (
+                  <p
+                    key={pi}
+                    className="max-w-[65ch] text-pretty text-[15px] leading-[1.72] text-foreground/92"
+                  >
+                    {para}
+                  </p>
+                ))}
               </div>
-            </PanelContent>
-          </Panel>
 
-          <Panel>
-            {story.map((chapter, i) => (
-              <article
-                key={chapter.id}
-                id={chapter.id}
-                className={`px-4 py-6 ${
-                  i < story.length - 1 ? "screen-line-bottom" : ""
-                }`}
-              >
-                <h2 className="text-xl font-semibold tracking-tight">
-                  {chapter.title}
-                </h2>
-
-                <div className="mt-3 space-y-3">
-                  {chapter.paragraphs.map((para, pi) => (
-                    <p
-                      key={pi}
-                      className="max-w-[65ch] text-pretty text-base leading-relaxed text-foreground/90"
-                    >
-                      {para}
-                    </p>
+              {chapter.id === "off-the-clock" && (
+                <div className="mt-6 grid grid-cols-3 gap-2">
+                  {workshopPhotos.map((photo) => (
+                    <figure key={photo.src}>
+                      <div className="overflow-hidden rounded-lg outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10">
+                        <Image
+                          src={photo.src}
+                          alt={photo.alt}
+                          width={400}
+                          height={300}
+                          className="aspect-[4/3] w-full object-cover"
+                        />
+                      </div>
+                      {photo.caption ? (
+                        <figcaption className="mt-1.5 font-mono text-[11px] text-muted-foreground">
+                          {photo.caption}
+                        </figcaption>
+                      ) : null}
+                    </figure>
                   ))}
                 </div>
+              )}
+            </article>
+          ))}
+        </main>
 
-                {chapter.id === "off-the-clock" && (
-                  <div className="mt-6 grid grid-cols-3 gap-2">
-                    {workshopPhotos.map((photo) => (
-                      <figure key={photo.src}>
-                        <div className="overflow-hidden rounded-md outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10">
-                          <Image
-                            src={photo.src}
-                            alt={photo.alt}
-                            width={400}
-                            height={520}
-                            sizes="(min-width: 768px) 245px, 33vw"
-                            className="aspect-[4/5] w-full object-cover"
-                          />
-                        </div>
-                        <figcaption className="mt-1.5 font-mono text-xs text-muted-foreground">
-                          fig. {photo.caption}
-                        </figcaption>
-                      </figure>
-                    ))}
-                  </div>
-                )}
-              </article>
-            ))}
-          </Panel>
-
-          <Separator />
-
-          <Panel className="screen-line-top-none">
-            <PanelContent>
-              <p className="font-mono text-sm text-muted-foreground">
-                Full certifications on{" "}
-                <a
-                  className="link"
-                  href="https://www.credly.com/users/rajkumarneupane"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Credly
-                </a>
-                {" · "}
-                more of the workshop on{" "}
-                <Link className="link" href="/gallery">
-                  the gallery
-                </Link>
-                {" · "}
-                <ProtectedEmail label="say hello" action="mailto" />
-              </p>
-            </PanelContent>
-          </Panel>
-        </div>
-      </main>
-
-      <SiteFooter />
+        <SiteFooter embedded />
+      </SignalRail>
     </div>
   );
 }

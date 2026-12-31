@@ -43,7 +43,7 @@ Combine the two layouts:
 
 ### Labs and project lists
 
-Both list pages stay inside the Fumadocs docs layout. Do not change the sidebar on the real pages: not its contents, not its behaviour. The auto-collapse tried in an earlier mock-up is dropped.
+Both list pages stay inside the Fumadocs docs layout. *(Updated 2026-12-30: `/docs/labs` and `/docs/projects` now open with `#nd-sidebar` collapsed from first paint via `DocsVariant` and `[data-docs-sidebar-init="collapsed"]`.)*
 
 The page content and card design of the project list mock-up are approved in direction: an outcome headline, one supporting sentence and a picture per card, one intro line, no Technical Focus Areas. Comma stays as a full card, marked Retired, not a one-line note. The work is confined to the content column.
 
@@ -79,6 +79,6 @@ The block lettering of `public/social.png` (one square per cell, 5 x 7 glyphs) i
 - The MileWage cover is a static image. A change to the diagram means redrawing it.
 - MileWage and tunit still have no real screenshot or recording. The tunit card and share card use the nameplate until one exists.
 - Three posts still have no cover (`ccst-journey`, `node-not-starting-in-eve-ng`, `proxmox-problems-and-solutions`). They show the RN mark in the blog list and the nameplate as their share card.
-- Fumadocs 16.18 has no "start collapsed" option for the sidebar. The sidebar is left as the layout renders it. On phones it is already a closed drawer.
+- `/docs/labs` and `/docs/projects` open with `#nd-sidebar` collapsed on desktop from first paint (`DocsVariant` + `[data-docs-sidebar-init="collapsed"]`); individual sub-pages open with the sidebar expanded. On phones it is a closed drawer.
 - The text of the five overview pages now lives in `.tsx` files, not Markdown. It cannot be edited in Obsidian, and it is missing from "Copy Markdown", `llms.txt` and the "On this page" list for those pages. Search finds them only by title and description.
 - Social sites cache share cards. A link shared before this change keeps its old card until the site refreshes it.

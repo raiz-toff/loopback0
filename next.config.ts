@@ -30,7 +30,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/resume", destination: "/", permanent: false },
-      { source: "/blog/marrow", destination: "/docs/projects/marrow", permanent: true },
+      { source: "/full", destination: "/", permanent: false },
+      { source: "/blog/marrow", destination: "https://marrowdiagram.vercel.app", permanent: false },
+      { source: "/docs/projects/marrow", destination: "https://marrowdiagram.vercel.app", permanent: false },
       { source: "/blog/milewage", destination: "/docs/projects/milewage", permanent: true },
       { source: "/docs/projects/milewage/:path+", destination: "/docs/projects/milewage", permanent: true },
       { source: "/blog/comma", destination: "/docs/projects/comma", permanent: true },

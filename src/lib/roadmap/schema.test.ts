@@ -231,13 +231,15 @@ describe("SEED_ROADMAPS integrity", () => {
     }
   });
 
-  it("every href starts with /docs/ or https://", () => {
+  it("every href starts with /docs/, /blog/, or https://", () => {
     const all = collectAllItems(SEED_ROADMAPS.roadmaps[0].items);
     const withHref = all.filter((i) => Boolean(i.href));
     expect(withHref.length).toBeGreaterThan(0);
     for (const item of withHref) {
       expect(
-        item.href!.startsWith("/docs/") || item.href!.startsWith("https://"),
+        item.href!.startsWith("/docs/") ||
+          item.href!.startsWith("/blog/") ||
+          item.href!.startsWith("https://"),
       ).toBe(true);
     }
   });

@@ -13,6 +13,8 @@ import { RelatedPages } from '@/components/related-pages';
 import { isRealUpdate, relatedPages } from '@/lib/related';
 import { HISTORY_START, relatedCandidates } from '@/lib/related-data';
 import { ReadingStripe } from '@/components/reading-stripe';
+import { Card, CardContent } from '@/components/ui/card';
+import { SignalDivider } from '@/components/ui/signal-rail';
 import {
   BlogBackLink,
   BlogBody,
@@ -23,12 +25,7 @@ import {
   BlogPostNav,
   BlogTags,
   BlogTitle,
-  BrandStripe,
 } from '@/components/blog';
-
-// Blog post on the fumadocs.dev blog design: header card with back link,
-// title, description and date; author and tags at the end; prose body; newer / older
-// navigation; floating table-of-contents and share panel.
 
 export default async function BlogPostPage(props: { params: Promise<{ slug: string }> }) {
   const { slug } = await props.params;
@@ -40,7 +37,6 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
   const MDX = page.data.body;
   const text = await page.data.getText('processed');
   const date = postDate(page.data.date);
-  // "Updated" only for a real edit (see isRealUpdate); git dates come from the lastModified plugin
   const showUpdated = isRealUpdate(date ?? undefined, page.data.lastModified, HISTORY_START);
   const candidates = relatedCandidates();
   const related = relatedPages(candidates.find((c) => c.url === page.url)!, candidates);
@@ -53,7 +49,6 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
     url: new URL(page.url, siteUrl).toString(),
     image: new URL(post.image ?? `/og/blog/${slug}`, siteUrl).toString(),
     datePublished: date?.toISOString(),
-    // last git commit to the post (fumadocs lastModified plugin), never earlier than publishing
     dateModified: (page.data.lastModified && date && page.data.lastModified > date ? page.data.lastModified : date)?.toISOString(),
     keywords: post.tags.length > 0 ? post.tags.map((t) => t.name).join(', ') : undefined,
     author: personRef,
@@ -64,44 +59,43 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
 
   return (
     <div className="flex flex-1 flex-col">
+      <ReadingStripe />
       <BlogPage toc={page.data.toc}>
-        <ReadingStripe />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
         />
-        <BlogHeader className="gap-2 overflow-hidden px-4 pt-0 pb-4">
-          <BrandStripe className="-mx-4 mb-2 w-[calc(100%+2rem)]" />
-          <div className="flex w-full items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-fd-muted-foreground">
-            <BlogBackLink href="/blog" className="font-mono text-[11px] uppercase tracking-[0.14em]">
-              blog
-            </BlogBackLink>
+
+        <BlogHeader>
+          <div className="flex w-full flex-wrap items-center justify-between gap-3 font-mono text-xs text-muted-foreground tabular-nums">
+            <BlogBackLink href="/blog">blog</BlogBackLink>
             <span className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
               {post.date && <BlogDate date={post.date} />}
               {showUpdated && page.data.lastModified ? (
                 <>
-                  <span aria-hidden className="text-fd-muted-foreground/40">·</span>
-                  <span className="text-fd-foreground">
+                  <span aria-hidden className="text-muted-foreground/40">·</span>
+                  <span className="text-foreground">
                     Updated <BlogDate date={page.data.lastModified} />
                   </span>
                 </>
               ) : null}
-              <span aria-hidden className="text-fd-muted-foreground/40">·</span>
+              <span aria-hidden className="text-muted-foreground/40">·</span>
               <span>{readingMinutes(text)} min read</span>
             </span>
           </div>
-          <BlogTitle className="text-xl tracking-tight text-balance sm:text-2xl">{post.title}</BlogTitle>
-          <BlogDescription className="text-sm text-pretty">{post.description}</BlogDescription>
+          <BlogTitle className="mt-1">{post.title}</BlogTitle>
+          <BlogDescription>{post.description}</BlogDescription>
         </BlogHeader>
 
+        <SignalDivider className="mb-0" />
+
         {post.image ? (
-          // The cover is this page's LCP element: load it at high priority.
-          <div className="relative aspect-[2/1] w-full overflow-hidden rounded-xl outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10">
+          <div className="relative aspect-[2/1] w-full overflow-hidden rounded-lg outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10">
             <Image
               src={post.image}
               alt={post.title}
               fill
-              sizes="(min-width: 900px) 868px, 100vw"
+              sizes="(min-width: 768px) 720px, 100vw"
               loading="eager"
               fetchPriority="high"
               unoptimized={post.image.startsWith('http')}
@@ -112,7 +106,7 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
                 src={post.imageDark}
                 alt={post.title}
                 fill
-                sizes="(min-width: 900px) 868px, 100vw"
+                sizes="(min-width: 768px) 720px, 100vw"
                 loading="eager"
                 fetchPriority="high"
                 unoptimized={post.imageDark.startsWith('http')}
@@ -123,17 +117,20 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
         ) : null}
 
         {page.data.outcome ? (
-          // how-to posts: what the reader ends with, before step one
-          <dl className="grid gap-x-6 gap-y-3 rounded-xl border bg-fd-card px-4 py-3.5 text-sm sm:grid-cols-[auto_1fr]">
-            <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-fd-muted-foreground sm:pt-0.5">You end with</dt>
-            <dd className="text-fd-foreground">{page.data.outcome}</dd>
-            {page.data.needs ? (
-              <>
-                <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-fd-muted-foreground sm:pt-0.5">You need</dt>
-                <dd className="text-fd-foreground">{page.data.needs}</dd>
-              </>
-            ) : null}
-          </dl>
+          <Card size="sm">
+            <CardContent>
+              <dl className="grid gap-x-6 gap-y-2.5 text-xs/relaxed sm:grid-cols-[auto_1fr]">
+                <dt className="font-mono text-muted-foreground">You end with</dt>
+                <dd className="text-foreground">{page.data.outcome}</dd>
+                {page.data.needs ? (
+                  <>
+                    <dt className="font-mono text-muted-foreground">You need</dt>
+                    <dd className="text-foreground">{page.data.needs}</dd>
+                  </>
+                ) : null}
+              </dl>
+            </CardContent>
+          </Card>
         ) : null}
 
         <BlogBody>
@@ -142,11 +139,24 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
           </Lightbox>
         </BlogBody>
 
-        {/* author and tags close the post, so the header stays short */}
-        <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 border-t border-fd-border pt-6">
+        <SignalDivider className="mb-0" />
+
+        <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-2">
           {post.authors.map((a) => (
-            <a key={a.name} href={a.url} className="inline-flex items-center gap-2 text-xs transition-colors hover:text-fd-primary">
-              {a.image && <Image src={a.image} alt="" width={20} height={20} className="size-5 rounded-full object-cover" />}
+            <a
+              key={a.name}
+              href={a.url}
+              className="inline-flex items-center gap-2 text-xs transition-colors hover:underline"
+            >
+              {a.image && (
+                <Image
+                  src={a.image}
+                  alt=""
+                  width={20}
+                  height={20}
+                  className="size-5 rounded-sm object-cover outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
+                />
+              )}
               <span className="font-medium">{a.name}</span>
             </a>
           ))}
@@ -158,7 +168,10 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
 
           <BlogPostNav newer={newer} older={older} />
 
-          <PageComments page={page.url} className="w-full border-t border-fd-border pt-6" />
+          <div className="w-full pt-2">
+            <SignalDivider />
+            <PageComments page={page.url} className="w-full" />
+          </div>
         </aside>
       </BlogPage>
       <SiteFooter />

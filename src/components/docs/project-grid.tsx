@@ -23,7 +23,7 @@ function MarrowThumb() {
 const PROJECTS: OverviewItem[] = [
   {
     label: 'Marrow',
-    href: '/docs/projects/marrow',
+    href: 'https://marrowdiagram.vercel.app',
     headline: 'Write YAML, get an interactive network diagram.',
     detail: 'No dragging boxes. The compiler places every device and routes every link, and the output is one offline HTML file.',
     visual: <MarrowThumb />,

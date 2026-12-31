@@ -7,7 +7,8 @@
     "[Overview](/docs/projects)",
     "!index",
     "milewage",
-    "marrow",
+    "external:[Marrow](https://marrowdiagram.vercel.app)",
+    "!marrow",
     "tunit",
     "comma",
     "..."

@@ -15,8 +15,7 @@ export const siteUrl = new URL(
 
 // One sentence used by <meta name="description">, Open Graph and the Person JSON-LD.
 export const siteDescription =
-  'CCNA- and CCST-certified networking graduate in Toronto, looking for a network support or NOC role. ' +
-  'Home lab on MikroTik, Cisco Catalyst, Proxmox, EVE-NG and Cisco CML.';
+  'Rajkumar Neupane is a CCNA-certified networking graduate in Toronto. Cisco and MikroTik home lab guides, quality-control hardware diagnostics background, and open-source tools.';
 
 export const author = {
   name: 'Rajkumar Neupane',

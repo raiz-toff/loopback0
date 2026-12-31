@@ -26,6 +26,7 @@ import { CommaOverview } from './comma-overview';
 import { VlanLabsOverview } from './vlan-labs-overview';
 import { WindowsLabsOverview } from './windows-labs-overview';
 import { HandNote } from './hand-note';
+import { Changelog, ChangelogEntry } from './changelog';
 import { Mark, MarkerText } from '@/components/kokonutui/marker-text';
 
 export function getMDXComponents(components?: MDXComponents) {
@@ -53,6 +54,9 @@ export function getMDXComponents(components?: MDXComponents) {
     CableBadge,
     // Handwritten S Pen notes (see agents/handwritten-notes.md).
     HandNote,
+    // Chronological release & post update rail (PersonalDesignSystem).
+    Changelog,
+    ChangelogEntry,
     // Hand-drawn inline text annotations (Kokonut UI) for blogs and notes.
     MarkerText,
     Mark,

@@ -13,6 +13,8 @@ Rajkumar decided these. Do not change them without asking him.
 | 2026-12-15 | Every piece of writing must go through this 10-part human-writing ruleset and final QC check before delivery. |
 | 2026-12-15 | Never leak backstage or internal process chatter into public pages, READMEs, docs, or UI copy. Report cleanup steps (sanitizing, redacting, noindex/robots.txt, backdating, deduplicating, asset optimization) in chat to the owner, never on the site or repo itself. |
 | 2026-12-15 | Never use ASCII art diagrams inside fenced `text` code blocks. Use Mermaid (` ```mermaid `), a theme-adaptive SVG, or a real figure component instead. |
+| 2026-12-25 | Changelogs must be collapsible (`<Changelog>` / `<ChangelogEntry>`) and written in clean, short language: no backstory paragraphs inside entries, and one short, plain sentence per bullet stating only what changed. |
+| 2026-12-28 | When Rajkumar supplies his own human-written draft ("this is my writing"), preserve his voice strictly: fix only typos, spelling, and broken grammar; do NOT rewrite sentences, reorder ideas, smooth out his rhythm, remove his dashes, add facts/buzzwords/context he did not write, or introduce symmetrical "X led to Y, and A led to B" sentence structures. |
 
 ---
 

@@ -36,7 +36,10 @@ export function CcnaCoverage() {
             key={d.n}
             title={`${d.n} ${d.name}: ${d.labs ? `${d.labs} lab${d.labs > 1 ? "s" : ""}` : "under construction"}`}
             className="border-r border-fd-background last:border-r-0"
-            style={{ width: `${d.weight}%`, background: d.labs ? "#2E7D46" : HAZARD_STRIPES }}
+            style={{
+              width: `${d.weight}%`,
+              background: d.labs ? "var(--foreground)" : HAZARD_STRIPES,
+            }}
           />
         ))}
       </div>

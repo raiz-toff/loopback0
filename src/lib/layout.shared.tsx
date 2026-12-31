@@ -6,7 +6,7 @@ export function baseOptions({ links = true }: { links?: boolean } = {}): BaseLay
   const groups = getNavGroups();
   return {
     // The docs layout passes `links: false`: its sidebar switcher already covers
-    // Labs / Blog / Projects, so the header keeps only GitHub and the theme toggle.
+    // Labs / Blog / Projects, so the header keeps only GitHub (DsNavbar owns the theme toggle).
     links: !links ? [] : [
       ...groups.map((g) => ({
         type: 'menu' as const,
@@ -22,6 +22,9 @@ export function baseOptions({ links = true }: { links?: boolean } = {}): BaseLay
       // section name → /docs) on the client; see components/docs/nav-pill.tsx.
       url: '/',
       title: appName,
+    },
+    themeSwitch: {
+      enabled: false,
     },
     githubUrl: `https://github.com/${gitConfig.user}/${gitConfig.repo}`,
   };
