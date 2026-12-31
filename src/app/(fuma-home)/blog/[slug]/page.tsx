@@ -95,8 +95,9 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
               src={post.image}
               alt={post.title}
               fill
-              sizes="(min-width: 768px) 720px, 100vw"
-              loading="eager"
+              sizes="(min-width: 768px) 704px, 90vw"
+              preload={!post.image.startsWith('http')}
+              loading={post.image.startsWith('http') ? 'eager' : undefined}
               fetchPriority="high"
               unoptimized={post.image.startsWith('http')}
               className={post.imageDark ? 'object-cover dark:hidden' : 'object-cover'}
@@ -106,9 +107,8 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
                 src={post.imageDark}
                 alt={post.title}
                 fill
-                sizes="(min-width: 768px) 720px, 100vw"
+                sizes="(min-width: 768px) 704px, 90vw"
                 loading="eager"
-                fetchPriority="high"
                 unoptimized={post.imageDark.startsWith('http')}
                 className="hidden object-cover dark:block"
               />

@@ -29,16 +29,19 @@ export function OverviewPicture({
   eager?: boolean;
   lead?: boolean;
 }) {
+  const isSvg = src.endsWith('.svg');
+  const shouldPreload = Boolean(lead) && !isSvg;
   return (
     <Image
       src={src}
       alt={alt}
       width={1200}
       height={630}
-      loading={eager || lead ? 'eager' : undefined}
+      preload={shouldPreload}
+      loading={shouldPreload ? undefined : eager || lead ? 'eager' : undefined}
       fetchPriority={lead ? 'high' : undefined}
-      sizes="(min-width: 640px) 380px, 100vw"
-      unoptimized={src.endsWith('.svg')}
+      sizes="(min-width: 640px) 340px, 86vw"
+      unoptimized={isSvg}
       className={`aspect-[1200/630] w-full bg-white object-cover ${
         muted ? 'opacity-80 grayscale-[35%]' : ''
       }`}

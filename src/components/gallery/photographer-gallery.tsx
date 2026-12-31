@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { LayoutGrid, MapPin } from "lucide-react";
 import {
   useCallback,
@@ -13,7 +14,11 @@ import { HandwrittenArrow } from "@/components/handwritten-note";
 import { useClickSound } from "@/hooks/use-click-sound";
 import { cn } from "@/lib/cn";
 import type { GalleryCategoryTab, GalleryPhoto } from "@/lib/gallery/types";
-import { DarkroomLightbox } from "./darkroom-lightbox";
+
+const DarkroomLightbox = dynamic(
+  () => import("./darkroom-lightbox").then((m) => m.DarkroomLightbox),
+  { ssr: false },
+);
 
 const PhotoMap = dynamic(
   () => import("./photo-map").then((m) => m.PhotoMap),
@@ -296,7 +301,8 @@ export function PhotographerGallery({
                 <MasonryPrintTile
                   key={item.id}
                   photo={item}
-                  eager={index < 6}
+                  lead={index === 0}
+                  eager={index < 2}
                   onOpen={() => openFrame(index)}
                 />
               ))}
@@ -305,29 +311,34 @@ export function PhotographerGallery({
         </div>
       )}
 
-      {/* ── Darkroom Lightbox with EXIF Strip, Coordinates Chip & Filmstrip ── */}
-      <DarkroomLightbox
-        photos={filteredPhotos}
-        activeIndex={lightboxIndex}
-        onIndexChange={changeFrame}
-        onClose={closeFrame}
-        onJumpToMap={handleJumpToMap}
-      />
+      {/* ── Darkroom Lightbox (lazy-loaded on first open) ── */}
+      {lightboxIndex !== null ? (
+        <DarkroomLightbox
+          photos={filteredPhotos}
+          activeIndex={lightboxIndex}
+          onIndexChange={changeFrame}
+          onClose={closeFrame}
+          onJumpToMap={handleJumpToMap}
+        />
+      ) : null}
     </div>
   );
 }
 
 function MasonryPrintTile({
   photo,
+  lead,
   eager,
   onOpen,
 }: {
   photo: GalleryPhoto;
+  lead: boolean;
   eager: boolean;
   onOpen: () => void;
 }) {
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
-  const loaded = loadedSrc === photo.thumbSrc;
+  const loaded = eager || loadedSrc === photo.thumbSrc;
+  const isApiStream = photo.thumbSrc.startsWith("/api/");
   const exifBadge = shortExifBadge(photo);
   // Caption renders below the frame with an arrow; hover placard carries location + EXIF only.
   const hoverLabel = photo.location;
@@ -351,7 +362,7 @@ function MasonryPrintTile({
         style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
         className="relative block w-full cursor-zoom-in overflow-hidden rounded-sm bg-muted/60 text-left ring-1 ring-foreground/10 outline-none transition-[transform,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] dark:ring-white/10"
       >
-        {/* Pure-neutral shimmer skeleton shown until the photograph finishes decoding */}
+        {/* Pure-neutral shimmer skeleton shown on lazy below-fold prints until decoded */}
         {!loaded && (
           <div
             aria-hidden
@@ -359,24 +370,44 @@ function MasonryPrintTile({
           />
         )}
 
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          ref={handleImgRef}
-          src={photo.thumbSrc}
-          alt={photo.alt}
-          width={photo.width}
-          height={photo.height}
-          loading={eager ? "eager" : "lazy"}
-          decoding="async"
-          fetchPriority={eager ? "high" : "auto"}
-          draggable={false}
-          onLoad={() => setLoadedSrc(photo.thumbSrc)}
-          onError={() => setLoadedSrc(photo.thumbSrc)}
-          className={cn(
-            "relative z-1 size-full object-cover transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.2,0,0,1)] select-none [@media(hover:hover)]:group-hover:scale-[1.015]",
-            loaded ? "opacity-100" : "opacity-0",
-          )}
-        />
+        {isApiStream ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            ref={handleImgRef}
+            src={photo.thumbSrc}
+            alt={photo.alt}
+            width={photo.width}
+            height={photo.height}
+            loading={eager ? "eager" : "lazy"}
+            decoding={lead ? "sync" : "async"}
+            fetchPriority={lead ? "high" : "auto"}
+            draggable={false}
+            onLoad={() => setLoadedSrc(photo.thumbSrc)}
+            onError={() => setLoadedSrc(photo.thumbSrc)}
+            className={cn(
+              "relative z-1 size-full object-cover transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.2,0,0,1)] select-none [@media(hover:hover)]:group-hover:scale-[1.015]",
+              loaded ? "opacity-100" : "opacity-0",
+            )}
+          />
+        ) : (
+          <Image
+            src={photo.thumbSrc}
+            alt={photo.alt}
+            width={photo.width}
+            height={photo.height}
+            sizes="(max-width: 640px) 46vw, 232px"
+            preload={lead}
+            loading={lead ? undefined : eager ? "eager" : "lazy"}
+            fetchPriority={lead ? "high" : "auto"}
+            draggable={false}
+            onLoad={() => setLoadedSrc(photo.thumbSrc)}
+            onError={() => setLoadedSrc(photo.thumbSrc)}
+            className={cn(
+              "relative z-1 size-full object-cover transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.2,0,0,1)] select-none [@media(hover:hover)]:group-hover:scale-[1.015]",
+              loaded ? "opacity-100" : "opacity-0",
+            )}
+          />
+        )}
 
         {/* Quiet darkroom hover placard (location & camera specs only) */}
         {loaded && (hoverLabel || exifBadge) && (

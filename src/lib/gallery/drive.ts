@@ -579,7 +579,7 @@ async function fetchDriveInternalCatalog(): Promise<InternalDriveCatalog> {
 
     photos.push({
       id: opaqueId,
-      thumbSrc: `/api/gallery/image/${opaqueId}?w=800`,
+      thumbSrc: `/api/gallery/image/${opaqueId}?w=560`,
       fullSrc: `/api/gallery/image/${opaqueId}?w=2048`,
       width,
       height,

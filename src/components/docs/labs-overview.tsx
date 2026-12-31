@@ -17,7 +17,7 @@ const NETWORKING: OverviewItem[] = [
     href: '/docs/labs/office-setup',
     headline: 'Office Network Setup',
     detail: 'A small office build with VLAN segmentation and ROAS inter-VLAN routing.',
-    visual: <OverviewPicture src="/img/lab-log/office-setup-topology.webp" alt="Office network topology" eager />,
+    visual: <OverviewPicture src="/img/lab-log/office-setup-topology.webp" alt="Office network topology" />,
   },
   {
     label: 'L2 Switching',
