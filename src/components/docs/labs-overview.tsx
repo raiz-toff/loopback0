@@ -1,4 +1,11 @@
+import type { TOCItemType } from 'fumadocs-core/toc';
 import { OverviewGrid, OverviewHeading, OverviewPicture, type OverviewItem } from './overview-parts';
+
+export const LABS_OVERVIEW_TOC: TOCItemType[] = [
+  { title: 'Networking & Switching', url: '#networking-switching', depth: 2 },
+  { title: 'Windows Server & PowerShell', url: '#windows-server-powershell', depth: 2 },
+  { title: 'Homelab & Virtualization', url: '#homelab-virtualization', depth: 2 },
+];
 
 // Overview of /docs/labs: every lab or lab group as a picture card, in the two
 // groups the section is organised by.
@@ -147,11 +154,11 @@ const HOMELAB: OverviewItem[] = [
 export function LabsOverview() {
   return (
     <div className="not-prose">
-      <OverviewHeading>Networking & Switching</OverviewHeading>
+      <OverviewHeading id="networking-switching">Networking & Switching</OverviewHeading>
       <OverviewGrid items={NETWORKING} />
-      <OverviewHeading>Windows Server & PowerShell</OverviewHeading>
+      <OverviewHeading id="windows-server-powershell">Windows Server & PowerShell</OverviewHeading>
       <OverviewGrid items={WINDOWS} />
-      <OverviewHeading>Homelab & Virtualization</OverviewHeading>
+      <OverviewHeading id="homelab-virtualization">Homelab & Virtualization</OverviewHeading>
       <OverviewGrid items={HOMELAB} />
     </div>
   );

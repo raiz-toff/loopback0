@@ -16,6 +16,7 @@ import { getBacklinks } from '@/lib/backlinks';
 import { isRealUpdate, relatedPages } from '@/lib/related';
 import { HISTORY_START, relatedCandidates } from '@/lib/related-data';
 import { ReadingStripe } from '@/components/reading-stripe';
+import ShareMenu from '@/components/share-menu';
 import { Card, CardContent } from '@/components/ui/card';
 import { SignalDivider } from '@/components/ui/signal-rail';
 import {
@@ -103,6 +104,13 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
               ) : null}
               <span aria-hidden className="text-muted-foreground/40">·</span>
               <span>{readingMinutes(text)} min read</span>
+              <span aria-hidden className="text-muted-foreground/40">·</span>
+              <ShareMenu
+                title={post.title}
+                url={page.url}
+                showLabel
+                triggerClassName="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-1.5 font-mono text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&_svg]:size-3.5"
+              />
             </span>
           </div>
           <BlogTitle className="mt-1">{post.title}</BlogTitle>
@@ -182,7 +190,16 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
               <span className="font-medium">{a.name}</span>
             </a>
           ))}
-          <BlogTags tags={post.tags} className="ms-auto" />
+          <div className="ms-auto flex flex-wrap items-center gap-2.5">
+            <BlogTags tags={post.tags} />
+            <ShareMenu
+              title={post.title}
+              url={page.url}
+              showLabel
+              popupSide="top"
+              triggerClassName="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&_svg]:size-3.5"
+            />
+          </div>
         </div>
 
         <aside aria-label="Related posts, navigation, and comments" className="contents">

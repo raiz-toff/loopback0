@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { story, workshopPhotos } from "@/data/profile";
 import SiteFooter from "@/components/site-footer";
-import { PublishBottomNav } from "@/components/bottom-nav/context";
 import { SignalDivider, SignalRail } from "@/components/ui/signal-rail";
 import { WEBSITE_ID, jsonLd, personNode } from "@/lib/person-schema";
 import { siteOpenGraph, siteTwitter } from "@/lib/site-metadata";
@@ -61,14 +60,6 @@ export default function StoryPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(profileJsonLd) }}
-      />
-      <PublishBottomNav
-        sections={{
-          label: "Chapters",
-          spy: true,
-          items: story.map((c) => ({ label: c.title, href: `/about#${c.id}` })),
-        }}
-        back={{ label: "Front page", href: "/" }}
       />
 
       <SignalRail>

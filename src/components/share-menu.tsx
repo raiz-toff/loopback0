@@ -20,8 +20,12 @@ export type ShareMenuProps = {
   url: string;
   /** Menu horizontal alignment relative to button. Default 'end' (right-aligned). */
   align?: "start" | "end";
+  /** Menu vertical placement relative to button. Default 'bottom'. */
+  popupSide?: "top" | "bottom";
   triggerClassName?: string;
   iconOnly?: boolean;
+  /** Show an inline "Share" text label even when a custom triggerClassName is provided. */
+  showLabel?: boolean;
   /** The trigger's tooltip and accessible name. */
   label?: string;
 };
@@ -35,8 +39,10 @@ export default function ShareMenu({
   title,
   url,
   align = "end",
+  popupSide = "bottom",
   triggerClassName,
   iconOnly,
+  showLabel,
   label = "Share this page",
 }: ShareMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -102,13 +108,21 @@ export default function ShareMenu({
         className={triggerClassName || pillClass}
       >
         <ShareIcon className="size-4 shrink-0" />
-        {!iconOnly && !triggerClassName && <PillLabel>Share</PillLabel>}
+        {!iconOnly && (!triggerClassName || showLabel) && (
+          showLabel && triggerClassName ? (
+            <span>Share</span>
+          ) : (
+            <PillLabel>Share</PillLabel>
+          )
+        )}
       </button>
       </Tooltip>
 
       {isOpen && (
         <div
-          className={`menu-pop absolute top-full z-50 mt-2 min-w-44 rounded-lg bg-popover/85 p-1 shadow-md ring-1 ring-foreground/10 backdrop-blur-md dark:ring-white/12 ${
+          className={`menu-pop absolute z-50 min-w-44 rounded-lg bg-popover p-1 shadow-md ring-1 ring-foreground/10 dark:ring-white/12 ${
+            popupSide === "top" ? "bottom-full mb-2" : "top-full mt-2"
+          } ${
             align === "start" ? "left-0" : "right-0"
           }`}
         >

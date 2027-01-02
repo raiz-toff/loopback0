@@ -8,8 +8,10 @@ import React, {
   useState,
   useSyncExternalStore,
 } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Dialog } from "@base-ui/react/dialog";
+import { useSearchContext } from "@fumadocs/base-ui/contexts/search";
+import type { SortedResult } from "fumadocs-core/search";
 import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
 import {
@@ -17,9 +19,13 @@ import {
   Copy,
   EthernetPort,
   FileDown,
+  FileText,
   FolderGit2,
+  Hash,
   Images,
+  Loader2,
   Mail,
+  MessageSquareCode,
   Monitor,
   Moon,
   PenLine,
@@ -30,6 +36,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { OPEN_ASK_AI_EVENT } from "@/components/docs/ask-ai-panel";
 import RNMark from "@/components/rn-mark";
 import {
   CornerDownLeftIcon,
@@ -60,12 +67,21 @@ export type CommandDocItem = {
   hint?: string;
 };
 
-type CommandKind = "page" | "project" | "lab" | "post" | "link" | "command";
+type CommandKind =
+  | "page"
+  | "project"
+  | "lab"
+  | "post"
+  | "section"
+  | "link"
+  | "command";
 
 type CommandEntry = {
   id: string;
   group: string;
   title: string;
+  snippet?: string;
+  indent?: "heading" | "text";
   kind: CommandKind;
   icon: React.ReactNode;
   hint?: string;
@@ -79,9 +95,54 @@ const ENTER_ACTION_LABELS: Record<CommandKind, string> = {
   project: "Go to project",
   lab: "Go to lab",
   post: "Read post",
+  section: "Jump to section",
   link: "Open link",
   command: "Run command",
 };
+
+const fullTextSearchCache = new Map<string, SortedResult[]>();
+
+function cleanSearchSnippet(raw: string): string {
+  return raw
+    .replace(/```[\w-]*\n?/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/^\s*\|(?:\s*:?-+:?\s*\|)+\s*$/gm, " ")
+    .replace(/\|/g, " · ")
+    .replace(/[`*_~>#]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function highlightMatches(text: string, rawQuery: string): React.ReactNode {
+  const terms = Array.from(
+    new Set(
+      rawQuery
+        .trim()
+        .split(/\s+/)
+        .filter((t) => t.length >= 2)
+    )
+  ).sort((a, b) => b.length - a.length);
+  if (terms.length === 0 || !text) return text;
+  const pattern = new RegExp(`(${terms.map(escapeRegExp).join("|")})`, "gi");
+  const parts = text.split(pattern);
+  if (parts.length <= 1) return text;
+  return parts.map((part, idx) =>
+    idx % 2 === 1 ? (
+      <mark
+        key={idx}
+        className="bg-transparent font-medium text-link underline decoration-link/45 underline-offset-2"
+      >
+        {part}
+      </mark>
+    ) : (
+      part
+    )
+  );
+}
 
 const CHORD_ROUTES: Record<string, string> = {
   h: "/",
@@ -159,12 +220,43 @@ export default function CommandMenu({
   triggerClassName?: string;
 } = {}) {
   const router = useRouter();
+  const pathname = usePathname() ?? "/";
+  const isDocsRoute = pathname === "/docs" || pathname.startsWith("/docs/");
+  const {
+    open: externalSearchOpen,
+    setOpenSearch,
+    dialogHandle,
+  } = useSearchContext();
   const { setTheme } = useTheme();
 
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState(0);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [remoteState, setRemoteState] = useState<{
+    query: string;
+    results: SortedResult[];
+  } | null>(null);
+
+  const dialogOpen = isOpen || externalSearchOpen;
+  const trimmedQuery = query.trim();
+  const cachedRemote = trimmedQuery
+    ? fullTextSearchCache.get(trimmedQuery)
+    : undefined;
+  const remoteResults = useMemo(
+    () =>
+      !trimmedQuery
+        ? []
+        : cachedRemote ??
+          (remoteState?.query === trimmedQuery ? remoteState.results : []),
+    [cachedRemote, remoteState, trimmedQuery]
+  );
+  const isSearching = Boolean(
+    dialogOpen &&
+      trimmedQuery &&
+      !cachedRemote &&
+      remoteState?.query !== trimmedQuery
+  );
 
   const isMac = useSyncExternalStore(
     subscribeNoop,
@@ -184,9 +276,63 @@ export default function CommandMenu({
 
   const close = useCallback(() => {
     setIsOpen(false);
+    setOpenSearch(false);
     setQuery("");
     setCursor(0);
-  }, []);
+    setRemoteState(null);
+  }, [setOpenSearch]);
+
+  const navigateToUrl = useCallback(
+    (url: string) => {
+      close();
+      const hashIdx = url.indexOf("#");
+      if (hashIdx !== -1 && typeof window !== "undefined") {
+        const targetPath = url.slice(0, hashIdx) || window.location.pathname;
+        const targetHash = decodeURIComponent(url.slice(hashIdx + 1));
+        if (targetPath === window.location.pathname) {
+          window.history.pushState(null, "", url);
+          document
+            .getElementById(targetHash)
+            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+      }
+      router.push(url);
+    },
+    [close, router]
+  );
+
+  // Query Fumadocs /api/search full-text index across Labs, Projects, and Blog
+  useEffect(() => {
+    if (!dialogOpen || !trimmedQuery || fullTextSearchCache.has(trimmedQuery)) {
+      return;
+    }
+
+    const controller = new AbortController();
+
+    const timer = window.setTimeout(async () => {
+      try {
+        const url = new URL("/api/search", window.location.origin);
+        url.searchParams.set("query", trimmedQuery);
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error("Search request failed");
+        const data = (await res.json()) as SortedResult[];
+        fullTextSearchCache.set(trimmedQuery, data);
+        if (!controller.signal.aborted) {
+          setRemoteState({ query: trimmedQuery, results: data });
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setRemoteState({ query: trimmedQuery, results: [] });
+        }
+      }
+    }, 75);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [dialogOpen, trimmedQuery]);
 
   const handleOpenChange = useCallback(
     (nextOpen: boolean) => {
@@ -527,6 +673,22 @@ export default function CommandMenu({
     });
 
     // Other commands & resources
+    if (isDocsRoute) {
+      list.push({
+        id: "docs-ask-ai",
+        group: "Other",
+        title: "Ask AI about this page",
+        kind: "command",
+        icon: <MessageSquareCode strokeWidth={1.75} />,
+        hint: "Markdown + topology",
+        keywords: ["ai", "ask", "gemini", "chatgpt", "claude", "explain", "llm"],
+        action: () => {
+          close();
+          window.dispatchEvent(new Event(OPEN_ASK_AI_EVENT));
+        },
+      });
+    }
+
     list.push(
       {
         id: "other-resume",
@@ -596,13 +758,14 @@ export default function CommandMenu({
     );
 
     return list;
-  }, [applyTheme, close, docs, router, soundEnabled]);
+  }, [applyTheme, close, docs, isDocsRoute, router, soundEnabled]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return entries;
     const terms = q.split(/\s+/);
-    return entries.filter((item) => {
+
+    const localMatches = entries.filter((item) => {
       const hay = [
         item.title,
         item.group,
@@ -613,7 +776,133 @@ export default function CommandMenu({
         .toLowerCase();
       return terms.every((t) => hay.includes(t));
     });
-  }, [entries, query]);
+
+    const fullTextEntries: CommandEntry[] = [];
+    const seenFullTextPages = new Set<string>();
+    let currentPageTitle = "";
+
+    for (const r of remoteResults) {
+      const clean = cleanSearchSnippet(String(r.content ?? ""));
+      if (!clean) continue;
+      const baseUrl = r.url.split("#")[0] ?? r.url;
+
+      if (r.type === "page") {
+        seenFullTextPages.add(baseUrl);
+        currentPageTitle = clean;
+        const isProj = baseUrl.startsWith("/docs/projects");
+        const isCcna = baseUrl.startsWith("/docs/ccna-labs");
+        const isLab = isCcna || baseUrl.startsWith("/docs/labs");
+        const isBlog = baseUrl.startsWith("/blog");
+
+        fullTextEntries.push({
+          id: `ft-page-${r.id}`,
+          group: "Search results",
+          title: clean,
+          kind: isProj ? "project" : isLab ? "lab" : isBlog ? "post" : "page",
+          icon: isProj ? (
+            <FolderGit2 strokeWidth={1.75} />
+          ) : isLab ? (
+            <BookOpen strokeWidth={1.75} />
+          ) : (
+            <PenLine strokeWidth={1.75} />
+          ),
+          hint: isProj
+            ? "Project"
+            : isCcna
+              ? "CCNA lab"
+              : isLab
+                ? "Lab"
+                : isBlog
+                  ? "Blog"
+                  : undefined,
+          action: () => navigateToUrl(r.url),
+        });
+      } else if (r.type === "heading") {
+        if (clean === currentPageTitle) continue;
+        fullTextEntries.push({
+          id: `ft-heading-${r.id}`,
+          group: "Search results",
+          title: clean,
+          indent: "heading",
+          kind: "section",
+          icon: <Hash strokeWidth={1.75} />,
+          action: () => navigateToUrl(r.url),
+        });
+      } else if (r.type === "text") {
+        if (clean === currentPageTitle) continue;
+        fullTextEntries.push({
+          id: `ft-text-${r.id}`,
+          group: "Search results",
+          title: clean,
+          indent: "text",
+          kind: "section",
+          icon: <FileText strokeWidth={1.75} />,
+          action: () => navigateToUrl(r.url),
+        });
+      }
+    }
+
+    const CONTENT_GROUPS = new Set(["Projects", "Lab guides", "Blog"]);
+    const docUrlById = new Map<string, string>();
+    for (const p of projects) {
+      const target = p.page ?? p.docs ?? p.source ?? "#";
+      docUrlById.set(`proj-${p.name}`, target);
+    }
+    for (const d of docs) {
+      if (d.category === "project") docUrlById.set(`doc-proj-${d.href}`, d.href);
+      else if (d.category === "lab") docUrlById.set(`doc-lab-${d.href}`, d.href);
+      else if (d.category === "blog") docUrlById.set(`doc-blog-${d.href}`, d.href);
+    }
+
+    const commandMatches: CommandEntry[] = [];
+    const localContentFallbacks: CommandEntry[] = [];
+
+    for (const item of localMatches) {
+      if (CONTENT_GROUPS.has(item.group)) {
+        const href = docUrlById.get(item.id);
+        if (href && seenFullTextPages.has(href)) continue;
+        localContentFallbacks.push(item);
+      } else {
+        commandMatches.push(item);
+      }
+    }
+
+    if (fullTextEntries.length === 0) {
+      return isDocsRoute
+        ? [...localContentFallbacks, ...commandMatches]
+        : localMatches;
+    }
+
+    const exactCommandPrefix = commandMatches.filter((c) =>
+      c.title.toLowerCase().startsWith(q)
+    );
+    const otherCommands = commandMatches.filter(
+      (c) => !c.title.toLowerCase().startsWith(q)
+    );
+
+    if (!isDocsRoute && exactCommandPrefix.length > 0) {
+      return [
+        ...exactCommandPrefix,
+        ...fullTextEntries,
+        ...localContentFallbacks,
+        ...otherCommands,
+      ];
+    }
+
+    const exactActionOnly = exactCommandPrefix.filter(
+      (c) => c.kind === "command"
+    );
+    const remainingCommands = commandMatches.filter(
+      (c) => !exactActionOnly.includes(c)
+    );
+
+    return [
+      ...exactActionOnly,
+      ...fullTextEntries,
+      ...localContentFallbacks,
+      ...remainingCommands,
+    ];
+  }, [docs, entries, isDocsRoute, navigateToUrl, query, remoteResults]);
 
   const safeCursor = Math.min(cursor, Math.max(0, filtered.length - 1));
   const activeEntry = filtered[safeCursor];
@@ -639,11 +928,11 @@ export default function CommandMenu({
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        handleOpenChange(!isOpen);
+        handleOpenChange(!dialogOpen);
         return;
       }
 
-      if (isOpen || inIframe) return;
+      if (dialogOpen || inIframe) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (isEditableTarget(e.target)) return;
 
@@ -673,7 +962,7 @@ export default function CommandMenu({
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [enableHotkeys, handleOpenChange, isOpen, router]);
+  }, [dialogOpen, enableHotkeys, handleOpenChange, router]);
 
   // Keep highlighted row visible when moving via keyboard
   useEffect(() => {
@@ -745,10 +1034,14 @@ export default function CommandMenu({
       </button>
 
       <Dialog.Root
-        open={isOpen}
+        handle={dialogHandle}
+        open={dialogOpen}
         onOpenChange={(open) => {
           if (!open) close();
-          else setIsOpen(true);
+          else {
+            lastPointer.current = { x: -1, y: -1 };
+            setIsOpen(true);
+          }
         }}
       >
         <Dialog.Portal>
@@ -772,7 +1065,11 @@ export default function CommandMenu({
               data-slot="command-input-wrapper"
               className="flex h-12 items-center gap-2.5 px-3"
             >
-              <SearchIcon className="size-4.5 shrink-0 text-muted-foreground/70" />
+              {isSearching ? (
+                <Loader2 className="size-4.5 shrink-0 animate-spin text-muted-foreground/70" />
+              ) : (
+                <SearchIcon className="size-4.5 shrink-0 text-muted-foreground/70" />
+              )}
               <input
                 ref={inputRef}
                 type="text"
@@ -782,7 +1079,11 @@ export default function CommandMenu({
                   setCursor(0);
                 }}
                 onKeyDown={onInputKeyDown}
-                placeholder="Type a command or search…"
+                placeholder={
+                  isDocsRoute
+                    ? "Search labs, projects, CLI snippets, or commands…"
+                    : "Type a command or search…"
+                }
                 aria-label="Type a command or search"
                 aria-autocomplete="list"
                 aria-controls="command-results-list"
@@ -809,13 +1110,18 @@ export default function CommandMenu({
               >
                 {filtered.length === 0 ? (
                   <li className="py-12 text-center text-sm text-muted-foreground">
-                    No results found for &ldquo;{query}&rdquo;.
+                    {isSearching ? (
+                      "Searching docs & posts…"
+                    ) : (
+                      <>No results found for &ldquo;{query}&rdquo;.</>
+                    )}
                   </li>
                 ) : (
                   filtered.map((item, i) => {
                     const showHeading =
                       i === 0 || filtered[i - 1]?.group !== item.group;
                     const isSelected = i === safeCursor;
+                    const isSubMatch = Boolean(item.indent);
 
                     return (
                       <li key={item.id} role="presentation">
@@ -849,17 +1155,40 @@ export default function CommandMenu({
                             if (i !== safeCursor) setCursor(i);
                           }}
                           className={cn(
-                            "relative flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm outline-none select-none",
+                            "relative flex w-full cursor-pointer items-center gap-2.5 rounded-sm px-2.5 text-left outline-none select-none",
+                            isSubMatch
+                              ? "min-h-8 py-1.5 pl-7 text-xs"
+                              : "min-h-9 py-2 text-sm",
                             "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-']):not([class*='h-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
                             isSelected
                               ? "bg-muted text-foreground"
-                              : "text-foreground/90"
+                              : isSubMatch
+                                ? "text-muted-foreground"
+                                : "text-foreground/90"
                           )}
                         >
+                          {isSubMatch ? (
+                            <span
+                              aria-hidden
+                              className="pointer-events-none absolute inset-y-0 left-4 w-px bg-border"
+                            />
+                          ) : null}
+
                           {item.icon}
 
-                          <span className="line-clamp-1 min-w-0 flex-1">
-                            {item.title}
+                          <span
+                            className={cn(
+                              "min-w-0 flex-1",
+                              item.indent === "text"
+                                ? "line-clamp-2 leading-relaxed"
+                                : "line-clamp-1",
+                              item.indent === "heading" &&
+                                "font-medium text-foreground/90"
+                            )}
+                          >
+                            {query.trim()
+                              ? highlightMatches(item.title, query)
+                              : item.title}
                           </span>
 
                           {item.shortcut ? (

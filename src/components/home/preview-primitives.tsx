@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { PreviewCard } from "@base-ui/react/preview-card";
@@ -12,8 +12,22 @@ const DEFAULT_SIDE_OFFSET: PreviewCard.Positioner.Props["sideOffset"] = ({
   side,
 }) => (side === "right" || side === "left" ? 36 : 10);
 
+const FINE_HOVER_QUERY = "(hover: hover) and (pointer: fine)";
+
+function subscribeFineHover(onChange: () => void) {
+  const mq = window.matchMedia(FINE_HOVER_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function getFineHoverSnapshot() {
+  return window.matchMedia(FINE_HOVER_QUERY).matches;
+}
+
 /**
- * Link row trigger that navigates normally on click while showing a compact preview card to the side on hover/focus.
+ * Link row trigger that renders a direct `<Link>` on touch devices (preventing
+ * mobile focus-triggered popups from eating the first tap) and mounts the side
+ * `PreviewCard` only on fine-pointer hover devices.
  */
 export function LinkPreview({
   href,
@@ -32,6 +46,24 @@ export function LinkPreview({
   sideOffset?: PreviewCard.Positioner.Props["sideOffset"];
   children: ReactNode;
 }) {
+  const canHover = useSyncExternalStore(
+    subscribeFineHover,
+    getFineHoverSnapshot,
+    () => false
+  );
+
+  if (!canHover) {
+    return (
+      <Link
+        href={href}
+        {...(external ? { target: "_blank", rel: "noopener" } : {})}
+        className={className}
+      >
+        {children}
+      </Link>
+    );
+  }
+
   return (
     <PreviewCard.Root>
       <PreviewCard.Trigger

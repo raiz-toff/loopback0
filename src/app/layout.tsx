@@ -9,6 +9,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { author, siteUrl, siteDescription } from "@/lib/shared";
 import { siteOpenGraph, siteTitle, siteTwitter } from "@/lib/site-metadata";
 import { BottomNavProvider } from "@/components/bottom-nav/context";
+import { ClipboardPolyfill } from "@/components/clipboard-polyfill";
 import ScrollToTop from "@/components/scroll-to-top";
 import DsNavbar from "@/components/ds-navbar";
 import type { CommandDocItem } from "@/components/command-menu";
@@ -113,53 +114,8 @@ export default function RootLayout({
       data-ds="1"
       suppressHydrationWarning
     >
-      <head>
-        <meta name="darkreader-lock" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              if (typeof window !== 'undefined' && !navigator.clipboard) {
-                navigator.clipboard = {
-                  writeText: function(text) {
-                    return new Promise(function(resolve, reject) {
-                      try {
-                        var ta = document.createElement('textarea');
-                        ta.value = text;
-                        ta.style.position = 'fixed';
-                        ta.style.top = '0';
-                        ta.style.left = '0';
-                        ta.style.opacity = '0';
-                        document.body.appendChild(ta);
-                        ta.focus();
-                        ta.select();
-                        var success = document.execCommand('copy');
-                        document.body.removeChild(ta);
-                        if (success) { resolve(); } else { reject(new Error('execCommand copy failed')); }
-                      } catch (err) {
-                        reject(err);
-                      }
-                    });
-                  },
-                  readText: function() {
-                    return Promise.resolve('');
-                  }
-                };
-              }
-              if (typeof window !== 'undefined' && typeof window.ClipboardItem === 'undefined') {
-                window.ClipboardItem = function(items) { this.items = items; };
-                navigator.clipboard.write = function(entries) {
-                  var item = entries && entries[0] && entries[0].items;
-                  if (!item || !item['text/plain']) return Promise.reject(new Error('Nothing to copy'));
-                  return Promise.resolve(item['text/plain']).then(function(v) {
-                    return typeof v === 'string' ? v : v.text();
-                  }).then(function(text) { return navigator.clipboard.writeText(text); });
-                };
-              }
-            `,
-          }}
-        />
-      </head>
       <body className="min-h-full flex flex-col pb-16 sm:pb-0" suppressHydrationWarning>
+        <ClipboardPolyfill />
         <Provider>
           <BottomNavProvider>
             <DsNavbar searchDocs={searchDocs} />

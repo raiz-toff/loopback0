@@ -44,7 +44,7 @@ export function ScrollToTop({
       side="top"
       align="end"
       className={cn(
-        "fixed right-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0))] z-50 lg:right-8",
+        "fixed right-4 bottom-[calc(var(--ds-tabs-height,57px)+0.75rem+env(safe-area-inset-bottom,0px))] z-50 sm:bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:right-8",
         onDocs && "max-sm:hidden",
         !visible && "pointer-events-none"
       )}

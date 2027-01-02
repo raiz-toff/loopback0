@@ -201,19 +201,20 @@ export interface BlogPageProps extends ComponentProps<'article'> {
 }
 
 export function BlogPage({ toc, className, ...props }: BlogPageProps) {
+  const hasToc = Boolean(toc && toc.length > 0);
   const article = (
     <SignalRail>
       <article
         {...props}
         className={cn(
           'flex w-full flex-1 flex-col gap-6 px-4 pt-8 pb-12 sm:px-7 sm:pt-11',
-          toc && 'pb-20',
+          hasToc && 'pb-20',
           className,
         )}
       />
     </SignalRail>
   );
-  if (!toc) return article;
+  if (!hasToc || !toc) return article;
 
   return (
     <TOCProvider toc={toc}>

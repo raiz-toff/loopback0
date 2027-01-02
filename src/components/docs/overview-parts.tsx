@@ -68,9 +68,15 @@ export function OverviewPicture({
 }
 
 /** Section heading inside an overview page (Geist Serif). */
-export function OverviewHeading({ children }: { children: ReactNode }) {
+export function OverviewHeading({
+  id,
+  children,
+}: {
+  id?: string;
+  children: ReactNode;
+}) {
   return (
-    <h2 className="heading-serif mt-10 mb-0 text-2xl text-foreground">
+    <h2 id={id} className="heading-serif mt-10 mb-0 text-2xl text-foreground">
       {children}
     </h2>
   );

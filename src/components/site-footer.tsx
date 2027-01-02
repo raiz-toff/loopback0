@@ -58,7 +58,7 @@ export default function SiteFooter({
     const step = (now: number) => {
       const el = footerRef.current;
       if (el) {
-        const bottomInset = window.innerWidth < 640 ? 72 : 0;
+        const bottomInset = window.innerWidth < 640 ? 69 : 0;
         const overflow =
           el.getBoundingClientRect().bottom - (window.innerHeight - bottomInset);
         if (overflow > 0.5) {
@@ -236,12 +236,15 @@ export default function SiteFooter({
           <div className="grid grid-cols-2 sm:grid-cols-4">
             <div className={FOUR_COL_CELL}>
               <span className={CELL_LABEL}>pages</span>
-              <div className="flex items-center gap-2.5">
-                <Link href="/contact" className={CELL_LINK}>
-                  /contact
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                <Link href="/about" className={CELL_LINK}>
+                  /about
                 </Link>
                 <Link href="/roadmap" className={CELL_LINK}>
                   /roadmap
+                </Link>
+                <Link href="/contact" className={CELL_LINK}>
+                  /contact
                 </Link>
               </div>
             </div>

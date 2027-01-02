@@ -5,28 +5,40 @@ import { usePathname } from "next/navigation";
 import {
   EthernetPort,
   FolderGit2,
+  House,
   Images,
   ListTree,
   Mail,
   PenLine,
   type LucideIcon,
 } from "lucide-react";
+import { useBottomNavState } from "@/components/bottom-nav/context";
+import { haptic } from "@/lib/haptic";
 import CommandMenu, { type CommandDocItem } from "./command-menu";
 import RNMark from "./rn-mark";
 import ThemeToggle from "./theme-toggle";
 
-// Lucide icons at the design system's 1.5px stroke. Labs is an RJ45 port (network labs, not
-// a laboratory), Projects a Git folder, Blog a pen on a line, Gallery stacked frames, Contact
-// an envelope leading to /contact.
+// Lucide icons at the design system's 1.5px stroke. Home is a clean outline house on mobile tabs
+// (while the top-left header carries the T568A RN mark), Labs is an RJ45 port, Projects a Git
+// folder, Blog a pen on a line, Gallery stacked frames, and Contact an envelope to /contact.
 const ICON = { strokeWidth: 1.5, "aria-hidden": true } as const;
 
-const ITEMS: {
+type NavItem = {
   href: string;
   label: string;
   icon: LucideIcon;
   collapseDocsSidebar?: boolean;
   match: (p: string) => boolean;
-}[] = [
+};
+
+const HOME_ITEM: NavItem = {
+  href: "/",
+  label: "Home",
+  icon: House,
+  match: (p) => p === "/",
+};
+
+const SECTION_ITEMS: NavItem[] = [
   {
     href: "/docs/labs",
     label: "Labs",
@@ -62,6 +74,8 @@ const ITEMS: {
   },
 ];
 
+const MOBILE_ITEMS: NavItem[] = [HOME_ITEM, ...SECTION_ITEMS];
+
 /**
  * Drops focus from a bar control after a pointer click. A clicked button keeps focus, and the
  * next key press (the D shortcut is a single key) makes the browser treat that focus as
@@ -80,12 +94,14 @@ function blurAfterPointerClick(e: React.MouseEvent) {
 }
 
 /**
- * The site's navbar (design system): one top bar on every page with
- * four plain links, search and theme; on phones the links move to a bottom tab bar.
- * No dropdowns and nothing that needs hover, and every target is at least 44px.
- * Styled under `html[data-ds]`, which the root layout always sets; see globals.css "Step 5a".
+ * The site's unified navbar (design system):
+ * - Top bar on every page: RN home mark, five section links (>= 640px), search, docs tree
+ *   toggle (when in mobile/compact Flux docs layout), and theme switch.
+ * - Bottom tab bar on phones (< 640px) across EVERY route including Home: six compact Mira
+ *   tabs (Home, Labs, Projects, Blog, Gallery, Contact) with >= 44px touch targets, subtle
+ *   bg-muted active highlight, and tap-active-to-scroll-top.
  *
- * @returns The top bar and the phone tab bar.
+ * @returns The sticky top bar and the unified phone bottom tab bar.
  */
 export default function DsNavbar({
   searchDocs = [],
@@ -93,15 +109,30 @@ export default function DsNavbar({
   searchDocs?: CommandDocItem[];
 } = {}) {
   const pathname = usePathname() ?? "/";
+  const { hidden } = useBottomNavState();
+
   return (
     <>
       <header className="ds-nav ds-top" aria-label="Site" onClickCapture={blurAfterPointerClick}>
         <div className="ds-top-inner">
-          <Link href="/" aria-label="Home" className="ds-home">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-[53.5px] left-0 z-[61] size-[5px] border border-foreground/25 bg-background"
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-[53.5px] right-0 z-[61] size-[5px] border border-foreground/25 bg-background"
+          />
+          <Link
+            href="/"
+            aria-label="Home"
+            aria-current={pathname === "/" ? "page" : undefined}
+            className="ds-home"
+          >
             <RNMark className="h-[30px] w-auto" />
           </Link>
           <nav aria-label="Main" className="ds-links">
-            {ITEMS.map(({ href, label, collapseDocsSidebar, match }) => (
+            {SECTION_ITEMS.map(({ href, label, collapseDocsSidebar, match }) => (
               <Link
                 key={href}
                 href={href}
@@ -122,13 +153,18 @@ export default function DsNavbar({
           </nav>
           <div className="ds-tools">
             <CommandMenu docs={searchDocs} enableHotkeys />
-            {/* Phones, docs pages only (CSS shows it while the docs sidebar exists): opens the
-                docs page list through fumadocs' own toggle, whose bottom row is hidden. */}
+            {/* Mobile & compact Flux docs layout (< 768px): opens the docs page tree drawer. */}
             <button
               type="button"
               className="ds-pages"
               aria-label="Open page list"
-              onClick={() => document.querySelector<HTMLButtonElement>('button[aria-controls="nd-sidebar"]')?.click()}
+              onClick={() =>
+                document
+                  .querySelector<HTMLButtonElement>(
+                    'button[aria-controls="nd-sidebar"]',
+                  )
+                  ?.click()
+              }
             >
               <ListTree size={20} {...ICON} />
             </button>
@@ -136,26 +172,37 @@ export default function DsNavbar({
           </div>
         </div>
       </header>
-      <nav className="ds-nav ds-tabs" aria-label="Main" onClickCapture={blurAfterPointerClick}>
-        {ITEMS.map(({ href, label, icon: Icon, collapseDocsSidebar, match }) => (
-          <Link
-            key={href}
-            href={href}
-            className="ds-tab"
-            aria-current={match(pathname) ? "page" : undefined}
-            onClick={
-              collapseDocsSidebar
-                ? () =>
-                    window.dispatchEvent(
-                      new Event("ds:collapse-docs-sidebar"),
-                    )
-                : undefined
-            }
-          >
-            <Icon className="ds-tab-icon" {...ICON} />
-            <span>{label}</span>
-          </Link>
-        ))}
+      <nav
+        className="ds-nav ds-tabs"
+        aria-label="Main"
+        data-hidden={hidden ? "true" : undefined}
+        inert={hidden || undefined}
+        onClickCapture={blurAfterPointerClick}
+      >
+        {MOBILE_ITEMS.map(({ href, label, icon: Icon, collapseDocsSidebar, match }) => {
+          const active = match(pathname);
+          return (
+            <Link
+              key={href}
+              href={href}
+              className="ds-tab"
+              aria-current={active ? "page" : undefined}
+              onClick={(e) => {
+                haptic(10);
+                if (collapseDocsSidebar) {
+                  window.dispatchEvent(new Event("ds:collapse-docs-sidebar"));
+                }
+                if (pathname === href && window.scrollY > 24) {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+              }}
+            >
+              <Icon className="ds-tab-icon" {...ICON} />
+              <span className="ds-tab-label">{label}</span>
+            </Link>
+          );
+        })}
       </nav>
     </>
   );

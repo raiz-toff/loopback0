@@ -116,17 +116,23 @@ export default async function BlogIndexPage() {
               </div>
 
               <div className="flex items-center gap-1.5">
-                <Link href="/blog/tags">
-                  <Button variant="outline">
-                    <TagIcon />
-                    <span>All tags ({tags.length})</span>
-                  </Button>
-                </Link>
-                <Link href="/rss.xml">
-                  <Button variant="outline" size="icon" aria-label="RSS feed">
-                    <Rss />
-                  </Button>
-                </Link>
+                <Button
+                  variant="outline"
+                  nativeButton={false}
+                  render={<Link href="/blog/tags" />}
+                >
+                  <TagIcon />
+                  <span>All tags ({tags.length})</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label="RSS feed"
+                  nativeButton={false}
+                  render={<Link href="/rss.xml" />}
+                >
+                  <Rss />
+                </Button>
               </div>
             </div>
 

@@ -34,9 +34,14 @@ export default function NotFound() {
             <p className="mt-2 text-sm text-muted-foreground">
               The link you followed doesn&apos;t lead anywhere on this site.
             </p>
-            <Link href="/" className="mt-4 inline-flex">
-              <Button variant="default">Back to the homepage</Button>
-            </Link>
+            <Button
+              variant="default"
+              nativeButton={false}
+              render={<Link href="/" />}
+              className="mt-4"
+            >
+              Back to the homepage
+            </Button>
           </div>
         </div>
       </main>

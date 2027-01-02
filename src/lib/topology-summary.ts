@@ -43,12 +43,12 @@ export const TOPOLOGY_SUMMARIES: Record<string, TopologySummary> = {
   },
   '/projects/network-map/ROAS.html': {
     summary:
-      'Small-office Router-on-a-Stick topology with a Cisco IOSv router, an IOSv-L2 managed switch with PortFast and port security, a central Dnsmasq DHCP/DNS server, and 12 Alpine Linux desktops across 3 department VLANs.',
+      'Small-office Router-on-a-Stick topology with a Cisco IOL router (IOS XE 17.16), a Cisco IOL-L2 managed switch with sticky MAC port security and PortFast, a central Dnsmasq DHCP/DNS server, and 12 Alpine Linux 3.21 desktops across 3 department VLANs.',
     devices: [
-      'Router1 (Cisco IOSv: 802.1Q subinterfaces Et0/0.10, Et0/0.20, Et0/0.30, Et0/0.99 native)',
-      'ManagedSwitch (Cisco IOSv-L2: trunk Et3/0, access ports capped at 1 MAC)',
+      'Router1 (Cisco IOL: 802.1Q subinterfaces Et0/0.10, Et0/0.20, Et0/0.30 with ip helper-address 192.168.10.34, Et0/0.99 native)',
+      'ManagedSwitch (Cisco IOL-L2: trunk Et3/0, sticky MAC port security on access ports, PortFast on IT ports)',
       'dnsmasq-0 (Central DHCP + DNS container in VLAN 30 at 192.168.10.34)',
-      '12 Alpine Linux desktops (4 HR, 6 Sales, 2 IT Support)',
+      '12 Alpine Linux 3.21 desktops (4 HR, 6 Sales, 2 IT Support)',
     ],
     segments: [
       'VLAN 10 HR_DATA (192.168.10.0/28)',

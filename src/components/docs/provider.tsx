@@ -3,26 +3,25 @@
 import type { ReactNode } from 'react';
 import { RootProvider } from '@fumadocs/base-ui/provider/next';
 
-// The portfolio's ⌘K is taken by its command menu, so docs search answers to
-// "/" instead (ignored while typing in a field). Lives in a client module
-// because the hotkey matcher is a function.
-const searchHotKey = [
+// CommandMenu (mounted in DsNavbar) is the single unified search & command
+// palette across the entire site: it queries Fumadocs /api/search directly and
+// also intercepts sidebar search clicks via useSearchContext(), so Fumadocs's
+// separate search dialog never needs to mount.
+// Fumadocs SearchProvider runs `hotKey.every(...)` on every keydown, so passing
+// an empty `[]` triggers vacuous truth (`[].every() === true`) and calls
+// `e.preventDefault()` on every keystroke! Returning `false` disables its
+// internal hotkey listener cleanly while keeping the "/" badge in the sidebar.
+const disabledFumadocsHotKey = [
   {
-    key: (e: KeyboardEvent) => {
-      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return false;
-      const t = e.target as HTMLElement | null;
-      return !(
-        t &&
-        (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)
-      );
-    },
+    key: () => false,
     display: '/',
   },
 ];
 
-// preload: false — the search dialog (Orama client, ~96 KB gzip) loads on
-// first open instead of on every page view, where it competed with the
-// LCP image for bandwidth.
+function NullSearchDialog() {
+  return null;
+}
+
 export function Provider({ children }: { children: ReactNode }) {
   return (
     <RootProvider
@@ -30,7 +29,11 @@ export function Provider({ children }: { children: ReactNode }) {
       // (with the reveal animation), and two handlers started two theme switches at once: the
       // first view transition was cancelled and logged "Transition was skipped".
       theme={{ hotKey: false }}
-      search={{ hotKey: searchHotKey, preload: false }}
+      search={{
+        hotKey: disabledFumadocsHotKey,
+        preload: false,
+        SearchDialog: NullSearchDialog,
+      }}
     >
       {children}
     </RootProvider>

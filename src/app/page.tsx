@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { ViewTransition } from "react";
-import { PublishBottomNav } from "@/components/bottom-nav/context";
-import { ZEN_SECTIONS } from "@/components/bottom-nav/home-sections";
 import {
   HomeEditorial,
   type HomeLabItem,
@@ -110,9 +108,6 @@ export default async function Home() {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLd(homeJsonLd) }}
-        />
-        <PublishBottomNav
-          sections={{ label: "Sections", spy: true, items: ZEN_SECTIONS }}
         />
         <HomeEditorial
           guides={guides}

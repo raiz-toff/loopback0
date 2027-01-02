@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowUpRight, Check, Copy, FileDown } from "lucide-react";
 import SiteFooter from "@/components/site-footer";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardAction,
@@ -118,10 +118,7 @@ function BioTrigger({
           height={16}
           unoptimized={icon.unoptimized}
           className={cn(
-            "mr-1 inline-block size-[15px] align-[-2.5px] transition-[filter,opacity] duration-150 ease-out",
-            isOpen
-              ? "opacity-100 grayscale-0"
-              : "opacity-75 grayscale group-hover/trig:opacity-100 group-hover/trig:grayscale-0",
+            "mr-1 inline-block size-[15px] align-[-2.5px]",
             icon.className
           )}
         />
@@ -140,6 +137,42 @@ function BioTrigger({
   );
 }
 
+function CardArrowLink({
+  href,
+  external = false,
+  primary = false,
+  children,
+}: {
+  href: string;
+  external?: boolean;
+  primary?: boolean;
+  children: ReactNode;
+}) {
+  const cls = cn(
+    "relative inline-flex h-6 items-center gap-1 rounded-sm px-1.5 font-mono text-[11px] underline decoration-border underline-offset-3 transition-[background-color,color,text-decoration-color,transform] duration-150 hover:bg-muted hover:decoration-foreground active:bg-muted active:scale-[0.96] after:absolute after:-inset-y-2 after:inset-x-0",
+    primary ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground"
+  );
+
+  if (external) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cls}
+      >
+        {children}
+      </a>
+    );
+  }
+
+  return (
+    <Link href={href} className={cls}>
+      {children}
+    </Link>
+  );
+}
+
 function InlineBioSlot({
   id,
   open,
@@ -152,7 +185,7 @@ function InlineBioSlot({
   return (
     <div
       id={id}
-      inert={!open}
+      inert={!open ? true : undefined}
       className={cn(
         "grid transition-[grid-template-rows,opacity,margin] duration-220 ease-[cubic-bezier(0.2,0,0,1)]",
         open
@@ -222,12 +255,7 @@ function InlineHireCard({ active }: { active: boolean }) {
           </span>
         </div>
         <CardAction>
-          <Link
-            href="/contact"
-            className="font-mono text-[11px] text-muted-foreground underline decoration-border underline-offset-3 hover:text-foreground"
-          >
-            /contact →
-          </Link>
+          <CardArrowLink href="/contact">/contact →</CardArrowLink>
         </CardAction>
       </CardHeader>
 
@@ -265,8 +293,9 @@ function InlineHireCard({ active }: { active: boolean }) {
               href={links.linkedin}
               target="_blank"
               rel="noopener noreferrer"
+              className={buttonVariants({ variant: "outline" })}
             >
-              <Button variant="outline">Message on LinkedIn ↗</Button>
+              Message on LinkedIn ↗
             </a>
           ) : (
             <Badge variant="secondary" className="h-7 px-2.5">
@@ -306,11 +335,15 @@ function EditorialSection({
       <div className="mb-2.5 flex items-baseline justify-between">
         <h2 className="heading-serif text-xl text-foreground">{title}</h2>
         {more ? (
-          <Link href={more.href}>
-            <Button variant="ghost" size="sm">
-              <span>{more.label}</span>
-              <ArrowUpRight className="size-3" />
-            </Button>
+          <Link
+            href={more.href}
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "sm" }),
+              "relative after:absolute after:-inset-y-2 after:inset-x-0"
+            )}
+          >
+            <span>{more.label}</span>
+            <ArrowUpRight className="size-3" />
           </Link>
         ) : null}
       </div>
@@ -457,18 +490,22 @@ export function HomeEditorial({
                         unoptimized
                         className="size-3.5 shrink-0 rounded-[2px] object-contain"
                       />
-                      <CardTitle>Home Lab</CardTitle>
+                      <CardTitle>
+                        <Link
+                          href="/docs/labs/my-homelab"
+                          className="underline-offset-3 hover:underline"
+                        >
+                          Home Lab
+                        </Link>
+                      </CardTitle>
                       <span className="font-mono text-[11px] text-muted-foreground">
                         Toronto · 2024 – present
                       </span>
                     </div>
                     <CardAction>
-                      <Link
-                        href={links.labs}
-                        className="font-mono text-[11px] text-muted-foreground underline decoration-border underline-offset-3 hover:text-foreground"
-                      >
-                        All {guides} notes →
-                      </Link>
+                      <CardArrowLink href="/docs/labs/my-homelab" primary>
+                        overview →
+                      </CardArrowLink>
                     </CardAction>
                   </CardHeader>
                   <CardContent className="space-y-2.5">
@@ -623,8 +660,9 @@ export function HomeEditorial({
                         href="https://www.credly.com/badges/35041e90-14b2-41e3-8d26-e31f2317213f/public_url"
                         target="_blank"
                         rel="noopener noreferrer"
+                        className="relative inline-flex min-h-7 items-center transition-transform duration-150 active:scale-[0.96] after:absolute after:-inset-y-1.5 after:inset-x-0"
                       >
-                        <Badge variant="outline" className="font-mono">
+                        <Badge variant="outline" className="font-mono hover:bg-muted">
                           CCST Networking (Lifetime) ↗
                         </Badge>
                       </a>
@@ -632,8 +670,9 @@ export function HomeEditorial({
                         href="https://www.credly.com/badges/af584e8e-7709-4027-9042-183d9a6a4c23/public_url"
                         target="_blank"
                         rel="noopener noreferrer"
+                        className="relative inline-flex min-h-7 items-center transition-transform duration-150 active:scale-[0.96] after:absolute after:-inset-y-1.5 after:inset-x-0"
                       >
-                        <Badge variant="outline" className="font-mono">
+                        <Badge variant="outline" className="font-mono hover:bg-muted">
                           CCNA (200-301) ↗
                         </Badge>
                       </a>
@@ -682,7 +721,7 @@ export function HomeEditorial({
 
               <InlineBioSlot id="bio-slot-tools" open={toolOpen}>
                 <Card size="sm" className={shownTool === "marrow" ? undefined : "hidden"}>
-                  <CardHeader>
+                  <CardHeader className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <Image
                         src="/img/marrow/icon.svg"
@@ -692,37 +731,29 @@ export function HomeEditorial({
                         unoptimized
                         className="size-3.5 shrink-0 rounded-[2px] object-contain"
                       />
-                      <CardTitle>Marrow</CardTitle>
+                      <CardTitle>
+                        <Link
+                          href="/docs/projects/marrow"
+                          className="underline-offset-3 hover:underline"
+                        >
+                          Marrow
+                        </Link>
+                      </CardTitle>
                       <span className="font-mono text-[11px] text-muted-foreground">
                         TypeScript · ELKjs · Vite
                       </span>
                     </div>
-                    <CardAction>
-                      <div className="flex items-center gap-2">
-                        <Link
-                          href="/docs/projects/marrow"
-                          className="font-mono text-[11px] font-medium text-foreground underline decoration-border underline-offset-3 hover:decoration-foreground"
-                        >
-                          overview →
-                        </Link>
-                        <a
-                          href="https://marrowdiagram.vercel.app"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-mono text-[11px] text-muted-foreground underline decoration-border underline-offset-3 hover:text-foreground"
-                        >
-                          live ↗
-                        </a>
-                        <a
-                          href="https://github.com/raiz-toff/Marrow"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-mono text-[11px] text-muted-foreground underline decoration-border underline-offset-3 hover:text-foreground"
-                        >
-                          source ↗
-                        </a>
-                      </div>
-                    </CardAction>
+                    <div className="-mr-1.5 flex flex-wrap items-center gap-0.5">
+                      <CardArrowLink href="/docs/projects/marrow" primary>
+                        overview →
+                      </CardArrowLink>
+                      <CardArrowLink href="https://marrowdiagram.vercel.app" external>
+                        live ↗
+                      </CardArrowLink>
+                      <CardArrowLink href="https://github.com/raiz-toff/Marrow" external>
+                        source ↗
+                      </CardArrowLink>
+                    </div>
                   </CardHeader>
                   <CardContent>
                     <p className="text-[13px] leading-relaxed text-foreground/90">
@@ -735,7 +766,7 @@ export function HomeEditorial({
                 </Card>
 
                 <Card size="sm" className={shownTool === "milewage" ? undefined : "hidden"}>
-                  <CardHeader>
+                  <CardHeader className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <Image
                         src="/img/milewage/app-icon.svg"
@@ -745,29 +776,26 @@ export function HomeEditorial({
                         unoptimized
                         className="size-3.5 shrink-0 rounded-[2px] object-contain"
                       />
-                      <CardTitle>MileWage</CardTitle>
+                      <CardTitle>
+                        <Link
+                          href="/docs/projects/milewage"
+                          className="underline-offset-3 hover:underline"
+                        >
+                          MileWage
+                        </Link>
+                      </CardTitle>
                       <span className="font-mono text-[11px] text-muted-foreground">
                         Kotlin · Docker · Tailscale
                       </span>
                     </div>
-                    <CardAction>
-                      <div className="flex items-center gap-2">
-                        <Link
-                          href="/docs/projects/milewage"
-                          className="font-mono text-[11px] font-medium text-foreground underline decoration-border underline-offset-3 hover:decoration-foreground"
-                        >
-                          overview →
-                        </Link>
-                        <a
-                          href="https://github.com/raiz-toff/Milewage"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-mono text-[11px] text-muted-foreground underline decoration-border underline-offset-3 hover:text-foreground"
-                        >
-                          source ↗
-                        </a>
-                      </div>
-                    </CardAction>
+                    <div className="-mr-1.5 flex flex-wrap items-center gap-0.5">
+                      <CardArrowLink href="/docs/projects/milewage" primary>
+                        overview →
+                      </CardArrowLink>
+                      <CardArrowLink href="https://github.com/raiz-toff/Milewage" external>
+                        source ↗
+                      </CardArrowLink>
+                    </div>
                   </CardHeader>
                   <CardContent>
                     <p className="text-[13px] leading-relaxed text-foreground/90">

@@ -1293,7 +1293,7 @@ html[data-ds] .prose :is(h1, h2) {
   font-weight: 400;
   letter-spacing: -0.02em;
 }
-html[data-ds] #nd-page h1 {
+html[data-ds] #nd-page h1:not(.heading-serif) {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   font-weight: 600;
   letter-spacing: -0.015em;
@@ -1383,7 +1383,15 @@ html[data-ds] .ds-top {
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
-html[data-ds] { --fd-banner-height: 56px; }
+html[data-ds] {
+  --fd-banner-height: 56px;
+  --ds-tabs-height: 57px;
+}
+@media (min-width: 640px) {
+  html[data-ds] {
+    --ds-tabs-height: 0px;
+  }
+}
 html[data-ds] .ds-top-inner {
   position: relative;
   display: flex;
@@ -1397,9 +1405,9 @@ html[data-ds] .ds-top-inner {
   --bar-edge: 12px;
   padding: 0;
 }
-/* Every non-sidebar centered page (Home, Blog, Blog post, Story, Contact) gets the exact
-   48rem (max-w-3xl) Signal + Guard Stitch side rails inside the top bar (0px shift across pages). */
-html[data-ds] body:not(:has(#nd-sidebar)) .ds-top-inner::before {
+/* Every page gets the exact 48rem (max-w-3xl) Signal + Guard Stitch side rails inside the top bar
+   (0px shift across pages, including /docs/* Labs and Projects pages). */
+html[data-ds] .ds-top-inner::before {
   content: "";
   position: absolute;
   top: 0;
@@ -1414,7 +1422,7 @@ html[data-ds] body:not(:has(#nd-sidebar)) .ds-top-inner::before {
   background-position: left top, right top;
   background-repeat: no-repeat, repeat-y;
 }
-html[data-ds] body:not(:has(#nd-sidebar)) .ds-top-inner::after {
+html[data-ds] .ds-top-inner::after {
   content: "";
   position: absolute;
   top: 0;
@@ -1472,16 +1480,25 @@ html[data-ds] .ds-tab:focus-visible { outline: 2px solid var(--ring); outline-of
 html[data-ds] .ds-tools { margin-left: auto; display: flex; align-items: center; gap: 4px; }
 html[data-ds] .ds-tools > * { min-height: 44px; min-width: 44px; }
 
-/* Phone: bottom tabs within thumb reach, clear of the home indicator. */
+/* Phone (< 640px): unified 6-tab compact Mira bottom bar across Home and every route. */
 html[data-ds] .ds-tabs {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
   position: fixed;
   inset: auto 0 0 0;
   z-index: 60;
-  padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
-  background: var(--background);
+  padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+  background-color: color-mix(in oklab, var(--background) 85%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--border);
+  transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1), transform 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+html[data-ds] .ds-tabs[data-hidden="true"] {
+  opacity: 0;
+  transform: translateY(100%);
+  pointer-events: none;
 }
 html[data-ds] .ds-tab {
   display: flex;
@@ -1489,16 +1506,36 @@ html[data-ds] .ds-tab {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-height: 56px;
+  min-height: 48px;
+  padding-inline: 2px;
   border-radius: var(--radius-md);
-  font-size: 11.5px;
+  font-size: 10.5px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   font-weight: 500;
   color: var(--muted-foreground);
+  transition: color 150ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms cubic-bezier(0.2, 0, 0, 1), transform 150ms cubic-bezier(0.2, 0, 0, 1);
   -webkit-tap-highlight-color: transparent;
 }
-html[data-ds] .ds-tab:active { background: color-mix(in srgb, var(--foreground) 10%, transparent); }
-html[data-ds] .ds-tab-icon { width: 24px; height: 24px; }
-html[data-ds] .ds-tab[aria-current="page"] { color: var(--link); }
+html[data-ds] .ds-tab:active {
+  background: var(--muted);
+  transform: scale(0.96);
+}
+html[data-ds] .ds-tab-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+html[data-ds] .ds-tab-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-ds] .ds-tab[aria-current="page"] {
+  color: var(--foreground);
+  background: var(--muted);
+}
 @media (min-width: 640px) {
   html[data-ds] .ds-links { display: flex; }
   html[data-ds] .ds-tabs { display: none; }
@@ -1518,7 +1555,9 @@ html[data-ds] .ds-tools [role="tooltip"] > span[aria-hidden] { left: auto; right
    (a focused tool would otherwise show its tooltip beside the hovered one). */
 html[data-ds] .ds-tools:has(> :hover) > :not(:hover) [role="tooltip"] { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
-  html[data-ds] .ds-link { transition: none; }
+  html[data-ds] .ds-link,
+  html[data-ds] .ds-tab,
+  html[data-ds] .ds-tabs { transition: none; }
 }
 
 /* Hide what the new bar replaces. */
@@ -1531,20 +1570,21 @@ html[data-ds] #nd-subnav a[aria-label="Home"],
 html[data-ds] #nd-subnav a[href="/docs"].rounded-full {
   display: none !important;
 }
-@media (max-width: 639px) {
-  html[data-ds] body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
-  /* Zen mode on phones: hide the fixed bottom tab bar for maximum reading space. */
-  html[data-ds] body:has(.zen-home) .ds-tabs { display: none; }
-  html[data-ds] body:has(.zen-home) { padding-bottom: env(safe-area-inset-bottom); }
-  /* The docs "on this page" bar (fumadocs, fixed to bottom: 0) sits on top of the tab bar
-     (65px: 56px tab + 8px padding + 1px border) instead of under it, as one flat stack. */
+@media (max-width: 639.98px) {
+  html[data-ds] body { padding-bottom: calc(var(--ds-tabs-height, 57px) + 12px + env(safe-area-inset-bottom, 0px)); }
+  /* The docs "on this page" bar (fumadocs, fixed to bottom: 0) sits flush on top of the
+     57px unified tab bar instead of under it, as one flat stack. */
   html[data-ds] div.fixed:has(> div > #flux-layout-slot) {
-    bottom: calc(65px + env(safe-area-inset-bottom));
+    bottom: calc(var(--ds-tabs-height, 57px) + env(safe-area-inset-bottom, 0px));
     box-shadow: none;
   }
-  html[data-ds] body:has(#flux-layout-slot) { padding-bottom: calc(128px + env(safe-area-inset-bottom)); }
-  /* Its second row (section switcher, GitHub, search, sidebar toggle, theme) repeats the top bar
-     and the tabs; the page list moves to the top bar's Pages button. */
+  html[data-ds] body:has(#flux-layout-slot) { padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)); }
+  html[data-ds] body:has(#flux-layout-slot:empty) { padding-bottom: calc(var(--ds-tabs-height, 57px) + 12px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 767.98px) {
+  /* FluxLayout runs up to 767.98px: hide its duplicate second row (section switcher, GitHub,
+     search, sidebar toggle, theme) across the entire Flux range and keep the top bar's
+     Pages button active so 640px–767px viewports never lose the docs page tree. */
   html[data-ds] div.fixed:has(> div > #flux-layout-slot) > div:nth-child(2) { display: none; }
   html[data-ds] body:has(button[aria-controls="nd-sidebar"]) .ds-pages { display: inline-flex; }
   /* While the page list is open, the row comes back with only the section switcher
@@ -1554,7 +1594,11 @@ html[data-ds] #nd-subnav a[href="/docs"].rounded-full {
   /* Overview pages have no "on this page" list: no empty strip either. */
   html[data-ds] body:not(:has(button[aria-controls="nd-sidebar"][aria-expanded="true"])) div.fixed:has(> div > #flux-layout-slot:empty) { display: none; }
   html[data-ds] div.fixed:has(> div > #flux-layout-slot) > div:first-child:has(> #flux-layout-slot:empty) { display: none; }
-  html[data-ds] body:has(#flux-layout-slot:empty) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 640px) and (max-width: 767.98px) {
+  html[data-ds] body:has(#flux-layout-slot:not(:empty)) {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
 }
 /* The docs page list on phones: a solid page, not a blurred see-through layer. */
 html[data-ds] div.fixed:has(> div > #nd-sidebar) { background: var(--background); backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -1699,6 +1743,93 @@ html[data-ds] :is(h1, h2, h3, h4, h5, h6) :is(a, button):focus-visible { opacity
   [data-docs-sidebar-init="collapsed"] #nd-sidebar {
     opacity: 0 !important;
     pointer-events: none !important;
+  }
+}
+
+/* Remove redundant top padding inside Spacious #nd-page-panel:
+   - Subpages with breadcrumbs already reserve 56px (--fd-header-height) on the scroll wrapper,
+     so #nd-page drops its extra 24px (pt-6) double-padding.
+   - Section root pages without breadcrumbs (/docs/labs, /docs/projects) align #nd-page (and
+     right-hand #nd-toc) to the exact 44px top rhythm of /blog and /gallery once wide enough
+     that the header TOC dropdown is hidden. */
+@media (min-width: 768px) {
+  html[data-ds] #nd-page {
+    padding-top: 0.25rem;
+  }
+  html[data-ds] #nd-page-panel:not(:has(> header nav)) > div {
+    padding-top: 3rem;
+  }
+  html[data-ds] #nd-page-panel:not(:has(> header nav)) #nd-page {
+    padding-top: 0;
+  }
+  @container (min-width: 56rem) {
+    html[data-ds] #nd-page-panel:not(:has(> header nav)):not(:has(#nd-toc)) > div {
+      padding-top: 0;
+    }
+    html[data-ds] #nd-page-panel:not(:has(> header nav)):not(:has(#nd-toc)) #nd-page {
+      padding-top: 2.1875rem;
+    }
+  }
+  @container (min-width: 64rem) {
+    html[data-ds] #nd-page-panel:not(:has(> header nav)):has(#nd-toc) > div {
+      padding-top: 0;
+    }
+    html[data-ds] #nd-page-panel:not(:has(> header nav)):has(#nd-toc) #nd-page,
+    html[data-ds] #nd-page-panel:not(:has(> header nav)):has(#nd-toc) #nd-toc {
+      padding-top: 2.1875rem;
+    }
+  }
+}
+
+/* Align #nd-page (46rem = 736px) directly under the centered 48rem top bar (RN → ThemeToggle)
+   instead of letting the right-hand #nd-toc pull the reading column 152px off-center to the left.
+   Clamps smoothly on narrower viewports or when the left sidebar / right AI panel opens. */
+@media (min-width: 768px) {
+  html[data-ds] #fd-spacious-layout:not(:has(#nd-page[data-full="true"])) {
+    --fd-page-width: 46rem;
+  }
+  html[data-ds] #fd-spacious-layout:has(#nd-toc:not(.w-0)) {
+    --fd-toc-width: 15.5rem;
+  }
+  html[data-ds] #nd-page-panel > div {
+    padding-inline-start: max(
+      1.5rem,
+      min(
+        calc((100% - var(--fd-sidebar-col) + 0.5rem - var(--fd-page-width)) / 2),
+        calc(100% - var(--fd-page-width) - 1.5rem)
+      )
+    );
+    padding-inline-end: 1.5rem;
+  }
+  @container (min-width: 64rem) {
+    html[data-ds] #nd-toc {
+      padding-inline-start: 2rem;
+    }
+    html[data-ds] #nd-toc > * {
+      min-width: calc(var(--fd-toc-width) - 2rem);
+    }
+    html[data-ds] #nd-page-panel:has(#nd-toc:not(.w-0)) > div {
+      padding-inline-start: max(
+        1.5rem,
+        min(
+          calc((100% - var(--fd-sidebar-col) + 0.5rem - var(--fd-page-width)) / 2),
+          calc(100% - var(--fd-page-width) - var(--fd-toc-width) - 1.5rem)
+        )
+      );
+    }
+  }
+}
+
+/* Keep Spacious AIChatPanel clear of the 56px sticky navbar on md..max-xl viewports,
+   remove heavy drop-shadows, and enforce the concentric 7.2px (--radius-lg) panel corner radius. */
+html[data-ds] #fd-spacious-layout > aside {
+  border-radius: var(--radius-lg) !important;
+  box-shadow: none;
+}
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  html[data-ds] #fd-spacious-layout > aside {
+    top: calc(var(--fd-banner-height, 56px) + 0.5rem);
+    box-shadow: 0 8px 24px -6px rgb(0 0 0 / 0.2);
   }
 }
 /* Fumadocs Spacious layout: no extra Signal + Guard Stitch lines on #nd-sidebar or #nd-page <hr>

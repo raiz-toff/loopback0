@@ -24,7 +24,9 @@ import {
 import { DocsLayout as FluxLayout } from "@fumadocs/base-ui/layouts/flux";
 import * as SpaciousPage from "@fumadocs/base-ui/layouts/spacious/page";
 import * as FluxPage from "@fumadocs/base-ui/layouts/flux/page";
+import { Dialog } from "@base-ui/react/dialog";
 import type { DocsVariant } from "@/lib/docs-variant";
+import { DocsAskAiPanel, OPEN_ASK_AI_EVENT } from "./ask-ai-panel";
 import { NavPill } from "./nav-pill";
 
 // Spacious above the md breakpoint, Flux below it, decided by the viewport and
@@ -129,14 +131,40 @@ type SwitchProps = BaseLayoutProps & { tree: PageTree.Root; tabs?: LayoutTab[]; 
 /** Renders the Spacious or Flux DocsLayout for the current variant. */
 export function DocsLayoutSwitch({ nav, ...props }: SwitchProps) {
   const variant = useDocsVariant();
+  const [aiOpen, setAiOpen] = useState(false);
+
+  useEffect(() => {
+    const onOpenAi = () => setAiOpen((prev) => !prev);
+    window.addEventListener(OPEN_ASK_AI_EVENT, onOpenAi);
+    return () => window.removeEventListener(OPEN_ASK_AI_EVENT, onOpenAi);
+  }, []);
+
   if (variant === "flux") {
-    return <FluxLayout {...props} nav={{ ...nav, title: NavPill }} />;
+    return (
+      <>
+        <FluxLayout {...props} nav={{ ...nav, title: NavPill }} />
+        <Dialog.Root open={aiOpen} onOpenChange={setAiOpen}>
+          <Dialog.Portal>
+            <Dialog.Backdrop className="fixed inset-0 z-80 bg-black/35 transition-opacity duration-150 dark:bg-black/55 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
+            <Dialog.Popup className="fixed inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom,0px))] z-90 flex max-h-[82dvh] flex-col overflow-hidden rounded-lg border border-border bg-background shadow-lg outline-none">
+              <Dialog.Title className="sr-only">Ask AI</Dialog.Title>
+              <DocsAskAiPanel onClose={() => setAiOpen(false)} />
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      </>
+    );
   }
   return (
     <SpaciousLayout
       {...props}
       nav={{ ...nav, title: NavPill }}
       slots={{ sidebar: SPACIOUS_SIDEBAR_SLOTS }}
+      aiChat={{
+        open: aiOpen,
+        onOpenChange: setAiOpen,
+        panel: <DocsAskAiPanel onClose={() => setAiOpen(false)} />,
+      }}
     />
   );
 }

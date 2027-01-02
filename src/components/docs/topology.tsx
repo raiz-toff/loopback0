@@ -78,13 +78,16 @@ export function Topology({
     return () => window.removeEventListener('message', onMessage);
   }, [sendTheme]);
 
-  // Ensure the embedded iframe opens in Marrow's minimal embedded mode.
-  // Appending #embed=true activates data-chrome="minimal", stripping the redundant
-  // top command bar, breadcrumbs, dock, and minimap, resulting in a cleaner,
-  // distraction-free canvas inside documentation cards.
-  const embedSrc = src.includes('#')
-    ? (src.includes('embed=') ? src : `${src};embed=true`)
-    : `${src}#embed=true`;
+  // Ensure the embedded iframe opens in Marrow's minimal embedded mode and busts
+  // stale mobile browser caches when compiled HTML diagrams are updated.
+  const [pathAndQuery, hashPart] = src.split('#', 2);
+  const versionedBase = pathAndQuery.includes('?')
+    ? `${pathAndQuery}&v=20270102b`
+    : `${pathAndQuery}?v=20270102b`;
+  const embedHash = hashPart
+    ? (hashPart.includes('embed=') ? hashPart : `${hashPart};embed=true`)
+    : 'embed=true';
+  const embedSrc = `${versionedBase}#${embedHash}`;
 
   return (
     <figure

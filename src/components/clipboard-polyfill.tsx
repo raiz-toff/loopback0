@@ -1,44 +1,80 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
+import { useEffect } from "react";
 
 /**
- * Polyfill navigator.clipboard for non-secure contexts (e.g. http://coder.lan or http://IP:3000)
- * where navigator.clipboard is undefined, preventing Uncaught TypeError: Cannot read properties of undefined (reading 'writeText').
+ * Polyfills `navigator.clipboard` and `window.ClipboardItem` on non-secure HTTP
+ * LAN origins (e.g. `http://10.x.x.x:3000`) where the Async Clipboard API is
+ * unavailable, without rendering an inline `<script>` tag inside React.
  */
 export function ClipboardPolyfill() {
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
 
     if (!navigator.clipboard) {
-      (navigator as unknown as { clipboard: unknown }).clipboard = {
-        writeText: async (text: string) => {
-          try {
-            const textArea = document.createElement('textarea');
-            textArea.value = text;
-            textArea.style.position = 'fixed';
-            textArea.style.top = '0';
-            textArea.style.left = '0';
-            textArea.style.width = '2em';
-            textArea.style.height = '2em';
-            textArea.style.padding = '0';
-            textArea.style.border = 'none';
-            textArea.style.outline = 'none';
-            textArea.style.boxShadow = 'none';
-            textArea.style.background = 'transparent';
-            document.body.appendChild(textArea);
-            textArea.focus();
-            textArea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textArea);
-          } catch (err) {
-            console.warn('Fallback clipboard copy failed:', err);
-          }
-        },
-        readText: async () => '',
+      const fallbackClipboard = {
+        writeText: (text: string) =>
+          new Promise<void>((resolve, reject) => {
+            try {
+              const ta = document.createElement("textarea");
+              ta.value = text;
+              ta.style.position = "fixed";
+              ta.style.top = "0";
+              ta.style.left = "0";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.focus();
+              ta.select();
+              const success = document.execCommand("copy");
+              document.body.removeChild(ta);
+              if (success) resolve();
+              else reject(new Error("execCommand copy failed"));
+            } catch (err) {
+              reject(err);
+            }
+          }),
+        readText: async () => "",
       };
+
+      Object.defineProperty(navigator, "clipboard", {
+        value: fallbackClipboard,
+        configurable: true,
+        writable: true,
+      });
+    }
+
+    if (typeof window.ClipboardItem === "undefined") {
+      class FallbackClipboardItem {
+        items: Record<string, string | Blob | PromiseLike<string | Blob>>;
+        constructor(
+          items: Record<string, string | Blob | PromiseLike<string | Blob>>
+        ) {
+          this.items = items;
+        }
+      }
+
+      (
+        window as unknown as { ClipboardItem: typeof FallbackClipboardItem }
+      ).ClipboardItem = FallbackClipboardItem;
+
+      if (navigator.clipboard && !navigator.clipboard.write) {
+        (
+          navigator.clipboard as unknown as {
+            write: (entries: FallbackClipboardItem[]) => Promise<void>;
+          }
+        ).write = async (entries: FallbackClipboardItem[]) => {
+          const item = entries?.[0]?.items;
+          const plain = item?.["text/plain"];
+          if (!plain) throw new Error("Nothing to copy");
+          const resolved = await Promise.resolve(plain);
+          const text =
+            typeof resolved === "string" ? resolved : await resolved.text();
+          return navigator.clipboard.writeText(text);
+        };
+      }
     }
   }, []);
 
   return null;
 }
+

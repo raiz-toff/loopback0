@@ -17,6 +17,8 @@ import { author, githubFileUrl, githubIssueUrl, siteUrl } from '@/lib/shared';
 import { WEBSITE_ID, jsonLd, personRef } from '@/lib/person-schema';
 import { resolveOgCover, twitterHandle } from '@/lib/site-metadata';
 import { Topology } from '@/components/docs/topology';
+import { AskAiPageButton } from '@/components/docs/ask-ai-panel';
+import { LABS_OVERVIEW_TOC } from '@/components/docs/labs-overview';
 import { LabSteps } from '@/components/docs/lab-steps';
 import { ReadingStripe } from '@/components/reading-stripe';
 import { CautionFrame } from '@/components/docs/hazard';
@@ -44,6 +46,7 @@ export default async function Page(props: PageProps<'/docs/[...slug]'>) {
   // Overview pages (a folder's index with pages under it) list items rather than tell one: no
   // reading progress there.
   const isOverview = isOverviewPage(page);
+  const isSectionRoot = page.url === '/docs/labs' || page.url === '/docs/projects';
   const showRelated = page.slugs.length >= 2 && !isOverview;
   const covers = page.data.covers ?? [];
   const built = page.data.date
@@ -154,12 +157,27 @@ export default async function Page(props: PageProps<'/docs/[...slug]'>) {
     ],
   };
 
+  const pageToc = page.url === '/docs/labs' ? LABS_OVERVIEW_TOC : page.data.toc;
+
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full}>
+    <DocsPage toc={pageToc} full={page.data.full}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(docJsonLd) }} />
       {isLab && !isOverview ? <ReadingStripe wide /> : null}
-      <DocsTitle>{page.data.title}</DocsTitle>
-      <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
+      {isSectionRoot ? (
+        <div className="pb-2">
+          <DocsTitle className="heading-serif text-3xl font-normal text-foreground">
+            {page.data.title}
+          </DocsTitle>
+          <DocsDescription className="mt-1.5 mb-0 text-sm leading-relaxed text-muted-foreground">
+            {page.data.description}
+          </DocsDescription>
+        </div>
+      ) : (
+        <>
+          <DocsTitle>{page.data.title}</DocsTitle>
+          <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
+        </>
+      )}
       {isLab && (built || updated || tags.length > 0) ? (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 font-mono text-xs text-muted-foreground tabular-nums">
           {built ? <span>Built {built}</span> : null}
@@ -229,6 +247,7 @@ export default async function Page(props: PageProps<'/docs/[...slug]'>) {
         </Lightbox>
       </DocsBody>
       <aside aria-label="Page actions" className="mt-8 flex flex-row flex-wrap items-center gap-2 border-t pt-6">
+        <AskAiPageButton />
         <EditOnGitHub href={githubFileUrl(`content/docs/${page.path}`, 'edit')} />
         <MarkdownCopyButton markdownUrl={markdownUrl} />
         <ViewOptionsPopover
