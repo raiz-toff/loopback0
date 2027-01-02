@@ -1377,6 +1377,7 @@ html[data-ds] .ds-top {
   top: 0;
   z-index: 60;
   height: 56px;
+  padding-inline: 0.5rem;
   background-color: color-mix(in oklab, var(--background) 82%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -1384,25 +1385,20 @@ html[data-ds] .ds-top {
 }
 html[data-ds] { --fd-banner-height: 56px; }
 html[data-ds] .ds-top-inner {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
+  width: 100%;
+  max-width: 48rem;
   height: 100%;
+  margin-inline: auto;
+  border-inline: 0;
   --bar-edge: 12px;
   padding: 0;
 }
 /* Every non-sidebar centered page (Home, Blog, Blog post, Story, Contact) gets the exact
    48rem (max-w-3xl) Signal + Guard Stitch side rails inside the top bar (0px shift across pages). */
-html[data-ds] body:not(:has(#nd-sidebar)) .ds-top {
-  padding-inline: 0.5rem;
-}
-html[data-ds] body:not(:has(#nd-sidebar)) .ds-top-inner {
-  position: relative;
-  width: 100%;
-  max-width: 48rem;
-  margin-inline: auto;
-  border-inline: 0;
-}
 html[data-ds] body:not(:has(#nd-sidebar)) .ds-top-inner::before {
   content: "";
   position: absolute;
