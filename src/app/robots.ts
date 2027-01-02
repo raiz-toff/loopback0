@@ -33,18 +33,26 @@ export default function robots(): MetadataRoute.Robots {
         disallow: DISALLOW_PRIVATE,
       },
       {
+        // Allow AI search and answer engines to cite published writing and docs.
         userAgent: [
           'OAI-SearchBot',
           'ChatGPT-User',
-          'GPTBot',
-          'ClaudeBot',
-          'Claude-Web',
+          'Claude-SearchBot',
           'PerplexityBot',
-          'Google-Extended',
-          'Applebot-Extended',
         ],
         allow: ['/', '/llms.txt', '/llms-full.txt', '/api/roadmap/card'],
         disallow: DISALLOW_PRIVATE,
+      },
+      {
+        // Disallow bulk AI model training scrapers.
+        userAgent: [
+          'GPTBot',
+          'ClaudeBot',
+          'CCBot',
+          'Google-Extended',
+          'Applebot-Extended',
+        ],
+        disallow: '/',
       },
     ],
     host: siteUrl.origin,

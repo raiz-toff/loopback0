@@ -11,10 +11,22 @@ const { rewrite: rewriteDocsSuffix } = rewritePath(
   `${docsContentRoute}{/*path}/content.md`,
 );
 
+function publicMarkdownAlternate(pathname: string): string {
+  if (pathname === '/') return '/index.md';
+  const clean = pathname.endsWith('/') && pathname.length > 1 ? pathname.slice(0, -1) : pathname;
+  return `${clean}.md`;
+}
+
 // Negotiated routes can answer with HTML or Markdown depending on Accept, so
-// shared caches (Vercel's CDN included) must key on Accept.
-function varyOnAccept(response: NextResponse) {
+// shared caches (Vercel's CDN included) must key on Accept. Also emit
+// IETF AIPREF Content-Signal and Markdown Link discovery headers.
+function attachNegotiationHeaders(response: NextResponse, pathname: string) {
   response.headers.append('Vary', 'Accept');
+  response.headers.set('Content-Signal', 'search=yes, ai-input=yes, ai-train=no');
+  response.headers.set(
+    'Link',
+    `<${publicMarkdownAlternate(pathname)}>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"`,
+  );
   return response;
 }
 
@@ -49,17 +61,22 @@ export default function proxy(request: NextRequest) {
 
   const explicitTarget = resolveExplicitMarkdownPath(pathname);
   if (explicitTarget) {
-    return NextResponse.rewrite(new URL(explicitTarget, request.nextUrl));
+    const res = NextResponse.rewrite(new URL(explicitTarget, request.nextUrl));
+    res.headers.set('Content-Signal', 'search=yes, ai-input=yes, ai-train=no');
+    return res;
   }
 
   if (isMarkdownPreferred(request)) {
     const negotiatedTarget = resolveNegotiatedMarkdownPath(pathname);
     if (negotiatedTarget) {
-      return varyOnAccept(NextResponse.rewrite(new URL(negotiatedTarget, request.nextUrl)));
+      return attachNegotiationHeaders(
+        NextResponse.rewrite(new URL(negotiatedTarget, request.nextUrl)),
+        pathname,
+      );
     }
   }
 
-  return varyOnAccept(NextResponse.next());
+  return attachNegotiationHeaders(NextResponse.next(), pathname);
 }
 
 // Keep as a static literal array (Next.js parses matcher at build time).

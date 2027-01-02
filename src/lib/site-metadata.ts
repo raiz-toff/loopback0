@@ -33,10 +33,10 @@ export const siteOpenGraph = {
   description: siteDescription,
   images: [
     {
-      url: '/social.png',
-      width: 2848,
-      height: 1504,
-      alt: 'RN monogram built from the 8 twisted-pair conductors in T568B order - Rajkumar Neupane',
+      url: '/social-card.png',
+      width: 1200,
+      height: 630,
+      alt: 'RN folded-ribbon monogram on #0A0A0A - Rajkumar Neupane',
     },
   ],
 } satisfies NonNullable<Metadata['openGraph']>;
@@ -48,5 +48,5 @@ export const siteTwitter = {
   creator: twitterHandle,
   title: siteTitle,
   description: siteDescription,
-  images: ['/social.png'],
+  images: ['/social-card.png'],
 } satisfies NonNullable<Metadata['twitter']>;

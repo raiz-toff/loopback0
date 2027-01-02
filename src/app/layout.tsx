@@ -41,6 +41,8 @@ export const metadata: Metadata = {
   alternates: {
     types: {
       "application/rss+xml": "/rss.xml",
+      "application/atom+xml": "/atom.xml",
+      "application/feed+json": "/feed.json",
       "text/markdown": "/llms.txt",
     },
   },
@@ -105,7 +107,8 @@ export default function RootLayout({
 
   return (
     <html
-      lang="en"
+      lang="en-CA"
+      data-scroll-behavior="smooth"
       className={`${GeistSans.variable} ${GeistMono.variable} ${GeistSerif.variable} ${caveat.variable} h-full antialiased`}
       data-ds="1"
       suppressHydrationWarning
