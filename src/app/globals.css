@@ -36,6 +36,17 @@
   --color-surface: var(--surface);
   --color-ring: var(--ring);
   --color-link: var(--link);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-invalid: var(--invalid);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
   --color-led-green: var(--led-green);
   --color-led-amber: var(--led-amber);
   --color-brand-orange: var(--brand-orange);
@@ -59,49 +70,94 @@
   --default-mono-font-feature-settings: "ss11" 1, "zero" 1, "tnum" 1;
 }
 
-/* ── Single Source of Truth: Pure-Neutral shadcn `base-mira` (0.45rem) ── */
+/* ── IndexOfRajkumar: Zero-Chroma Pure-Neutral `base-mira` + Chromatic Night Blue ── */
 :root {
   --radius: 0.45rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: color-mix(in oklab, oklch(1 0 0) 88%, transparent);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.145 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.967 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --surface: oklch(0.985 0 0);
-  --line: oklch(0.922 0 0);
-  --guard-stitch: color-mix(in oklab, oklch(0.145 0 0) 10%, transparent);
-  --ring: oklch(0.708 0 0);
-  --link: oklch(0.145 0 0);
-  --led-green: oklch(0.145 0 0);
-  --led-amber: oklch(0.45 0 0);
-  --brand-orange: oklch(0.35 0 0);
-  --brand-green: oklch(0.145 0 0);
-  --led-teal: oklch(0.35 0 0);
-  --selection: oklch(0.145 0 0);
-  --selection-foreground: oklch(0.985 0 0);
+  --background: #ffffff;
+  --foreground: #171717;
+  --card: #ffffff;
+  --card-foreground: #171717;
+  --popover: #ffffff;
+  --popover-foreground: #171717;
+  --primary: #0a71b1;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #171717;
+  --muted: #f5f5f5;
+  --muted-foreground: #737373;
+  --accent: #f5f5f5;
+  --accent-foreground: #171717;
+  --border: #e5e5e5;
+  --input: #e5e5e5;
+  --surface: #fafafa;
+  --line: #e5e5e5;
+  --guard-stitch: rgb(23 23 23 / 0.1);
+  --ring: #348dcf;
+  --link: #0a71b1;
+  --led-green: #171717;
+  --led-amber: #737373;
+  --brand-orange: #d9711f;
+  --brand-green: #2e7d46;
+  --led-teal: #087988;
+  --selection: #171717;
+  --selection-foreground: #ffffff;
+
+  --t568b-orange: #d9711f;
+  --t568b-blue: #2b5799;
+  --t568b-green: #2e7d46;
+  --t568b-brown: #63452e;
+
+  --signal-night: #0a71b1;
+  --signal-glacier: #087988;
+  --signal-leaf: #048233;
+  --signal-ember: #e04f1a;
+  --signal-saffron: #b67703;
+
+  --success: var(--signal-leaf);
+  --success-foreground: #ffffff;
+  --warning: var(--signal-saffron);
+  --warning-foreground: #ffffff;
+  --destructive: var(--signal-ember);
+  --destructive-foreground: #ffffff;
+  --invalid: var(--signal-ember);
+
+  --chart-1: #0a71b1;
+  --chart-2: #b67703;
+  --chart-3: #087988;
+  --chart-4: #048233;
+  --chart-5: #e04f1a;
+  --chart-6: #348dcf;
+
+  --chart-positive: var(--signal-leaf);
+  --chart-negative: var(--signal-ember);
+  --chart-background: var(--card);
+  --chart-foreground: var(--foreground);
+  --chart-foreground-muted: var(--muted-foreground);
+  --chart-line-primary: var(--chart-1);
+  --chart-line-secondary: var(--chart-2);
+  --chart-crosshair: var(--chart-1);
+  --chart-grid: var(--border);
+  --chart-brush-border: var(--border);
+  --chart-tooltip-background: var(--popover);
+  --chart-tooltip-foreground: var(--popover-foreground);
+  --chart-tooltip-muted: var(--muted-foreground);
+  --chart-marker-background: var(--muted);
+  --chart-marker-border: var(--border);
+  --chart-marker-foreground: var(--foreground);
+  --chart-label: var(--muted-foreground);
+
   --header-height: 3.5rem;
   --expo-out: linear(0 0%, 0.1684 2.66%, 0.3165 5.49%, 0.446 8.52%, 0.5581 11.78%,
       0.6535 15.29%, 0.7341 19.11%, 0.8011 23.3%, 0.8557 27.93%,
       0.8962 32.68%, 0.9283 38.01%, 0.9529 44.08%, 0.9711 51.14%,
       0.9833 59.06%, 0.9915 68.74%, 1 100%);
 
-  /* Fumadocs & fuma-comment aliased directly to Pure-Neutral tokens */
+  /* Fumadocs & fuma-comment aliased directly to Pure-Neutral + Night Blue tokens */
   --color-fd-background: var(--background);
   --color-fd-foreground: var(--foreground);
   --color-fd-card: var(--card);
   --color-fd-card-foreground: var(--card-foreground);
-  --color-fd-popover: oklch(1 0 0);
+  --color-fd-popover: #ffffff;
   --color-fd-popover-foreground: var(--foreground);
   --color-fd-muted: var(--muted);
   --color-fd-muted-foreground: var(--muted-foreground);
@@ -121,43 +177,79 @@
   --hw-well: color-mix(in oklab, var(--hw-plate) 65%, black);
   --hw-stroke: var(--border);
   --hw-stroke-soft: color-mix(in oklab, var(--border) 55%, var(--background));
-  --hw-stroke-strong: var(--ring);
+  --hw-stroke-strong: #737373;
   --hw-label: var(--muted-foreground);
   --hw-label-dim: color-mix(in oklab, var(--muted-foreground) 60%, var(--background));
-  --hw-cable: var(--ring);
+  --hw-cable: #737373;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: color-mix(in oklab, oklch(0.205 0 0) 86%, transparent);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.145 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --surface: oklch(0.175 0 0);
-  --line: oklch(1 0 0 / 10%);
-  --guard-stitch: oklch(1 0 0 / 7%);
-  --ring: oklch(0.556 0 0);
-  --link: oklch(0.985 0 0);
-  --led-green: oklch(0.985 0 0);
-  --led-amber: oklch(0.708 0 0);
-  --brand-orange: oklch(0.8 0 0);
-  --brand-green: oklch(0.985 0 0);
-  --led-teal: oklch(0.8 0 0);
-  --selection: oklch(0.985 0 0);
-  --selection-foreground: oklch(0.145 0 0);
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --card: #171717;
+  --card-foreground: #fafafa;
+  --popover: #171717;
+  --popover-foreground: #fafafa;
+  --primary: #58a9e9;
+  --primary-foreground: #001324;
+  --secondary: #262626;
+  --secondary-foreground: #fafafa;
+  --muted: #262626;
+  --muted-foreground: #a1a1a1;
+  --accent: #262626;
+  --accent-foreground: #fafafa;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.15);
+  --surface: #111111;
+  --line: rgb(255 255 255 / 0.1);
+  --guard-stitch: rgb(255 255 255 / 0.07);
+  --ring: #58a9e9;
+  --link: #58a9e9;
+  --led-green: #fafafa;
+  --led-amber: #a1a1a1;
+  --brand-orange: #e8883c;
+  --brand-green: #4cbc64;
+  --led-teal: #4eb2c2;
+  --selection: #fafafa;
+  --selection-foreground: #0a0a0a;
 
-  --color-fd-popover: oklch(0.205 0 0);
+  --signal-night: #58a9e9;
+  --signal-glacier: #4eb2c2;
+  --signal-leaf: #4cbc64;
+  --signal-ember: #fc7145;
+  --signal-saffron: #f2af54;
+
+  --success: var(--signal-leaf);
+  --success-foreground: #0a0a0a;
+  --warning: var(--signal-saffron);
+  --warning-foreground: #0a0a0a;
+  --destructive: var(--signal-ember);
+  --destructive-foreground: #0a0a0a;
+  --invalid: var(--signal-ember);
+
+  --chart-1: #58a9e9;
+  --chart-2: #f2af54;
+  --chart-3: #4eb2c2;
+  --chart-4: #4cbc64;
+  --chart-5: #fc7145;
+  --chart-6: #85c5fb;
+
+  --chart-positive: var(--signal-leaf);
+  --chart-negative: var(--signal-ember);
+  --chart-background: var(--card);
+  --chart-foreground: var(--foreground);
+  --chart-foreground-muted: var(--muted-foreground);
+  --chart-crosshair: var(--muted-foreground);
+  --chart-grid: var(--border);
+  --chart-brush-border: var(--border);
+  --chart-marker-background: var(--card);
+  --chart-marker-border: var(--border);
+  --chart-marker-foreground: var(--foreground);
+  --chart-label: var(--muted-foreground);
+
+  --color-fd-popover: #171717;
+  --hw-stroke-strong: #737373;
+  --hw-cable: #737373;
 }
 
 /* ── hairlines: the signature "screen lines", drawn across the content column ── */
@@ -863,21 +955,33 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-geist-sans), system-ui, sans-serif;
-    font-synthesis-weight: none;
+    font-synthesis: none;
     text-rendering: optimizeLegibility;
   }
 
-  ::-webkit-scrollbar {
+  *::-webkit-scrollbar {
     width: 5px;
+    height: 5px;
   }
 
-  ::-webkit-scrollbar-track {
+  *::-webkit-scrollbar-track {
     background: transparent;
   }
 
-  ::-webkit-scrollbar-thumb {
+  *::-webkit-scrollbar-thumb {
     background: var(--border);
-    border-radius: 5px;
+    border-radius: var(--radius-xs);
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-foreground);
+  }
+
+  *::-webkit-scrollbar-button,
+  *::-webkit-scrollbar-corner {
+    display: none;
+    width: 0;
+    height: 0;
   }
 
   * {
@@ -1126,10 +1230,8 @@ a.seg-node:hover {
 [data-toc-popover-content] {
   #toc-title {
     font-size: 0.8125rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-foreground);
+    font-weight: 500;
+    color: var(--color-muted-foreground);
     margin-bottom: 0.5rem;
   }
 
@@ -1145,8 +1247,8 @@ a.seg-node:hover {
   }
 
   a[data-active="true"] {
-    font-weight: 600 !important;
-    color: var(--color-foreground) !important;
+    font-weight: 500 !important;
+    color: var(--link) !important;
   }
 
   a:hover {
@@ -1185,25 +1287,43 @@ a.seg-node:hover {
 
 /* ── Locked Mira + Geist Serif + Pure Neutral System (2026-12-30) ── */
 
-/* Geist Serif Regular on H1 + H2 across Docs & Blog prose (H3+ stay Geist Sans) */
-html[data-ds] #nd-page h1,
+/* ── IndexOfRajkumar: Scoped Geist Serif (editorial /, /about, /blog/* only; Geist Sans on /docs/*) ── */
 html[data-ds] .prose :is(h1, h2) {
   font-family: var(--font-geist-serif), Georgia, "Times New Roman", serif;
   font-weight: 400;
   letter-spacing: -0.02em;
 }
+html[data-ds] #nd-page h1 {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+html[data-ds] #nd-page .prose :is(h1, h2) {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
 
-/* Pure-neutral prose links: crisp foreground ink + subtle underline turning solid on hover */
+/* Chromatic Night Blue prose links (IndexOfRajkumar/ui/typography.md): 1px underline at 3px offset */
 html[data-ds] .prose a:not([data-link-button], [class*="not-prose"], [class*="not-prose"] *, .not-content *):not(:is(h1, h2, h3, h4, h5, h6) a) {
-  color: var(--foreground);
+  color: var(--link);
   text-decoration-line: underline;
-  text-decoration-color: color-mix(in oklab, var(--muted-foreground) 65%, transparent);
+  text-decoration-color: color-mix(in oklab, var(--link) 45%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-  transition: text-decoration-color 150ms ease;
+  transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1), text-decoration-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 html[data-ds] .prose a:not([data-link-button], [class*="not-prose"], [class*="not-prose"] *, .not-content *):not(:is(h1, h2, h3, h4, h5, h6) a):hover {
-  text-decoration-color: var(--foreground);
+  text-decoration-color: var(--link);
+}
+
+/* Status callouts & blockquotes: --surface + uniform 1px --border + 5.76px radius (zero 3px left bar) */
+html[data-ds] .prose blockquote {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-style: normal;
+  padding: 0.75rem 1rem;
 }
 
 /* Hide decorative conductor stripes except the top ReadingStripe */
@@ -1213,7 +1333,7 @@ html[data-ds] [data-conductor-stripe]:not(.reading-stripe) {
 
 /* Keep real T568B colours on the Home navbar mark */
 html[data-ds] a[aria-label="Home"] > span[aria-hidden="true"] {
-  background: url(/favicon.svg) center / contain no-repeat !important;
+  background: url(/favicon.svg?v=2) center / contain no-repeat !important;
   -webkit-mask-image: none !important;
   mask-image: none !important;
 }

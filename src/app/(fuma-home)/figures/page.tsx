@@ -187,13 +187,13 @@ export default function FiguresPage() {
             </li>
           </ol>
 
-          <pre className="mt-6 overflow-x-auto rounded-xl border border-border bg-muted/40 p-4 font-mono text-[12px] leading-relaxed">
+          <pre className="mt-6 overflow-x-auto rounded-lg border border-border bg-muted/40 p-4 font-mono text-[12px] leading-relaxed">
             {SAMPLE}
           </pre>
 
-          <div className="mt-6 rounded-xl border border-border p-4">
-            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-              Claude Code skill · net-figure
+          <div className="mt-6 rounded-lg border border-border p-4">
+            <div className="font-mono text-xs text-muted-foreground">
+              Agent skill · net-figure
             </div>
             <p className="mt-2 text-[15px] leading-relaxed">
               Ask “make a figure that shows how ARP finds a MAC address” and the{' '}
@@ -203,10 +203,10 @@ export default function FiguresPage() {
               palette) live in the skill file.
             </p>
             <a
-              href={githubFileUrl('.claude/skills/net-figure/SKILL.md')}
+              href={githubFileUrl('.agents/skills/net-figure/SKILL.md')}
               target="_blank"
               rel="noreferrer noopener"
-              className="mt-3 inline-block font-mono text-[12px] underline underline-offset-4"
+              className="mt-3 inline-block font-mono text-[12px] text-link underline underline-offset-4"
             >
               Read the skill →
             </a>

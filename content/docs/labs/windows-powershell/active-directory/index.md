@@ -1,6 +1,11 @@
 ---
 title: Active Directory & User Setup
 description: "Install AD DS on Windows Server, promote the server to a domain controller, and add users in a custom OU."
+date: 2026-02-01
+tags:
+  - Windows Server
+  - Active Directory
+  - Domain Controller
 sidebar:
   label: Active Directory & Users
   order: 2

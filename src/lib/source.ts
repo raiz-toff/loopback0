@@ -1,7 +1,9 @@
 import { docs } from 'collections/server';
 import { loader } from 'fumadocs-core/source';
 import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
-import { docsContentRoute, docsImageRoute, docsRoute } from './shared';
+import { docsContentRoute, docsImageRoute, docsRoute, siteUrl } from './shared';
+import { getOverviewMarkdown } from './overview-markdown';
+import { formatTopologyMarkdown } from './topology-summary';
 
 // Hide pages marked `draft: true` in frontmatter from the sidebar, root
 // switcher, and routes — mirrors Starlight's draft behaviour.
@@ -69,10 +71,62 @@ export function getPageMarkdownUrl(page: (typeof source)['$inferPage']) {
   };
 }
 
+const OVERVIEW_COMPONENT_RE =
+  /^<(?:ProjectGrid|LabsOverview|CcnaOverview|MileWageOverview|CommaOverview|VlanLabsOverview|WindowsLabsOverview|HomelabSetupOverview)\s*\/>$/gm;
+
+function unwrapMermaidJsx(md: string): string {
+  return md.replace(/<Mermaid\s+chart="([\s\S]*?)"\s*\/>/g, (_, raw: string) => {
+    const chart = raw
+      .replace(/\\n/g, '\n')
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>');
+    return `\`\`\`mermaid\n${chart.trim()}\n\`\`\``;
+  });
+}
+
 export async function getLLMText(page: (typeof source)['$inferPage']) {
-  const processed = await page.data.getText('processed');
+  const rawProcessed = await page.data.getText('processed');
+  const overviewMd = getOverviewMarkdown(page.url);
+  const body = unwrapMermaidJsx(
+    overviewMd
+      ? rawProcessed.replace(OVERVIEW_COMPONENT_RE, overviewMd)
+      : rawProcessed,
+  ).trim();
 
-  return `# ${page.data.title} (${page.url})
+  const metaLines: string[] = [];
+  if (page.data.date) {
+    metaLines.push(`- **Date:** ${new Date(page.data.date).toISOString().slice(0, 10)}`);
+  }
+  if (page.data.tags?.length) {
+    metaLines.push(`- **Tags:** ${page.data.tags.join(', ')}`);
+  }
+  if (page.data.outcome) {
+    metaLines.push(`- **Outcome:** ${page.data.outcome}`);
+  }
+  if (page.data.needs) {
+    metaLines.push(`- **Prerequisites:** ${page.data.needs}`);
+  }
+  if (page.data.covers?.length) {
+    metaLines.push(`- **Covers:** ${page.data.covers.join('; ')}`);
+  }
+  if (page.data.links?.length) {
+    metaLines.push(
+      `- **Links:** ${page.data.links.map((l: { name: string; url: string }) => `[${l.name}](${l.url})`).join(' · ')}`,
+    );
+  }
 
-${processed}`;
+  const topologyMd = formatTopologyMarkdown(page.data.topology, siteUrl);
+
+  return [
+    `# ${page.data.title} (${new URL(page.url, siteUrl).toString()})`,
+    '',
+    ...(page.data.description ? [`> ${page.data.description}`, ''] : []),
+    ...(metaLines.length > 0 ? [...metaLines, ''] : []),
+    ...(topologyMd ? [topologyMd, ''] : []),
+    body,
+  ]
+    .join('\n')
+    .trim();
 }

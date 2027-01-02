@@ -19,10 +19,10 @@ export const identity = {
   ],
   // Short teaser for the homepage panel. The full narrative lives at /about.
   aboutTeaser:
-    "I'm Raj. In this fast-moving IT world, I love the infrastructure—the bone of the internet. I finished CSTN at Canadore College, completed a quality control role at Best Buy's repair depot, and build open-source tools like Marrow and MileWage alongside my home lab.",
+    "I'm Raj. In this fast-moving IT world, I love the infrastructure, the bone of the internet. I finished CSTN at Canadore College, completed a quality control role at Best Buy's repair depot, and build open-source tools like Marrow and MileWage alongside my home lab.",
 };
 
-// ── The full story, told chapter by chapter, for /story ─────────────────
+// The full story, told chapter by chapter, for /about
 export type StoryChapter = {
   id: string;
   title: string;
@@ -91,6 +91,7 @@ export const socialLinks: { name: string; handle: string; href: string }[] = [
   { name: "GitHub", handle: "raiz-toff", href: links.github },
   { name: "LinkedIn", handle: "rjneupane", href: links.linkedin },
   { name: "Credly", handle: "rajkumarneupane", href: links.credly },
+  { name: "X", handle: "Raiztoff", href: links.x },
 ];
 
 // ── Experience, oldest chapter last ─────────────────────────────────────
@@ -185,7 +186,7 @@ export const experience: ExperienceCompany[] = [
         projects: [
           {
             name: "Marrow",
-            href: "https://marrowdiagram.vercel.app/",
+            href: "/docs/projects/marrow",
             blurb: "Compiles a YAML description into an interactive network diagram.",
             image: "/blog/covers/marrow-bottle.png",
           },
@@ -544,6 +545,7 @@ export const projects: Project[] = [
       "A declarative network topology compiler. Compiles YAML network descriptions into self-contained, interactive HTML diagrams and SVG components.",
     source: "https://github.com/raiz-toff/Marrow",
     docs: "https://marrowdiagram.vercel.app/",
+    page: "/docs/projects/marrow",
   },
   {
     name: "MileWage",

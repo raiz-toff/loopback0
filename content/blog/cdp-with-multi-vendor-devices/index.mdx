@@ -1,8 +1,9 @@
 ---
 title: "CDP on non-Cisco devices"
+cover: "/blog/covers/cdp-multivendor-cml-light.png"
+coverDark: "/blog/covers/cdp-multivendor-cml-dark.png"
 date: 2025-12-14
-description: "Non-Cisco devices and Linux hosts can read CDP frames and send frames that Cisco switches accept. How it works, and why it is a Layer 2 security risk."
-cover: "/blog/covers/cdp-with-multi-vendor-devices.png"
+description: "Why Linux hosts and non-Cisco gear on the same Layer 2 segment can read and send CDP frames, and why untrusted switchports need CDP turned off."
 tags:
   - CDP
   - Security
@@ -10,32 +11,18 @@ tags:
 draft: false
 ---
 
-Cisco Discovery Protocol (CDP) tells a directly connected neighbour a device's platform, software version and IP addressing. Documentation calls it a Cisco-only protocol. That limit comes from which vendors implement it and how networks are run, not from the protocol design.
+Cisco documentation usually calls Cisco Discovery Protocol (CDP) a Cisco-only protocol, mostly because other vendors ship LLDP instead. On the wire though, CDP is just unauthenticated Layer 2 multicast frames (`EtherType 0x2000`) advertising a device's model, IOS version, port ID, and management IP to whatever sits on the other end of the cable.
 
-Any device that can decode Ethernet frames can read CDP advertisements, and that includes a Linux host. It can also send CDP frames that a Cisco device accepts. Little stands in the way: other vendors do not ship native CDP support, and Cisco has some enforcement features of its own.
-
-CDP gives away a lot about the network, so this is a Layer 2 security risk. The usual control is to turn CDP off on untrusted interfaces. I ran CDP and LLDP side by side across vendors in the [multi-vendor lab](/docs/labs/multi-vendor).
+Any machine on that broadcast domain with a packet parser (including a plain Linux box running `tcpdump` or `lldpd`) can read every CDP frame a Cisco switch sends out, and can craft fake CDP frames back that a Cisco neighbour will accept into its table. Because CDP leaks so much device info for free, I turn it off with `no cdp enable` on untrusted and third-party ports, which is the exact setup I tested alongside LLDP in my [multi-vendor lab](/docs/labs/multi-vendor).
 
 ```mermaid
 flowchart TD
-    A["Cisco Switch A<br>(CDP Enabled)"]:::cisco
-    L2["Layer 2 Ethernet<br>(Same Broadcast Domain)"]:::l2
-    B["Cisco Switch B<br>(CDP Enabled)"]:::cisco
-    C["Non-Cisco Device / Linux"]:::noncisco
+    A["Cisco Switch A (CDP on)"]
+    L2["Shared Layer 2 Ethernet (EtherType 0x2000)"]
+    B["Cisco Switch B (CDP on)"]
+    C["Linux / Non-Cisco Host"]
 
-    A -- "CDP Multicast Advertisements<br>(EtherType 0x2000)" --> L2
-    L2 --> B
-    L2 --> C
-
-    subgraph Results ["Capabilities"]
-        direction BT
-        B_Res["CDP Sent & Read<br>(Native Support)"]:::native --> B
-        C_Res["Can see frames if parser exists<br>(Not enabled by default)"]:::custom --> C
-    end
-
-    classDef cisco fill:#3b82f6,stroke:#1e40af,color:#fff,stroke-width:2px
-    classDef l2 fill:#64748b,stroke:#334155,color:#fff
-    classDef noncisco fill:#f59e0b,stroke:#92400e,color:#fff
-    classDef native fill:#10b981,stroke:#065f46,color:#fff
-    classDef custom fill:#8b5cf6,stroke:#5b21b6,color:#fff
+    A -->|"CDP multicast frame"| L2
+    L2 -->|"Native send & read"| B
+    L2 -->|"Readable with any packet parser"| C
 ```

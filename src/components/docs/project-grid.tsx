@@ -1,4 +1,4 @@
-import { AnnotatedCover, NameplateCover } from '@/components/covers';
+import { AnnotatedCover } from '@/components/covers';
 import { OverviewGrid, OverviewPicture, type OverviewItem } from './overview-parts';
 
 // Overview of /docs/projects: one card per project, each with a picture, what
@@ -23,7 +23,7 @@ function MarrowThumb() {
 const PROJECTS: OverviewItem[] = [
   {
     label: 'Marrow',
-    href: 'https://marrowdiagram.vercel.app',
+    href: '/docs/projects/marrow',
     headline: 'Write YAML, get an interactive network diagram.',
     detail: 'No dragging boxes. The compiler places every device and routes every link, and the output is one offline HTML file.',
     visual: <MarrowThumb />,
@@ -41,7 +41,13 @@ const PROJECTS: OverviewItem[] = [
     href: '/docs/projects/tunit',
     headline: 'One binary that runs a full hardware QC on the repair bench.',
     detail: 'Serial, CPU, RAM, battery and S.M.A.R.T. checks, a thermal stress test and network checks. Nothing to install first.',
-    visual: <NameplateCover name="tunit" label="hardware QC tool" />,
+    visual: (
+      <OverviewPicture
+        src="/blog/covers/tunit-plotter.png"
+        srcDark="/blog/covers/tunit-plotter-dark.png"
+        alt="tunit hardware diagnostics and thermal stress plotter"
+      />
+    ),
   },
   {
     label: 'Comma',

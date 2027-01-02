@@ -9,12 +9,12 @@ export {
 } from "./cursor-tooltip-box";
 export {
   DATE_TICKER_PILL_CLASS,
+  DATE_TICKER_POPOVER_CLASS,
   DateTicker,
   type DateTickerAnimation,
   type DateTickerProps,
   type DateTickerVariant,
 } from "./date-ticker";
-export { DATE_TICKER_GLASS_CLASS } from "./liquid-glass";
 export { TooltipBox, type TooltipBoxProps } from "./tooltip-box";
 export {
   TooltipContent,

@@ -142,7 +142,6 @@
                   "title": "CCNA cheat sheet",
                   "href": "/blog/ccna-cheat-sheet",
                   "type": "blog",
-                  "image": "/blog/covers/ccna-cheat-sheet.png",
                   "description": "Fast reference notes I used right before exam day."
                 },
                 {
@@ -247,7 +246,6 @@
                   "title": "CDP on non-Cisco devices",
                   "href": "/blog/cdp-with-multi-vendor-devices",
                   "type": "blog",
-                  "image": "/blog/covers/cdp-with-multi-vendor-devices.png",
                   "description": "Blog write-up on how discovery protocols behave across mixed gear."
                 }
               ]

@@ -11,7 +11,7 @@ export function Card({
       data-slot="card"
       data-size={size}
       className={cn(
-        "group/card flex flex-col overflow-hidden rounded-lg bg-card text-xs/relaxed text-card-foreground ring-1 ring-foreground/10 dark:ring-white/10",
+        "group/card flex flex-col overflow-hidden rounded-lg border border-border bg-card text-xs/relaxed text-card-foreground",
         size === "sm" ? "gap-2.5 py-3" : "gap-4 py-4",
         className
       )}

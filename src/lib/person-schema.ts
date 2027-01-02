@@ -21,16 +21,23 @@ export const personRef = {
   url: siteUrl.toString(),
 } as const;
 
-const CISCO = { '@type': 'Organization', name: 'Cisco', url: 'https://www.cisco.com' } as const;
+const RECOGNIZERS: Record<string, { '@type': 'Organization'; name: string; url: string }> = {
+  cisco: { '@type': 'Organization', name: 'Cisco', url: 'https://www.cisco.com' },
+  google: { '@type': 'Organization', name: 'Google', url: 'https://www.google.com' },
+};
 
-/** The CCNA and CCST certifications, from the same data the home page shows. */
+/** Verified industry certifications (CCNA, CCST, Google IT Support). */
 const credentials = certInterfaces
-  .filter((c) => c.issuer === 'cisco' && /^(CCNA|CCST)\b/.test(c.desc))
+  .filter(
+    (c) =>
+      (c.issuer === 'cisco' && /^(CCNA|CCST)\b/.test(c.desc)) ||
+      (c.issuer === 'google' && /^Google IT Support\b/.test(c.desc)),
+  )
   .map((c) => ({
     '@type': 'EducationalOccupationalCredential',
     name: c.desc,
     credentialCategory: 'certification',
-    recognizedBy: CISCO,
+    recognizedBy: RECOGNIZERS[c.issuer] ?? RECOGNIZERS.cisco,
     ...(c.href ? { url: c.href } : {}),
   }));
 
@@ -39,22 +46,39 @@ export const personNode = {
   ...personRef,
   image: new URL('/img/portrait.jpg', siteUrl).toString(),
   description: siteDescription,
-  address: { '@type': 'PostalAddress', addressLocality: 'Toronto', addressRegion: 'ON', addressCountry: 'CA' },
-  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Canadore College' },
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Toronto',
+    addressRegion: 'ON',
+    addressCountry: 'CA',
+  },
+  alumniOf: {
+    '@type': 'CollegeOrUniversity',
+    name: 'Canadore College',
+    url: 'https://www.canadorecollege.ca',
+  },
   hasCredential: credentials,
   knowsAbout: [
     'Cisco IOS',
     'Routing and switching',
     'VLANs and 802.1Q trunking',
+    'OSPF',
+    'CDP and LLDP',
     'Network troubleshooting',
     'Network operations (NOC)',
     'Proxmox VE',
     'EVE-NG',
     'Cisco Modeling Labs',
     'MikroTik RouterOS',
-    'Windows Server',
+    'Windows Server and Active Directory',
+    'PowerShell',
+    'Linux',
+    'Hardware diagnostics and quality control',
+    'TypeScript',
+    'Go',
+    'Tailscale',
   ],
-  sameAs: [links.github, author.linkedin, links.credly],
+  sameAs: [links.github, author.linkedin, links.credly, links.x],
 };
 
 /** WebSite node; its publisher is the person. */

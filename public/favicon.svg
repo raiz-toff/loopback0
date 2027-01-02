@@ -1,1 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><style>@media (prefers-color-scheme: dark){.tile{fill:#201e1a}}</style><rect class="tile" width="128" height="128" rx="28.0" fill="#E8E4DA"/><g transform="translate(14.08,29.81) scale(0.1710)"><polygon points="0,0 64,0 64,400 0,400" fill="#D9711F"/><polygon points="0,0 64,0 64,400 0,400" fill="none" stroke="#18181b" stroke-opacity="0.3" stroke-width="4"/><polygon points="192,0 256,0 256,232 192,232" fill="#2E7D46"/><polygon points="192,0 256,0 256,232 192,232" fill="none" stroke="#18181b" stroke-opacity="0.3" stroke-width="4"/><polygon points="76.07,208 147.93,208 245.93,400 174.07,400" fill="#2B5799"/><polygon points="76.07,208 147.93,208 245.93,400 174.07,400" fill="none" stroke="#18181b" stroke-opacity="0.3" stroke-width="4"/><polygon points="0,0 256,0 256,64 0,64" fill="#D9711F"/><polygon points="0,0 256,0 256,64 0,64" fill="none" stroke="#18181b" stroke-opacity="0.3" stroke-width="4"/><polygon points="0,168 256,168 256,232 0,232" fill="#2B5799"/><polygon points="0,168 256,168 256,232 0,232" fill="none" stroke="#18181b" stroke-opacity="0.3" stroke-width="4"/><polygon points="328,0 392,0 392,400 328,400" fill="#2E7D46"/><polygon points="328,0 392,0 392,400 328,400" fill="none" stroke="#18181b" stroke-opacity="0.3" stroke-width="4"/><polygon points="520,0 584,0 584,400 520,400" fill="#63452E"/><polygon points="520,0 584,0 584,400 520,400" fill="none" stroke="#18181b" stroke-opacity="0.3" stroke-width="4"/><polygon points="347.88,0 416.12,0 564.12,400 495.88,400" fill="#63452E"/><polygon points="347.88,0 416.12,0 564.12,400 495.88,400" fill="none" stroke="#18181b" stroke-opacity="0.3" stroke-width="4"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="100%" height="100%" role="img" aria-label="RN Network Engineering Favicon — T568A Folded R">
+  <title>RN Favicon — 16px T568A Folded R</title>
+  <style>
+    :root {
+      --stripe: #f3f1ea;
+      --stripe-fold: #dfddd4;
+      --g-hi: #33ad58;
+      --g-mid: #249145;
+      --g-lo: #13642e;
+      --o-hi: #f58322;
+      --o-mid: #ec741f;
+      --o-lo: #c45614;
+      --b-hi: #275fa8;
+      --b-mid: #21559a;
+      --b-lo: #163c72;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --stripe: #f4f4f5;
+        --stripe-fold: #d4d4d8;
+        --g-hi: #42c46b;
+        --g-mid: #2ea855;
+        --g-lo: #197838;
+        --o-hi: #ff9438;
+        --o-mid: #f07e26;
+        --o-lo: #cc5c16;
+        --b-hi: #4989e0;
+        --b-mid: #3573c7;
+        --b-lo: #1f4c8f;
+      }
+    }
+  </style>
+
+  <!-- Pin 3 (White/Orange): R right bowl drop — integer 1px columns x=11..12, 12..13 (white), 13..14 -->
+  <g id="pin3-white-orange">
+    <polygon points="11,1 12,2 12,10 11,11" fill="var(--o-mid)" />
+    <polygon points="11,9 12,9.5 11,11" fill="var(--o-lo)" />
+    <polygon points="12,2 13,3 13,9 12,10" fill="var(--stripe)" />
+    <polygon points="13,3 14,4 14,8 13,9" fill="var(--o-hi)" />
+  </g>
+
+  <!-- Pin 4 (Solid Blue): R middle horizontal tuck -->
+  <g id="pin4-blue">
+    <polygon points="8.4,7 11,7 11,11" fill="var(--b-lo)" />
+  </g>
+
+  <!-- Pin 5 (White/Blue): R foreground 3:4:5 diagonal leg with 1.12px optical white center stripe -->
+  <g id="pin5-white-blue">
+    <polygon points="6,9.4 6.8,8.6 11.6,15 10.2,15" fill="var(--b-mid)" />
+    <polygon points="6.8,8.6 7.6,7.8 13,15 11.6,15" fill="var(--stripe)" />
+    <polygon points="7.6,7.8 8.4,7 14.4,15 13,15" fill="var(--b-hi)" />
+  </g>
+
+  <!-- Pin 1 (White/Green): R left vertical stem — integer 1px columns x=2..3, 3..4 (white), 4..5 -->
+  <g id="pin1-white-green">
+    <rect x="2" y="4" width="1" height="11" fill="var(--g-mid)" />
+    <rect x="3" y="4" width="1" height="11" fill="var(--stripe)" />
+    <rect x="3" y="4" width="1" height="1" fill="var(--stripe-fold)" />
+    <rect x="4" y="4" width="1" height="11" fill="var(--g-hi)" />
+    <polygon points="4,4 5,4 5,5.5 4,6.2" fill="var(--g-lo)" />
+  </g>
+
+  <!-- Pin 2 (Solid Green): R top 45-deg folded horizontal bar — integer rows y=1..4 -->
+  <g id="pin2-green">
+    <polygon points="2,4 5,1 11,1 11,4" fill="var(--g-mid)" />
+    <polygon points="2,4 5,1 11,1" fill="var(--g-hi)" />
+    <polygon points="10,4 11,1 11,4" fill="var(--g-lo)" />
+  </g>
+</svg>

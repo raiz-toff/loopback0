@@ -10,7 +10,9 @@ import { resolveOgCover, twitterHandle } from '@/lib/site-metadata';
 import { WEBSITE_ID, jsonLd as toJsonLd, personRef } from '@/lib/person-schema';
 import SiteFooter from '@/components/site-footer';
 import { PageComments } from '@/components/comments/page-comments';
+import { Backlinks } from '@/components/backlinks';
 import { RelatedPages } from '@/components/related-pages';
+import { getBacklinks } from '@/lib/backlinks';
 import { isRealUpdate, relatedPages } from '@/lib/related';
 import { HISTORY_START, relatedCandidates } from '@/lib/related-data';
 import { ReadingStripe } from '@/components/reading-stripe';
@@ -41,21 +43,40 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
   const showUpdated = isRealUpdate(date ?? undefined, page.data.lastModified, HISTORY_START);
   const candidates = relatedCandidates();
   const related = relatedPages(candidates.find((c) => c.url === page.url)!, candidates);
+  const backlinks = await getBacklinks(page.url);
+
+  const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
+  const resolvedImage = resolveOgCover(page.data.cover, `/og/blog/${slug}`);
+  const abs = (p: string) => new URL(p, siteUrl).toString();
 
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: page.data.title,
-    description: page.data.description ?? undefined,
-    url: new URL(page.url, siteUrl).toString(),
-    image: new URL(post.image ?? `/og/blog/${slug}`, siteUrl).toString(),
-    datePublished: date?.toISOString(),
-    dateModified: (page.data.lastModified && date && page.data.lastModified > date ? page.data.lastModified : date)?.toISOString(),
-    keywords: post.tags.length > 0 ? post.tags.map((t) => t.name).join(', ') : undefined,
-    author: personRef,
-    publisher: personRef,
-    mainEntityOfPage: new URL(page.url, siteUrl).toString(),
-    isPartOf: { '@id': WEBSITE_ID },
+    '@graph': [
+      {
+        '@type': 'BlogPosting',
+        headline: page.data.title,
+        description: page.data.description ?? undefined,
+        url: abs(page.url),
+        image: abs(resolvedImage),
+        inLanguage: 'en-CA',
+        wordCount,
+        datePublished: date?.toISOString(),
+        dateModified: (page.data.lastModified && date && page.data.lastModified > date ? page.data.lastModified : date)?.toISOString(),
+        keywords: post.tags.length > 0 ? post.tags.map((t) => t.name).join(', ') : undefined,
+        author: personRef,
+        publisher: personRef,
+        mainEntityOfPage: abs(page.url),
+        isPartOf: { '@id': WEBSITE_ID },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: abs('/') },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: abs('/blog') },
+          { '@type': 'ListItem', position: 3, name: page.data.title, item: abs(page.url) },
+        ],
+      },
+    ],
   };
 
   return (
@@ -165,6 +186,7 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
         </div>
 
         <aside aria-label="Related posts, navigation, and comments" className="contents">
+          <Backlinks items={backlinks} className="w-full" />
           <RelatedPages items={related} className="w-full" />
 
           <BlogPostNav newer={newer} older={older} />

@@ -60,7 +60,7 @@ Source: `src/components/docs/hand-note.tsx` (see `agents/handwritten-notes.md` f
 
 | Component | Source | Best for |
 | --- | --- | --- |
-| `<NetFigure>` | `src/components/figures/net-figure.tsx` | Animated packet-flow and protocol figures (see `.claude/skills/net-figure/SKILL.md`) |
+| `<NetFigure>` | `src/components/figures/net-figure.tsx` | Animated packet-flow and protocol figures (see `.agents/skills/net-figure/SKILL.md`) |
 | `<Topology>` | `src/components/docs/topology.tsx` | Embedded Marrow interactive network topology diagrams (`public/projects/network-map/*.html`) |
 | `<Mermaid>` | `src/components/docs/mermaid.tsx` | Quick flowcharts, sequence diagrams, and state machines |
 

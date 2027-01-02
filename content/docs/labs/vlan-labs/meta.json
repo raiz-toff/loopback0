@@ -2,6 +2,7 @@
   "title": "VLAN & Trunking Labs",
   "icon": "Waypoints",
   "pages": [
+    "[Overview](/docs/labs/vlan-labs)",
     "access-vlan",
     "vlan-trunk",
     "intervlan-routing"

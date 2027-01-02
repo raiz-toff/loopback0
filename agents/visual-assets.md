@@ -28,10 +28,10 @@ Before drawing anything, check whether an interactive domain system already owns
 | Job | Tool to use |
 | --- | --- |
 | Static network topology with clickable device configs, interfaces, and IPs | Marrow (`<Topology />` compiled from `tools/Marrow` YAML) |
-| Step-through packet movement, protocol state changes, ARP/MAC/routing tables, and live IOS CLI proof | `<NetFigure />` ([../.claude/skills/net-figure/SKILL.md](../.claude/skills/net-figure/SKILL.md)) |
+| Step-through packet movement, protocol state changes, ARP/MAC/routing tables, and live IOS CLI proof | `<NetFigure />` ([../.agents/skills/net-figure/SKILL.md](../.agents/skills/net-figure/SKILL.md)) |
 | Real handwritten S Pen tablet sheets or study cards | `<HandNote />` ([handwritten-notes.md](handwritten-notes.md)) |
 | Quick prose state machine or sequence chart in docs | `<Mermaid />` ([writing-guide.md](writing-guide.md)) |
-| Inline SVG architecture/mechanism schematic, cutaway, elevation, standalone poster, social card, blog/project cover, or LLM/hybrid image | **This guide** (plus [../.claude/skills/blog-cover/SKILL.md](../.claude/skills/blog-cover/SKILL.md) for blog cover crop bounds) |
+| Inline SVG architecture/mechanism schematic, cutaway, elevation, standalone poster, social card, blog/project cover, or LLM/hybrid image | **This guide** (plus [../.agents/skills/blog-cover/SKILL.md](../.agents/skills/blog-cover/SKILL.md) for blog cover crop bounds) |
 
 ---
 
@@ -46,7 +46,7 @@ Never default to flat rounded rectangles linked by arrows when a stronger spatia
 - **Orthographic elevation, plan, or cross-section:** Flat 90-degree front, top, or sliced cutaway view. Strongest for boundaries, gates, pinouts, layered stacks, and before/after splits.
 - **Axonometric / isometric (2:1 or 30-degree parallel projection):** Parallel lines preserve exact scale without perspective distortion. Strongest for physical assemblies, hypervisor slabs, spatial routing, and multi-layer infrastructure.
 - **Single-point architectural perspective:** Converging depth planes along one vanishing axis. Strongest when depth, distance, or scale repetition is the point.
-- **80 x 42 pixel metaphor (`.claude/skills/blog-cover/pixel-kit.mjs`):** Deliberate cell-by-cell pixel construction (`15px` cells at `1200 x 630`). Use only when a conceptual fusion or visual pun reads sharper as an icon than as a drafting study.
+- **80 x 42 pixel metaphor (`.agents/skills/blog-cover/pixel-kit.mjs`):** Deliberate cell-by-cell pixel construction (`15px` cells at `1200 x 630`). Use only when a conceptual fusion or visual pun reads sharper as an icon than as a drafting study.
 - **Matte editorial specimen (real photo, annotated screenshot, or textless LLM render):** Use when real UI evidence exists or when an organic/physical object needs diffused studio lighting rather than line art.
 
 Never reuse the same composition, camera angle, and silhouette across two consecutive posts or posters.

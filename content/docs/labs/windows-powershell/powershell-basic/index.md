@@ -1,6 +1,11 @@
 ---
-title: AD Admin Script (Basic)
-description: A basic PowerShell script using functions, loops, and a switch-case menu to automate common Active Directory tasks on Windows Server.
+title: Basic Active Directory PowerShell script
+description: "A PowerShell script using functions, loops, and a switch-case menu to automate Active Directory user and role administration on Windows Server."
+date: 2026-02-16
+tags:
+  - PowerShell
+  - Active Directory
+  - Windows Server
 sidebar:
   label: AD Admin (Basic)
   order: 7

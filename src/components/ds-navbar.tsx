@@ -12,6 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import CommandMenu, { type CommandDocItem } from "./command-menu";
+import RNMark from "./rn-mark";
 import ThemeToggle from "./theme-toggle";
 
 // Lucide icons at the design system's 1.5px stroke. Labs is an RJ45 port (network labs, not
@@ -97,8 +98,7 @@ export default function DsNavbar({
       <header className="ds-nav ds-top" aria-label="Site" onClickCapture={blurAfterPointerClick}>
         <div className="ds-top-inner">
           <Link href="/" aria-label="Home" className="ds-home">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.svg" alt="" width={44} height={30} />
+            <RNMark className="h-[30px] w-auto" />
           </Link>
           <nav aria-label="Main" className="ds-links">
             {ITEMS.map(({ href, label, collapseDocsSidebar, match }) => (

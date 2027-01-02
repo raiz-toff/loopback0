@@ -758,7 +758,7 @@ export default function CommandMenu({
             data-slot="command-dialog-content"
             initialFocus={inputRef}
             className={cn(
-              "fixed top-14 left-1/2 z-90 w-[calc(100%-1.5rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-lg bg-surface px-1 pt-0 pb-0 text-sm text-foreground shadow-xl ring-1 ring-foreground/10 outline-none sm:top-[14vh] dark:ring-white/12",
+              "fixed top-14 left-1/2 z-90 w-[calc(100%-1.5rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-lg border border-border bg-surface px-1 pt-0 pb-0 text-sm text-foreground shadow-[0_4px_10px_rgb(0_0_0/0.18)] outline-none sm:top-[14vh] dark:shadow-[0_4px_10px_rgb(0_0_0/0.42)]",
               "transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.2,0,0,1)] data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0"
             )}
           >

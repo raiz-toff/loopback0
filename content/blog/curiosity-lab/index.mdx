@@ -1,13 +1,12 @@
 ---
 title: "Pinging across mismatched subnet masks"
-cover: "/blog/covers/curiosity-lab.png"
+cover: "/blog/covers/mismatched-mask-caliper-light.png"
+coverDark: "/blog/covers/mismatched-mask-caliper-dark.png"
 date: 2025-11-16
 tags: ["ICMP", "Networking", "Curiosity"]
-description: "Two directly connected router interfaces with different subnet masks can still ping each other. A short lab note on why."
+description: "Testing whether two directly connected routers with different subnet masks (/30 and /24) can still ping each other."
 ---
 
-The ping succeeds because each device forwards traffic to its default gateway when the destination appears to be in a different subnet. If the gateway resolves the MAC address with ARP, the ICMP echo request and reply complete.
+I wired two routers back to back with mismatched subnet masks (`/30` on `R1` and `/24` on `R2`) just to see if a ping between them would fail. It still went right through. Even when one router thinks the destination sits outside its local subnet and forwards toward its gateway, as long as ARP resolves the neighbour's MAC address on that point-to-point link, both the ICMP echo request and reply complete.
 
-> **Note:** On a point-to-point link the ping depends on ARP resolving, not on the two subnet masks matching.
-
-[Read the full lab notes (PDF)](/blog/ICMPBehavior.pdf)
+[Full lab notes (PDF)](/blog/ICMPBehavior.pdf)

@@ -1,6 +1,12 @@
 ---
-title: Active Directory Management Script (Advanced)
-description: A menu-driven PowerShell tool that automates user provisioning, group changes, password resets, account locking, and server role installs on Windows Server 2016.
+title: Active Directory PowerShell admin menu
+description: "Menu-driven PowerShell script for user provisioning, group updates, password resets, account locking, and role installs on Windows Server 2016."
+date: 2026-02-20
+tags:
+  - PowerShell
+  - Active Directory
+  - Windows Server
+  - Automation
 sidebar:
   label: AD Admin Script (Advanced)
   order: 9

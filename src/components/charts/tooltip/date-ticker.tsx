@@ -21,16 +21,22 @@ import {
   useRef,
 } from "react";
 import { cn } from "@/lib/utils";
-import {
-  DATE_TICKER_GLASS_CLASS,
-  LiquidGlassFilter,
-  useLiquidGlass,
-} from "./liquid-glass";
 
 const TICKER_ITEM_HEIGHT = 24;
 const TICKER_SPRING = { stiffness: 400, damping: 35 };
 /** Full scroll stacks are skipped above this count — single label + instant updates. */
 const COMPACT_TICKER_THRESHOLD = 60;
+
+/**
+ * Layout width in local CSS px, subpixel. `getBoundingClientRect` is in
+ * screen px, so under a CSS-scaled ancestor (a chart in a `scale()`d card) it
+ * returns width × scale and the pill slots grow apart as the scale goes up.
+ * Same value as `getBoundingClientRect().width` when nothing is scaled.
+ */
+function layoutWidth(element: HTMLElement): number {
+  const width = Number.parseFloat(getComputedStyle(element).width);
+  return Number.isFinite(width) ? width : element.offsetWidth;
+}
 
 /** Retarget a spring, or snap it when motion should be instant. */
 function driveSpring(
@@ -119,7 +125,7 @@ function useActiveItemWidth(
       }
       widthsRef.current = Array.from(
         stack.querySelectorAll<HTMLElement>("[data-ticker-item]"),
-        (node) => node.getBoundingClientRect().width
+        layoutWidth
       );
       const next = widthsRef.current[activeIndexRef.current];
       if (next === undefined) {
@@ -159,16 +165,19 @@ function useActiveItemWidth(
  */
 export type DateTickerAnimation = "roll" | "static";
 
-/** Default pill surface. Override any part with `className` (tailwind-merge). */
+/** Default solid date ticker surface (4.32px --radius-sm). */
 export const DATE_TICKER_PILL_CLASS =
-  "overflow-hidden rounded-full bg-zinc-900 px-4 py-1 text-white shadow-lg dark:bg-zinc-100 dark:text-zinc-900";
+  "overflow-hidden rounded-[var(--radius-sm)] bg-foreground px-3 py-0.5 text-background shadow-[var(--overlay-shadow)] tabular-nums";
+
+/** Crisp flat 1px --border popover date ticker surface (zero backdrop blur). */
+export const DATE_TICKER_POPOVER_CLASS =
+  "overflow-hidden rounded-[var(--radius-sm)] border border-border bg-popover px-3 py-0.5 text-popover-foreground shadow-[var(--overlay-shadow)] tabular-nums";
 
 /**
- * `"solid"` — dark capsule (light in dark mode).
- * `"glass"` — liquid glass: refracts what's behind it at the rim (Chromium),
- * frosted blur elsewhere.
+ * `"solid"` — inverted ink chip (`bg-foreground text-background`).
+ * `"popover"` / `"glass"` — crisp flat `1px` `--border` `bg-popover` surface.
  */
-export type DateTickerVariant = "solid" | "glass";
+export type DateTickerVariant = "solid" | "popover" | "glass";
 
 export interface DateTickerProps {
   currentIndex: number;
@@ -212,7 +221,7 @@ function SolidSurface({
   );
 }
 
-function GlassSurface({
+function PopoverSurface({
   className,
   style,
   children,
@@ -221,19 +230,13 @@ function GlassSurface({
   style?: CSSProperties;
   children: ReactNode;
 }) {
-  const surfaceRef = useRef<HTMLDivElement>(null);
-  const glass = useLiquidGlass();
   return (
     <div
-      className={cn(DATE_TICKER_GLASS_CLASS, className)}
+      className={cn(DATE_TICKER_POPOVER_CLASS, className)}
       data-slot="date-pill"
-      data-variant="glass"
-      ref={surfaceRef}
-      style={{ ...glass.style, ...style }}
+      data-variant="popover"
+      style={style}
     >
-      {glass.svgFilter && (
-        <LiquidGlassFilter id={glass.filterId} surfaceRef={surfaceRef} />
-      )}
       {children}
     </div>
   );
@@ -248,8 +251,8 @@ function DateTickerSurface({
   style?: CSSProperties;
   children: ReactNode;
 }) {
-  return variant === "glass" ? (
-    <GlassSurface {...props} />
+  return variant === "popover" || variant === "glass" ? (
+    <PopoverSurface {...props} />
   ) : (
     <SolidSurface {...props} />
   );
@@ -259,7 +262,7 @@ function DateTickerSurface({
 const FRAME_MS = 1000 / 60;
 
 /**
- * `width` follows the label's rendered width (`getBoundingClientRect`, as
+ * `width` follows the label's layout width (`layoutWidth`, as
  * `useActiveItemWidth` measures) with `TICKER_SPRING`, without forcing a
  * layout when the label changes: the width is read once on mount (snapped, so
  * the pill never grows in from zero) and after that in a `ResizeObserver`
@@ -300,7 +303,7 @@ function useLabelWidth(
       });
     };
 
-    let measured = labelEl.getBoundingClientRect().width;
+    let measured = layoutWidth(labelEl);
     stop();
     width.jump(measured);
 
@@ -327,7 +330,7 @@ function useLabelWidth(
       return stop;
     }
     const observer = new ResizeObserver(() => {
-      const next = labelEl.getBoundingClientRect().width;
+      const next = layoutWidth(labelEl);
       if (next !== measured) {
         measured = next;
         follow(next);

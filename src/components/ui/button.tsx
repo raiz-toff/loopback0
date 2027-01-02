@@ -5,23 +5,25 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 
 export const buttonVariants = cva(
-  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center border border-transparent bg-clip-padding text-xs/relaxed font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center border border-transparent bg-clip-padding text-xs/relaxed font-medium whitespace-nowrap transition-[background-color,border-color,color,opacity,transform] duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/35 active:scale-[0.975] disabled:pointer-events-none disabled:opacity-[0.38] motion-reduce:transition-none motion-reduce:active:scale-100 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:opacity-85",
+        default: "bg-primary text-primary-foreground hover:opacity-90",
         outline:
-          "border-border bg-input/15 text-foreground hover:bg-muted dark:bg-input/25",
+          "border-border bg-card text-foreground hover:bg-muted",
         secondary:
-          "bg-secondary text-secondary-foreground hover:opacity-90",
+          "bg-muted text-foreground hover:opacity-90",
+        destructive:
+          "border-[var(--signal-ember)] bg-transparent text-[var(--signal-ember)] hover:bg-[color-mix(in_srgb,var(--signal-ember)_10%,transparent)]",
         ghost:
           "text-muted-foreground hover:bg-muted hover:text-foreground",
-        link: "text-foreground underline-offset-4 hover:underline",
+        link: "text-link underline-offset-4 hover:underline",
       },
       size: {
         default:
           "h-7 gap-1.5 rounded-md px-2.5 text-xs/relaxed [&_svg:not([class*='size-'])]:size-3.5",
-        xs: "h-5 gap-1 rounded-sm px-2 text-[0.6875rem] [&_svg:not([class*='size-'])]:size-2.5",
+        xs: "min-h-6 gap-1 rounded-sm px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
         sm: "h-6 gap-1 rounded-md px-2 text-xs/relaxed [&_svg:not([class*='size-'])]:size-3",
         lg: "h-8 gap-1.5 rounded-md px-3 text-xs/relaxed [&_svg:not([class*='size-'])]:size-4",
         icon: "size-7 rounded-md [&_svg:not([class*='size-'])]:size-3.5",

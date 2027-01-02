@@ -53,6 +53,10 @@ const RULES = [
     name: "Retired upstream divider chrome (use SignalRail & SignalDivider instead)",
     regex: /\b(?:stripe-divider|screen-line-top|screen-line-bottom)\b/g,
   },
+  {
+    name: "Thick colored left-border strip (use uniform 1px --border card + inline icon or status dot)",
+    regex: /\bborder-(?:l|s)-\[(?:[3-9]|\d{2,})px\]\b|\bborder-(?:l|s)-[48]\b/g,
+  },
 ];
 
 function collectFiles(targetPath) {

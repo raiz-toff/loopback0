@@ -2,6 +2,7 @@
   "title": "Windows & PowerShell",
   "icon": "SquareTerminal",
   "pages": [
+    "[Overview](/docs/labs/windows-powershell)",
     "active-directory",
     "dhcp-server",
     "group-policy",

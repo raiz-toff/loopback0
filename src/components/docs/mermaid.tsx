@@ -3,9 +3,8 @@
 import { useEffect, useId, useState } from 'react';
 import { useTheme } from 'next-themes';
 
-// Renders a Mermaid diagram on the client, themed to the site's neutral + Night
-// palette (PersonalDesignSystem). Fenced ```mermaid blocks are converted to
-// <Mermaid chart="..." /> by the remark plugin in source.config.ts.
+// Renders a Mermaid diagram on the client, themed to IndexOfRajkumar's
+// Pure-Neutral base-mira + Chromatic Night Blue signal palette.
 export function Mermaid({ chart }: { chart: string }) {
   const id = useId();
   const [svg, setSvg] = useState('');
@@ -26,77 +25,77 @@ export function Mermaid({ chart }: { chart: string }) {
         themeVariables: isDark
           ? {
               darkMode: true,
-              background: '#171717',
+              background: '#111111',
+              mainBkg: '#171717',
               primaryColor: '#171717',
               primaryTextColor: '#fafafa',
-              primaryBorderColor: '#3f3f46',
-              secondaryColor: '#0f0f10',
+              primaryBorderColor: '#2e2e2e',
+              secondaryColor: '#262626',
               secondaryTextColor: '#fafafa',
-              secondaryBorderColor: '#27272a',
-              tertiaryColor: '#222225',
+              secondaryBorderColor: '#222222',
+              tertiaryColor: '#171717',
               tertiaryTextColor: '#fafafa',
-              tertiaryBorderColor: '#52525b',
-              lineColor: '#a1a1aa',
-              textColor: '#fafafa',
-              mainBkg: '#171717',
-              nodeBorder: '#3f3f46',
-              clusterBkg: '#0f0f10',
-              clusterBorder: '#27272a',
-              titleColor: '#fafafa',
-              edgeLabelBackground: '#171717',
-              actorBkg: '#0f0f10',
-              actorBorder: '#3f3f46',
-              actorTextColor: '#fafafa',
-              actorLineColor: '#52525b',
-              signalColor: '#d4d4d8',
+              tertiaryBorderColor: '#2e2e2e',
+              clusterBkg: '#0a0a0a',
+              clusterBorder: '#222222',
+              nodeBorder: '#2e2e2e',
+              lineColor: '#58a9e9',
+              signalColor: '#58a9e9',
               signalTextColor: '#fafafa',
+              textColor: '#fafafa',
+              titleColor: '#fafafa',
+              edgeLabelBackground: '#111111',
+              actorBkg: '#171717',
+              actorBorder: '#2e2e2e',
+              actorTextColor: '#fafafa',
+              actorLineColor: '#58a9e9',
               labelBoxBkgColor: '#171717',
-              labelBoxBorderColor: '#3f3f46',
+              labelBoxBorderColor: '#2e2e2e',
               labelTextColor: '#fafafa',
-              loopTextColor: '#a1a1aa',
+              loopTextColor: '#a1a1a1',
               noteBkgColor: '#171717',
-              noteBorderColor: '#3f3f46',
+              noteBorder: '#2e2e2e',
               noteTextColor: '#fafafa',
               activationBkgColor: '#262626',
-              activationBorderColor: '#71717a',
+              activationBorderColor: '#58a9e9',
               sequenceNumberColor: '#fafafa',
             }
           : {
               darkMode: false,
-              background: '#ffffff',
-              primaryColor: '#ffffff',
-              primaryTextColor: '#09090b',
-              primaryBorderColor: '#d4d4d8',
-              secondaryColor: '#f5f5f5',
-              secondaryTextColor: '#09090b',
-              secondaryBorderColor: '#e5e5e5',
-              tertiaryColor: '#f5f5f5',
-              tertiaryTextColor: '#09090b',
-              tertiaryBorderColor: '#a1a1aa',
-              lineColor: '#52525b',
-              textColor: '#09090b',
+              background: '#fafafa',
               mainBkg: '#ffffff',
-              nodeBorder: '#d4d4d8',
+              primaryColor: '#ffffff',
+              primaryTextColor: '#171717',
+              primaryBorderColor: '#d4d4d4',
+              secondaryColor: '#f5f5f5',
+              secondaryTextColor: '#171717',
+              secondaryBorderColor: '#e5e5e5',
+              tertiaryColor: '#ffffff',
+              tertiaryTextColor: '#171717',
+              tertiaryBorderColor: '#d4d4d4',
               clusterBkg: '#fafafa',
               clusterBorder: '#e5e5e5',
-              titleColor: '#09090b',
-              edgeLabelBackground: '#ffffff',
+              nodeBorder: '#d4d4d4',
+              lineColor: '#0a71b1',
+              signalColor: '#0a71b1',
+              signalTextColor: '#171717',
+              textColor: '#171717',
+              titleColor: '#171717',
+              edgeLabelBackground: '#fafafa',
               actorBkg: '#ffffff',
-              actorBorder: '#d4d4d8',
-              actorTextColor: '#09090b',
-              actorLineColor: '#a1a1aa',
-              signalColor: '#27272a',
-              signalTextColor: '#09090b',
+              actorBorder: '#d4d4d4',
+              actorTextColor: '#171717',
+              actorLineColor: '#0a71b1',
               labelBoxBkgColor: '#ffffff',
-              labelBoxBorderColor: '#d4d4d8',
-              labelTextColor: '#09090b',
-              loopTextColor: '#52525b',
+              labelBoxBorderColor: '#d4d4d4',
+              labelTextColor: '#171717',
+              loopTextColor: '#737373',
               noteBkgColor: '#f5f5f5',
-              noteBorderColor: '#e5e5e5',
-              noteTextColor: '#09090b',
+              noteBorder: '#e5e5e5',
+              noteTextColor: '#171717',
               activationBkgColor: '#f5f5f5',
-              activationBorderColor: '#52525b',
-              sequenceNumberColor: '#09090b',
+              activationBorderColor: '#0a71b1',
+              sequenceNumberColor: '#171717',
             },
       });
 
@@ -125,7 +124,7 @@ export function Mermaid({ chart }: { chart: string }) {
 
   if (error) {
     return (
-      <pre className="my-4 overflow-x-auto rounded-lg border border-border bg-card p-4 text-xs text-muted-foreground">
+      <pre className="my-4 overflow-x-auto rounded-lg border border-border bg-surface p-4 text-xs text-muted-foreground">
         Failed to render diagram:{'\n'}
         {error}
       </pre>
@@ -134,7 +133,7 @@ export function Mermaid({ chart }: { chart: string }) {
 
   return (
     <div
-      className="my-6 flex justify-center overflow-x-auto rounded-lg bg-card p-4 ring-1 ring-foreground/10 sm:p-6 dark:ring-white/10 [&_svg]:h-auto [&_svg]:max-w-full"
+      className="my-6 flex justify-center overflow-x-auto rounded-lg border border-border bg-surface p-4 sm:p-6 [&_svg]:h-auto [&_svg]:max-w-full"
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   );

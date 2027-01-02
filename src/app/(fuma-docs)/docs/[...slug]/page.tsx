@@ -1,4 +1,4 @@
-import { getPageImage, getPageMarkdownUrl, source } from '@/lib/source';
+import { getPageImage, getPageMarkdownUrl, isOverviewPage, source } from '@/lib/source';
 import {
   DocsBody,
   DocsDescription,
@@ -13,8 +13,9 @@ import { CheckIcon } from 'lucide-react';
 import { getMDXComponents } from '@/components/docs/mdx';
 import type { Metadata } from 'next';
 import { createRelativeLink } from '@fumadocs/base-ui/mdx';
-import { githubFileUrl, githubIssueUrl, siteUrl } from '@/lib/shared';
+import { author, githubFileUrl, githubIssueUrl, siteUrl } from '@/lib/shared';
 import { WEBSITE_ID, jsonLd, personRef } from '@/lib/person-schema';
+import { resolveOgCover, twitterHandle } from '@/lib/site-metadata';
 import { Topology } from '@/components/docs/topology';
 import { LabSteps } from '@/components/docs/lab-steps';
 import { ReadingStripe } from '@/components/reading-stripe';
@@ -23,7 +24,9 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Lightbox } from '@fumadocs/base-ui/components/image-zoom';
 import { PageComments } from '@/components/comments/page-comments';
+import { Backlinks } from '@/components/backlinks';
 import { RelatedPages } from '@/components/related-pages';
+import { getBacklinks } from '@/lib/backlinks';
 import { isRealUpdate, relatedPages } from '@/lib/related';
 import { HISTORY_START, relatedCandidates } from '@/lib/related-data';
 export default async function Page(props: PageProps<'/docs/[...slug]'>) {
@@ -38,10 +41,10 @@ export default async function Page(props: PageProps<'/docs/[...slug]'>) {
   // frontmatter lists `covers`, a checklist of what the lab covers.
   const isLab = page.slugs[0] === 'labs' || page.slugs[0] === 'ccna-labs';
   const tags = page.data.tags ?? [];
-  // Overview pages (a folder's index with pages under it) list labs rather than tell one: no
+  // Overview pages (a folder's index with pages under it) list items rather than tell one: no
   // reading progress there.
-  const isOverview =
-    page.path.endsWith('index.mdx') && source.getPages().some((p) => p.url.startsWith(`${page.url}/`));
+  const isOverview = isOverviewPage(page);
+  const showRelated = page.slugs.length >= 2 && !isOverview;
   const covers = page.data.covers ?? [];
   const built = page.data.date
     ? new Date(page.data.date).toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
@@ -52,39 +55,101 @@ export default async function Page(props: PageProps<'/docs/[...slug]'>) {
     isLab && isRealUpdate(page.data.date ? new Date(page.data.date) : undefined, page.data.lastModified, HISTORY_START) && page.data.lastModified
       ? page.data.lastModified.toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
       : null;
-  const candidates = isLab ? relatedCandidates() : [];
+  const candidates = showRelated ? relatedCandidates() : [];
   const self = candidates.find((c) => c.url === page.url);
   const related = self ? relatedPages(self, candidates) : [];
+  const backlinks = showRelated ? await getBacklinks(page.url) : [];
 
-  // TechArticle + BreadcrumbList, authored by the site's one Person (lib/person-schema.ts).
+  // Structured data: SoftwareSourceCode on top-level project pages, CollectionPage on
+  // section/series overviews, TechArticle on labs and sub-pages, plus a valid BreadcrumbList.
   const abs = (path: string) => new URL(path, siteUrl).toString();
   const published = page.data.date ? new Date(page.data.date) : undefined;
   const modified = page.data.lastModified ?? published;
-  const trail = params.slug
-    .map((_, i) => source.getPage(params.slug.slice(0, i + 1)))
-    .filter((p): p is NonNullable<typeof p> => Boolean(p));
-  const docJsonLd = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'TechArticle',
-        headline: page.data.title,
+  const resolvedImage = resolveOgCover(page.data.cover, getPageImage(page).url);
+  const PROJECT_REPOS: Record<string, { repo: string; lang: string[]; license?: string }> = {
+    '/docs/projects/marrow': {
+      repo: 'https://github.com/raiz-toff/Marrow',
+      lang: ['TypeScript'],
+      license: 'https://opensource.org/license/mit',
+    },
+    '/docs/projects/milewage': {
+      repo: 'https://github.com/raiz-toff/Milewage',
+      lang: ['Kotlin', 'TypeScript'],
+      license: 'https://www.gnu.org/licenses/agpl-3.0.html',
+    },
+    '/docs/projects/tunit': {
+      repo: 'https://github.com/raiz-toff/tunit',
+      lang: ['Go'],
+    },
+    '/docs/projects/comma': {
+      repo: 'https://github.com/raiz-toff/Comma',
+      lang: ['TypeScript', 'Kotlin', 'JavaScript'],
+      license: 'https://opensource.org/license/mit',
+    },
+  };
+  const projectMeta = PROJECT_REPOS[page.url];
+  const primaryEntity = projectMeta
+    ? {
+        '@type': 'SoftwareSourceCode',
+        name: page.data.title,
         description: page.data.description ?? undefined,
         url: abs(page.url),
-        mainEntityOfPage: abs(page.url),
-        image: abs(getPageImage(page).url),
+        image: abs(resolvedImage),
+        codeRepository: projectMeta.repo,
+        programmingLanguage: projectMeta.lang,
+        ...(projectMeta.license ? { license: projectMeta.license } : {}),
         datePublished: published?.toISOString(),
         dateModified: modified?.toISOString(),
         keywords: tags.length > 0 ? tags.join(', ') : undefined,
         author: personRef,
-        publisher: personRef,
         isPartOf: { '@id': WEBSITE_ID },
-      },
+      }
+    : isOverview
+      ? {
+          '@type': 'CollectionPage',
+          name: page.data.title,
+          description: page.data.description ?? undefined,
+          url: abs(page.url),
+          image: abs(resolvedImage),
+          inLanguage: 'en-CA',
+          author: personRef,
+          isPartOf: { '@id': WEBSITE_ID },
+        }
+      : {
+          '@type': 'TechArticle',
+          headline: page.data.title,
+          description: page.data.description ?? undefined,
+          url: abs(page.url),
+          mainEntityOfPage: abs(page.url),
+          image: abs(resolvedImage),
+          inLanguage: 'en-CA',
+          datePublished: published?.toISOString(),
+          dateModified: modified?.toISOString(),
+          keywords: tags.length > 0 ? tags.join(', ') : undefined,
+          author: personRef,
+          publisher: personRef,
+          isPartOf: { '@id': WEBSITE_ID },
+        };
+
+  const trail = [
+    { name: 'Home', url: '/' },
+    ...params.slug
+      .map((_, i) => source.getPage(params.slug.slice(0, i + 1)))
+      .filter((p): p is NonNullable<typeof p> => Boolean(p))
+      .map((p) => ({ name: p.data.title, url: p.url })),
+  ];
+  const docJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      primaryEntity,
       {
         '@type': 'BreadcrumbList',
-        itemListElement: trail.map((p) => ({ name: p.data.title, url: p.url })).map(
-          (crumb, i) => ({ '@type': 'ListItem', position: i + 1, name: crumb.name, item: abs(crumb.url) }),
-        ),
+        itemListElement: trail.map((crumb, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: crumb.name,
+          item: abs(crumb.url),
+        })),
       },
     ],
   };
@@ -179,12 +244,13 @@ export default async function Page(props: PageProps<'/docs/[...slug]'>) {
           Report an issue
         </a>
       </aside>
-      {(isLab ? (
+      {showRelated ? (
         <aside aria-label="Related pages and comments" className="contents">
+          <Backlinks items={backlinks} className="mt-10" />
           <RelatedPages items={related} className="mt-10" />
-          <PageComments page={page.url} className="mt-10" />
+          {isLab ? <PageComments page={page.url} className="mt-10" /> : null}
         </aside>
-      ) : null)}
+      ) : null}
     </DocsPage>
   );
 }
@@ -198,29 +264,56 @@ export async function generateMetadata(props: PageProps<'/docs/[...slug]'>): Pro
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
-  const imageUrl = page.data.cover ?? getPageImage(page).url;
+  const isOverview = isOverviewPage(page);
+  const imageUrl = resolveOgCover(page.data.cover, getPageImage(page).url);
+  const published = page.data.date ? new Date(page.data.date) : undefined;
+  const modified = page.data.lastModified ?? published;
 
   return {
     title: page.data.title,
     description: page.data.description,
     alternates: { canonical: page.url },
-    openGraph: {
-      type: 'article',
-      siteName: 'Rajkumar Neupane',
-      title: page.data.title,
-      description: page.data.description,
-      url: page.url,
-      images: [
-        {
-          url: imageUrl,
-          width: 1200,
-          height: 630,
-          alt: page.data.title,
+    openGraph: isOverview
+      ? {
+          type: 'website',
+          locale: 'en_CA',
+          siteName: 'Rajkumar Neupane',
+          title: page.data.title,
+          description: page.data.description,
+          url: page.url,
+          images: [
+            {
+              url: imageUrl,
+              width: 1200,
+              height: 630,
+              alt: page.data.title,
+            },
+          ],
+        }
+      : {
+          type: 'article',
+          locale: 'en_CA',
+          siteName: 'Rajkumar Neupane',
+          title: page.data.title,
+          description: page.data.description,
+          url: page.url,
+          publishedTime: published?.toISOString(),
+          modifiedTime: modified?.toISOString(),
+          authors: [author.url],
+          tags: page.data.tags ?? undefined,
+          images: [
+            {
+              url: imageUrl,
+              width: 1200,
+              height: 630,
+              alt: page.data.title,
+            },
+          ],
         },
-      ],
-    },
     twitter: {
       card: 'summary_large_image',
+      site: twitterHandle,
+      creator: twitterHandle,
       title: page.data.title,
       description: page.data.description,
       images: [

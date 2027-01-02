@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTheme } from 'next-themes';
 import { ArrowRight, Maximize2, Minimize2, ExternalLink, Waypoints } from 'lucide-react';
@@ -10,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { PixelText } from '@/components/covers';
 import { MarrowMark } from '@/components/marrow-mark';
+import { getTopologySummary } from '@/lib/topology-summary';
 
 // One switch for the "Curious how this diagram was made?" Marrow note.
 // false: only pages with `marrowNote: true` in frontmatter show it.
@@ -35,6 +37,7 @@ export function Topology({
 }) {
   const showMarrowNote =
     madeWithMarrow ?? (MARROW_NOTE_ON_ALL_DIAGRAMS && src.startsWith('/projects/network-map/'));
+  const summary = getTopologySummary(src);
   const [fullscreen, setFullscreen] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -86,8 +89,8 @@ export function Topology({
   return (
     <figure
       className={cn(
-        'not-prose my-6 flex flex-col overflow-hidden rounded-lg bg-card ring-1 ring-foreground/10 dark:ring-white/10',
-        fullscreen && 'fixed inset-3 z-[100] my-0 shadow-2xl',
+        'not-prose my-6 flex flex-col overflow-hidden rounded-lg border border-border bg-card',
+        fullscreen && 'fixed inset-3 z-[100] my-0 shadow-[0_4px_10px_rgb(0_0_0/0.36)]',
       )}
     >
       {/* header bar */}
@@ -113,7 +116,7 @@ export function Topology({
             <a
               href={src}
               target="_blank"
-              rel="noreferrer noopener"
+              rel="noreferrer noopener nofollow"
               aria-label="Open topology in a new tab"
               className={buttonVariants({ variant: 'ghost', size: 'icon-xs' })}
             >
@@ -148,18 +151,21 @@ export function Topology({
           <MarrowMark className="h-[18px] w-auto shrink-0" />
           <PixelText text="Marrow" color="currentColor" aria-hidden className="h-[14px] w-auto shrink-0 text-fd-foreground" />
           <span>Curious how this diagram was made?</span>
-          <a
-            href="https://github.com/raiz-toff/Marrow"
-            target="_blank"
-            rel="noreferrer noopener"
+          <Link
+            href="/docs/projects/marrow"
             className="group inline-flex items-center gap-1.5 font-medium text-fd-foreground underline-offset-4 hover:underline"
           >
             <GitHubIcon className="size-3.5" aria-hidden />
             It&apos;s compiled from YAML with Marrow
             <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
-          </a>
+          </Link>
         </div>
       )}
+      {summary ? (
+        <figcaption className="sr-only">
+          {summary.summary} Segments: {summary.segments.join(', ')}. Devices: {summary.devices.join('; ')}.
+        </figcaption>
+      ) : null}
     </figure>
   );
 }

@@ -107,7 +107,7 @@ export default function SiteFooter({
       {/* Stationary Full-Width Header Bar (aligned to main's px-4 sm:px-7 grid) */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-7">
         <div className="flex min-w-0 items-center gap-2">
-          <RNMark className="h-3.5 w-auto shrink-0" />
+          <RNMark variant="small" className="size-4 shrink-0" />
           <span className="heading-serif shrink-0 text-[15px] text-foreground">
             Rajkumar Neupane
           </span>
@@ -235,10 +235,15 @@ export default function SiteFooter({
           {/* Row 2 */}
           <div className="grid grid-cols-2 sm:grid-cols-4">
             <div className={FOUR_COL_CELL}>
-              <span className={CELL_LABEL}>contact</span>
-              <Link href="/contact" className={CELL_LINK}>
-                /contact
-              </Link>
+              <span className={CELL_LABEL}>pages</span>
+              <div className="flex items-center gap-2.5">
+                <Link href="/contact" className={CELL_LINK}>
+                  /contact
+                </Link>
+                <Link href="/roadmap" className={CELL_LINK}>
+                  /roadmap
+                </Link>
+              </div>
             </div>
 
             <div className={FOUR_COL_CELL}>

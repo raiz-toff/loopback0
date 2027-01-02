@@ -61,21 +61,20 @@ export interface ChartTooltipProps {
    */
   datePillAnimation?: DateTickerAnimation;
   /**
-   * Pill surface: `"solid"` dark capsule, or `"glass"` — liquid glass that
-   * refracts what's behind it (Chromium; frosted blur elsewhere).
-   * Default: `"solid"`.
+   * Date chip surface: `"solid"` inverted ink chip, or `"popover"` crisp flat
+   * `1px` `--border` `bg-popover` surface. Default: `"solid"`.
    */
   datePillVariant?: DateTickerVariant;
   /**
-   * Swell the pill with speed, like a glass menu: it grows slightly and
-   * stretches along the motion, then springs back at rest. `true` uses the
-   * defaults; pass an object to tune. Off under reduced motion and for
-   * discrete (60+ label) charts. Default: `false`.
+   * Swell the date chip with speed: it grows slightly and stretches along the
+   * motion, then springs back at rest. `true` uses the defaults; pass an
+   * object to tune. Off under reduced motion and for discrete (60+ label)
+   * charts. Default: `false`.
    */
   datePillVelocity?: boolean | DatePillVelocityConfig;
   /**
-   * Classes merged (tailwind-merge) over the default pill surface
-   * (`rounded-full bg-zinc-900 px-4 py-1 text-white shadow-lg …`).
+   * Classes merged (tailwind-merge) over the default date chip surface
+   * (`rounded-[var(--radius-sm)] bg-foreground px-3 py-0.5 text-background …`).
    */
   datePillClassName?: string;
   /** Inline styles for the pill surface (e.g. `background`, `color`). */

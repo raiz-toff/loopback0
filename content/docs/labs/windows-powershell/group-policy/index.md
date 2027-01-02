@@ -1,6 +1,11 @@
 ---
-title: Group Policy
+title: Windows Server Group Policy (GPO) setup
 description: "Create a Group Policy Object that removes power options for users, link it to an OU, and verify it on a client workstation."
+date: 2026-02-05
+tags:
+  - Windows Server
+  - Group Policy
+  - Active Directory
 sidebar:
   label: Group Policy Management
   order: 4

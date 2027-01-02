@@ -1,6 +1,11 @@
 ---
-title: DHCP Server
+title: Windows Server DHCP role and scopes
 description: "Install the DHCP Server role on Windows Server, configure a scope with exclusion ranges, and verify leases on a Windows 10 client."
+date: 2026-02-03
+tags:
+  - Windows Server
+  - DHCP
+  - Networking
 sidebar:
   label: DHCP Server Installation
   order: 3

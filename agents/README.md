@@ -33,16 +33,12 @@ agents/
 ├── handwritten-notes.md           how S Pen notes get from the tablet onto the site
 ├── gallery-drive.md               how /gallery loads photos & EXIF from Google Drive without rebuilds
 ├── roadmap-gist.md                how to edit the roadmap.json GitHub Gist without breaking /roadmap
+├── landing-page-decisions.md      landing page visuals and blog list layout
 └── skill-inbox.md                 shared dump log for future notes, references, and skill candidates
-.claude/                           files in Claude's own format
-├── brand/
-│   └── landing-page-decisions.md  landing page visuals and blog list layout
-└── skills/
-    ├── blog-cover/SKILL.md        cover images for posts and projects
-    └── net-figure/SKILL.md        animated network figures
+.agents/skills/                    shared tool-agnostic agent skills
+├── blog-cover/SKILL.md            cover images for posts and projects
+└── net-figure/SKILL.md            animated network figures
 ```
-
-The files under `.claude/` are plain Markdown. Any agent can read them.
 
 ## Which file to read
 
@@ -56,9 +52,9 @@ The files under `.claude/` are plain Markdown. Any agent can read them.
 | Write or edit a lab guide under `content/docs/labs/` or `content/docs/ccna-labs/` | [lab-guides.md](lab-guides.md) and [privacy-guard.md](privacy-guard.md) |
 | Add private SSIDs, IPs, or PII to the leak blocker, or store raw unredacted Obsidian drafts | [privacy-guard.md](privacy-guard.md) |
 | Add a handwritten note to a page, or change a note page template, `scripts/notes/` or `<HandNote>` | [handwritten-notes.md](handwritten-notes.md) |
-| Change a landing page, a cover or the blog list | [../.claude/brand/landing-page-decisions.md](../.claude/brand/landing-page-decisions.md) |
-| Make a cover image | [visual-assets.md](visual-assets.md) and [../.claude/skills/blog-cover/SKILL.md](../.claude/skills/blog-cover/SKILL.md) |
-| Make a network figure | [../.claude/skills/net-figure/SKILL.md](../.claude/skills/net-figure/SKILL.md) |
+| Change a landing page, a cover or the blog list | [landing-page-decisions.md](landing-page-decisions.md) |
+| Make a cover image | [visual-assets.md](visual-assets.md) and [../.agents/skills/blog-cover/SKILL.md](../.agents/skills/blog-cover/SKILL.md) |
+| Make a network figure | [../.agents/skills/net-figure/SKILL.md](../.agents/skills/net-figure/SKILL.md) |
 | Dump a note, link, rule, or reference to save for later | [skill-inbox.md](skill-inbox.md) and [../.agents/skills/skill-inbox/SKILL.md](../.agents/skills/skill-inbox/SKILL.md) |
 | Edit or sync the `/roadmap` GitHub Gist (`roadmap.json`) | [roadmap-gist.md](roadmap-gist.md) |
 | Configure or update the `/gallery` Google Drive folder & EXIF pipeline | [gallery-drive.md](gallery-drive.md) |

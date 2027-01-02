@@ -558,90 +558,88 @@ export function HomeEditorial({
               </p>
 
               <InlineBioSlot id="bio-slot-past" open={pastOpen}>
-                {shownPast === "bestbuy" ? (
-                  <Card size="sm">
-                    <CardHeader>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Image
-                          src="/img/best-buy-logo.png"
-                          alt=""
-                          width={16}
-                          height={16}
-                          className="size-4 shrink-0 rounded-sm object-cover outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-                        />
-                        <CardTitle>Best Buy Geek Squad City</CardTitle>
-                        <span className="font-mono text-[11px] text-muted-foreground">
-                          Quality Control &amp; Diagnostics · Aug – Dec 2026
-                        </span>
-                      </div>
-                      <CardAction>
-                        <Badge variant="secondary" className="font-mono">
-                          Brampton, ON
+                <Card size="sm" className={shownPast === "bestbuy" ? undefined : "hidden"}>
+                  <CardHeader>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Image
+                        src="/img/best-buy-logo.png"
+                        alt=""
+                        width={16}
+                        height={16}
+                        className="size-4 shrink-0 rounded-sm object-cover outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
+                      />
+                      <CardTitle>Best Buy Geek Squad City</CardTitle>
+                      <span className="font-mono text-[11px] text-muted-foreground">
+                        Quality Control &amp; Diagnostics · Aug - Dec 2026
+                      </span>
+                    </div>
+                    <CardAction>
+                      <Badge variant="secondary" className="font-mono">
+                        Brampton, ON
+                      </Badge>
+                    </CardAction>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-[13px] leading-relaxed text-foreground/90">
+                      Ran final hardware and OS diagnostics across Windows,
+                      macOS, Android, and iOS on repaired computers, phones,
+                      tablets, and network devices before recertification.
+                      Handled PIPEDA-compliant factory resets, component
+                      replacements, and root-cause failure codes.
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card size="sm" className={shownPast === "canadore" ? undefined : "hidden"}>
+                  <CardHeader>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Image
+                        src="/img/canadore-college-logo.png"
+                        alt=""
+                        width={16}
+                        height={16}
+                        className="size-4 shrink-0 rounded-sm bg-white p-[1px] object-contain outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
+                      />
+                      <CardTitle>Canadore College</CardTitle>
+                      <span className="font-mono text-[11px] text-muted-foreground">
+                        CSTN Networking Diploma · 2023 - 2025
+                      </span>
+                    </div>
+                    <CardAction>
+                      <Badge variant="secondary" className="font-mono">
+                        Toronto, ON
+                      </Badge>
+                    </CardAction>
+                  </CardHeader>
+                  <CardContent className="space-y-2">
+                    <p className="text-[13px] leading-relaxed text-foreground/90">
+                      Routing and switching from Packet Tracer to physical
+                      Cisco racks, plus Windows Server, Active Directory, and
+                      Linux. Volunteered as a peer mentor walking classmates
+                      through VLANs, OSPF, STP, and ACLs on the lab racks.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <a
+                        href="https://www.credly.com/badges/35041e90-14b2-41e3-8d26-e31f2317213f/public_url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Badge variant="outline" className="font-mono">
+                          CCST Networking (Lifetime) ↗
                         </Badge>
-                      </CardAction>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-[13px] leading-relaxed text-foreground/90">
-                        Ran final hardware and OS diagnostics across Windows,
-                        macOS, Android, and iOS on repaired computers, phones,
-                        tablets, and network devices before recertification.
-                        Handled PIPEDA-compliant factory resets, component
-                        replacements, and root-cause failure codes.
-                      </p>
-                    </CardContent>
-                  </Card>
-                ) : (
-                  <Card size="sm">
-                    <CardHeader>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Image
-                          src="/img/canadore-college-logo.png"
-                          alt=""
-                          width={16}
-                          height={16}
-                          className="size-4 shrink-0 rounded-sm bg-white p-[1px] object-contain outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-                        />
-                        <CardTitle>Canadore College</CardTitle>
-                        <span className="font-mono text-[11px] text-muted-foreground">
-                          CSTN Networking Diploma · 2023 – 2025
-                        </span>
-                      </div>
-                      <CardAction>
-                        <Badge variant="secondary" className="font-mono">
-                          Toronto, ON
+                      </a>
+                      <a
+                        href="https://www.credly.com/badges/af584e8e-7709-4027-9042-183d9a6a4c23/public_url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Badge variant="outline" className="font-mono">
+                          CCNA (200-301) ↗
                         </Badge>
-                      </CardAction>
-                    </CardHeader>
-                    <CardContent className="space-y-2">
-                      <p className="text-[13px] leading-relaxed text-foreground/90">
-                        Routing and switching from Packet Tracer to physical
-                        Cisco racks, plus Windows Server, Active Directory, and
-                        Linux. Volunteered as a peer mentor walking classmates
-                        through VLANs, OSPF, STP, and ACLs on the lab racks.
-                      </p>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <a
-                          href="https://www.credly.com/badges/35041e90-14b2-41e3-8d26-e31f2317213f/public_url"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <Badge variant="outline" className="font-mono">
-                            CCST Networking (Lifetime) ↗
-                          </Badge>
-                        </a>
-                        <a
-                          href="https://www.credly.com/badges/af584e8e-7709-4027-9042-183d9a6a4c23/public_url"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <Badge variant="outline" className="font-mono">
-                            CCNA (200-301) ↗
-                          </Badge>
-                        </a>
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
+                      </a>
+                    </div>
+                  </CardContent>
+                </Card>
               </InlineBioSlot>
             </div>
 
@@ -683,100 +681,104 @@ export function HomeEditorial({
               </p>
 
               <InlineBioSlot id="bio-slot-tools" open={toolOpen}>
-                {shownTool === "marrow" ? (
-                  <Card size="sm">
-                    <CardHeader>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Image
-                          src="/img/marrow/icon.svg"
-                          alt=""
-                          width={15}
-                          height={15}
-                          unoptimized
-                          className="size-3.5 shrink-0 rounded-[2px] object-contain"
-                        />
-                        <CardTitle>Marrow</CardTitle>
-                        <span className="font-mono text-[11px] text-muted-foreground">
-                          TypeScript · ELKjs · Vite
-                        </span>
+                <Card size="sm" className={shownTool === "marrow" ? undefined : "hidden"}>
+                  <CardHeader>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Image
+                        src="/img/marrow/icon.svg"
+                        alt=""
+                        width={15}
+                        height={15}
+                        unoptimized
+                        className="size-3.5 shrink-0 rounded-[2px] object-contain"
+                      />
+                      <CardTitle>Marrow</CardTitle>
+                      <span className="font-mono text-[11px] text-muted-foreground">
+                        TypeScript · ELKjs · Vite
+                      </span>
+                    </div>
+                    <CardAction>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href="/docs/projects/marrow"
+                          className="font-mono text-[11px] font-medium text-foreground underline decoration-border underline-offset-3 hover:decoration-foreground"
+                        >
+                          overview →
+                        </Link>
+                        <a
+                          href="https://marrowdiagram.vercel.app"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-mono text-[11px] text-muted-foreground underline decoration-border underline-offset-3 hover:text-foreground"
+                        >
+                          live ↗
+                        </a>
+                        <a
+                          href="https://github.com/raiz-toff/Marrow"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-mono text-[11px] text-muted-foreground underline decoration-border underline-offset-3 hover:text-foreground"
+                        >
+                          source ↗
+                        </a>
                       </div>
-                      <CardAction>
-                        <div className="flex items-center gap-2">
-                          <a
-                            href="https://marrowdiagram.vercel.app"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-mono text-[11px] font-medium text-foreground underline decoration-border underline-offset-3 hover:decoration-foreground"
-                          >
-                            live ↗
-                          </a>
-                          <a
-                            href="https://github.com/raiz-toff/Marrow"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-mono text-[11px] text-muted-foreground underline decoration-border underline-offset-3 hover:text-foreground"
-                          >
-                            source ↗
-                          </a>
-                        </div>
-                      </CardAction>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-[13px] leading-relaxed text-foreground/90">
-                        Compiles YAML network descriptions into self-contained,
-                        interactive HTML diagrams and SVG components so device
-                        notes, interfaces, and IPs stay live instead of locked
-                        in static screenshots.
-                      </p>
-                    </CardContent>
-                  </Card>
-                ) : (
-                  <Card size="sm">
-                    <CardHeader>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Image
-                          src="/img/milewage/app-icon.svg"
-                          alt=""
-                          width={15}
-                          height={15}
-                          unoptimized
-                          className="size-3.5 shrink-0 rounded-[2px] object-contain"
-                        />
-                        <CardTitle>MileWage</CardTitle>
-                        <span className="font-mono text-[11px] text-muted-foreground">
-                          Kotlin · Docker · Tailscale
-                        </span>
+                    </CardAction>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-[13px] leading-relaxed text-foreground/90">
+                      Compiles YAML network descriptions into self-contained,
+                      interactive HTML diagrams and SVG components so device
+                      notes, interfaces, and IPs stay live instead of locked
+                      in static screenshots.
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card size="sm" className={shownTool === "milewage" ? undefined : "hidden"}>
+                  <CardHeader>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Image
+                        src="/img/milewage/app-icon.svg"
+                        alt=""
+                        width={15}
+                        height={15}
+                        unoptimized
+                        className="size-3.5 shrink-0 rounded-[2px] object-contain"
+                      />
+                      <CardTitle>MileWage</CardTitle>
+                      <span className="font-mono text-[11px] text-muted-foreground">
+                        Kotlin · Docker · Tailscale
+                      </span>
+                    </div>
+                    <CardAction>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href="/docs/projects/milewage"
+                          className="font-mono text-[11px] font-medium text-foreground underline decoration-border underline-offset-3 hover:decoration-foreground"
+                        >
+                          overview →
+                        </Link>
+                        <a
+                          href="https://github.com/raiz-toff/Milewage"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-mono text-[11px] text-muted-foreground underline decoration-border underline-offset-3 hover:text-foreground"
+                        >
+                          source ↗
+                        </a>
                       </div>
-                      <CardAction>
-                        <div className="flex items-center gap-2">
-                          <Link
-                            href="/docs/projects/milewage"
-                            className="font-mono text-[11px] font-medium text-foreground underline decoration-border underline-offset-3 hover:decoration-foreground"
-                          >
-                            overview →
-                          </Link>
-                          <a
-                            href="https://github.com/raiz-toff/Milewage"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-mono text-[11px] text-muted-foreground underline decoration-border underline-offset-3 hover:text-foreground"
-                          >
-                            source ↗
-                          </a>
-                        </div>
-                      </CardAction>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-[13px] leading-relaxed text-foreground/90">
-                        Self-hosted shift and mileage tracker built while
-                        driving for DoorDash in the GTA. A native Android app
-                        records the shift; a server you own (reached over
-                        Tailscale) keeps the miles and earnings. Successor to
-                        Comma.
-                      </p>
-                    </CardContent>
-                  </Card>
-                )}
+                    </CardAction>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-[13px] leading-relaxed text-foreground/90">
+                      Self-hosted shift and mileage tracker built while
+                      driving for DoorDash in the GTA. A native Android app
+                      records the shift; a server you own (reached over
+                      Tailscale) keeps the miles and earnings. Successor to
+                      Comma.
+                    </p>
+                  </CardContent>
+                </Card>
               </InlineBioSlot>
             </div>
 
@@ -841,6 +843,15 @@ export function HomeEditorial({
               className="transition-colors hover:text-foreground"
             >
               My story
+            </Link>
+            <span aria-hidden className="select-none opacity-45">
+              ·
+            </span>
+            <Link
+              href="/roadmap"
+              className="transition-colors hover:text-foreground"
+            >
+              Roadmap
             </Link>
           </div>
         </section>

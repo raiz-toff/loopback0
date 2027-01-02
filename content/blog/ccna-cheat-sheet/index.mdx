@@ -1,8 +1,9 @@
 ---
 title: "CCNA cheat sheet"
+cover: "/blog/covers/ccna-crib-cards-light.png"
+coverDark: "/blog/covers/ccna-crib-cards-dark.png"
 date: 2025-11-01
-description: "Port numbers, routing protocols, IP ranges, security basics and QoS markings for CCNA 200-301 revision, laid out as tables."
-cover: "/blog/covers/ccna-cheat-sheet.png"
+description: "Quick reference tables I used before my CCNA 200-301 exam: ports, administrative distance, multicast ranges, IEEE standards, security, and QoS."
 tags:
   - CCNA
   - Cisco
@@ -12,227 +13,191 @@ featured: true
 
 ## 1. TCP and UDP port numbers
 
-| **Protocol**       | **Port**    | **Type** | **Description**         |
-| ------------------ | ----------- | -------- | ----------------------- |
-| FTP (Data/Control) | 20 / 21     | TCP      | File transfers          |
-| SSH                | 22          | TCP      | Secure remote login     |
-| Telnet             | 23          | TCP      | Insecure remote login   |
-| SMTP               | 25          | TCP      | Email sending           |
-| TACACS+            | 49          | TCP      | AAA (Cisco)             |
-| DNS                | 53          | UDP/TCP  | Name resolution         |
-| DHCP               | 67 / 68     | UDP      | Dynamic IP allocation   |
-| TFTP               | 69          | UDP      | Simple file transfer    |
-| HTTP               | 80          | TCP      | Web traffic             |
-| POP3               | 110         | TCP      | Email retrieval         |
-| NTP                | 123         | UDP      | Time synchronization    |
-| IMAP4              | 143         | TCP      | Advanced mail retrieval |
-| SNMP               | 161 / 162   | UDP      | Network monitoring      |
-| BGP                | 179         | TCP      | Exterior routing        |
-| LDAP               | 389         | TCP      | Directory services      |
-| HTTPS              | 443         | TCP      | Encrypted web           |
-| SYSLOG             | 514         | UDP      | System logging          |
-| RIP                | 520         | UDP      | Routing updates (IPv4)  |
-| RIPng              | 521         | UDP      | Routing updates (IPv6)  |
-| RADIUS             | 1812 / 1813 | UDP      | AAA (Auth/Acct)         |
-| HSRP               | 1985        | UDP      | Gateway redundancy      |
-| GLBP               | 3222        | UDP      | Load balancing gateway  |
-| CAPWAP             | 5246 / 5247 | UDP      | WLC to AP control/data  |
-| Puppet             | 8140        | TCP      | Puppet pull model       |
-| CHEF               | 10002       | TCP      | Chef push model         |
+| Protocol           | Port        | Type    | Description             |
+| ------------------ | ----------- | ------- | ----------------------- |
+| FTP (Data/Control) | 20 / 21     | TCP     | File transfers          |
+| SSH                | 22          | TCP     | Encrypted remote CLI    |
+| Telnet             | 23          | TCP     | Plaintext remote CLI    |
+| SMTP               | 25          | TCP     | Outbound mail           |
+| TACACS+            | 49          | TCP     | AAA (Cisco)             |
+| DNS                | 53          | UDP/TCP | Name resolution         |
+| DHCP               | 67 / 68     | UDP     | Dynamic IP assignment   |
+| TFTP               | 69          | UDP     | Trivial file transfer   |
+| HTTP               | 80          | TCP     | Web traffic             |
+| POP3               | 110         | TCP     | Mail retrieval          |
+| NTP                | 123         | UDP     | Time sync               |
+| IMAP4              | 143         | TCP     | Mail sync               |
+| SNMP               | 161 / 162   | UDP     | Device polling / traps  |
+| BGP                | 179         | TCP     | Exterior routing        |
+| LDAP               | 389         | TCP     | Directory services      |
+| HTTPS              | 443         | TCP     | TLS web traffic         |
+| Syslog             | 514         | UDP     | System logging          |
+| RIP                | 520         | UDP     | IPv4 RIP updates        |
+| RIPng              | 521         | UDP     | IPv6 RIP updates        |
+| RADIUS             | 1812 / 1813 | UDP     | AAA (auth / accounting) |
+| HSRP               | 1985        | UDP     | Gateway redundancy      |
+| GLBP               | 3222        | UDP     | Gateway load balancing  |
+| CAPWAP             | 5246 / 5247 | UDP     | WLC control / data      |
+| Puppet             | 8140        | TCP     | Agent pull model        |
+| Chef               | 10002       | TCP     | Push jobs               |
 
-## 2. Protocol numbers
+## 2. IP protocol numbers
 
-- OSPF → **89**
-- EIGRP → **88**
-- VRRP → **112**
-- IPsec AH → **51**
-- IPsec ESP → **50**
+| Protocol  | Number |
+| --------- | ------ |
+| IPsec ESP | 50     |
+| IPsec AH  | 51     |
+| EIGRP     | 88     |
+| OSPF      | 89     |
+| VRRP      | 112    |
 
----
+## 3. Administrative distance
 
-## 3. Administrative distance (AD)
-
-| **Source**     | **AD** | **Notes**           |
-| -------------- | ------ | ------------------- |
-| Connected      | 0      | Most trusted        |
-| Static         | 1      | Manual route        |
-| EIGRP Summary  | 5      | Auto-summary route  |
-| eBGP           | 20     | External BGP        |
-| EIGRP Internal | 90     | Inside same AS      |
-| OSPF           | 110    | Link-state IGP      |
-| IS-IS          | 115    | Intermediate System |
-| RIP            | 120    | Distance vector     |
-| EIGRP External | 170    | Redistributed       |
-| iBGP           | 200    | Internal BGP        |
-| Unknown        | 255    | Never used          |
-
----
+| Source         | AD  | Notes               |
+| -------------- | --- | ------------------- |
+| Connected      | 0   | Directly attached   |
+| Static         | 1   | Manual route        |
+| EIGRP Summary  | 5   | Summary route       |
+| eBGP           | 20  | External BGP        |
+| EIGRP Internal | 90  | Same AS             |
+| OSPF           | 110 | Link-state IGP      |
+| IS-IS          | 115 | Link-state IGP      |
+| RIP            | 120 | Distance vector     |
+| EIGRP External | 170 | Redistributed       |
+| iBGP           | 200 | Internal BGP        |
+| Unknown        | 255 | Ignored             |
 
 ## 4. IEEE standards
 
-| **Standard**  | **Description**           |
-| ------------- | ------------------------- |
-| 802.3         | Ethernet (LAN)            |
-| 802.1Q        | VLAN trunk tagging        |
-| 802.1D        | STP                       |
-| 802.1w        | Rapid STP                 |
-| 802.1s        | Multiple STP              |
-| 802.1X        | Port-based access control |
-| 802.1AB       | LLDP                      |
-| 802.3af/at/bt | PoE / PoE+ / UPOE         |
-| 802.11 a–ax   | Wi-Fi standards           |
+| Standard          | Topic                     |
+| ----------------- | ------------------------- |
+| 802.3             | Ethernet                  |
+| 802.1Q            | VLAN trunk tagging        |
+| 802.1D            | Classic STP               |
+| 802.1w            | Rapid STP (RSTP)          |
+| 802.1s            | Multiple STP (MSTP)       |
+| 802.1X            | Port-based access control |
+| 802.1AB           | LLDP                      |
+| 802.3af / at / bt | PoE / PoE+ / UPOE         |
+| 802.11a to ax     | Wi-Fi generations         |
 
----
+## 5. Well-known MAC addresses
 
-## 5. Key MAC addresses
+| Protocol / Service | MAC address         |
+| ------------------ | ------------------- |
+| CDP                | `01:00:0C:CC:CC:CC` |
+| LLDP               | `01:80:C2:00:00:0E` |
+| STP                | `01:80:C2:00:00:00` |
+| PVST+              | `01:00:0C:CC:CC:CD` |
+| HSRPv1             | `0000.0C07.ACxx`    |
+| HSRPv2             | `0000.0C9F.Fxxx`    |
+| VRRP               | `0000.5E00.01xx`    |
+| GLBP               | `0007.B400.xxyy`    |
+| IPv4 multicast     | `01:00:5E:xx:xx:xx` |
+| IPv6 multicast     | `33:33:xx:xx:xx:xx` |
 
-| **Protocol / Service** | **MAC Address**       |
-| ---------------------- | --------------------- |
-| CDP                    | 01:00:0C:CC:CC:CC     |
-| LLDP                   | 01:80:C2:00:00:0E     |
-| STP                    | 01:80:C2:00:00:00     |
-| PVST+                  | 01:00:0C:CC:CC:CD     |
-| HSRPv1                 | 0000.0C07.AC**XX**    |
-| HSRPv2                 | 0000.0C9F.F**XXX**    |
-| VRRP                   | 0000.5E00.01**XX**    |
-| GLBP                   | 0007.B400.**XXYY**    |
-| IPv4 Multicast         | 01:00:5E:**00:00:XX** |
-| IPv6 Multicast         | 33:33:**XX:XX:XX:XX** |
+## 6. IPv4 special ranges
 
----
+| Type       | Range             | Notes         |
+| ---------- | ----------------- | ------------- |
+| Private A  | `10.0.0.0/8`      | RFC 1918      |
+| Private B  | `172.16.0.0/12`   | RFC 1918      |
+| Private C  | `192.168.0.0/16`  | RFC 1918      |
+| Loopback   | `127.0.0.0/8`     | Localhost     |
+| Link-local | `169.254.0.0/16`  | APIPA         |
+| Multicast  | `224.0.0.0/4`     | Class D       |
+| Reserved   | `240.0.0.0/4`     | Class E       |
+| Broadcast  | `255.255.255.255` | Local segment |
 
-## 6. IPv4 addressing
+## 7. IPv6 prefixes
 
-| **Type**   | **Range**       | **Notes**     |
-| ---------- | --------------- | ------------- |
-| Private A  | 10.0.0.0/8      |               |
-| Private B  | 172.16.0.0/12   |               |
-| Private C  | 192.168.0.0/16  |               |
-| Loopback   | 127.0.0.0/8     | Localhost     |
-| Link-local | 169.254.0.0/16  | APIPA         |
-| Multicast  | 224.0.0.0/4     | Class D       |
-| Reserved   | 240.0.0.0/4     | Class E       |
-| Broadcast  | 255.255.255.255 | Local network |
-
----
-
-## 7. IPv6 addressing
-
-| **Type**       | **Prefix**          | **Notes**    |
-| -------------- | ------------------- | ------------ |
-| Unspecified    | ::                  | No address   |
-| Loopback       | ::1                 | Localhost    |
-| Link-local     | fe80::/10           | Non-routable |
-| Unique Local   | fc00::/7 (fd00::/8) | Private      |
-| Global Unicast | 2000::/3            | Public       |
-| Multicast      | ff00::/8            | Group comms  |
-| Solicited Node | ff02::1:ffXX:XXXX   | Used in ND   |
-
----
+| Type           | Prefix                | Notes        |
+| -------------- | --------------------- | ------------ |
+| Unspecified    | `::`                  | No address   |
+| Loopback       | `::1`                 | Localhost    |
+| Link-local     | `fe80::/10`           | Single link  |
+| Unique local   | `fc00::/7` (`fd00::/8`) | Private    |
+| Global unicast | `2000::/3`            | Public       |
+| Multicast      | `ff00::/8`            | Group traffic |
+| Solicited-node | `ff02::1:ffxx:xxxx`   | Neighbor discovery |
 
 ## 8. IPv4 multicast addresses
 
-| **Protocol**     | **Address** |
-| ---------------- | ----------- |
-| All Hosts        | 224.0.0.1   |
-| All Routers      | 224.0.0.2   |
-| OSPF All Routers | 224.0.0.5   |
-| OSPF DR/BDR      | 224.0.0.6   |
-| RIPv2            | 224.0.0.9   |
-| EIGRP            | 224.0.0.10  |
-| VRRP             | 224.0.0.18  |
-| IGMPv3           | 224.0.0.22  |
-| HSRPv2 / GLBP    | 224.0.0.102 |
-
----
+| Protocol         | Address       |
+| ---------------- | ------------- |
+| All hosts        | `224.0.0.1`   |
+| All routers      | `224.0.0.2`   |
+| OSPF all routers | `224.0.0.5`   |
+| OSPF DR / BDR    | `224.0.0.6`   |
+| RIPv2            | `224.0.0.9`   |
+| EIGRP            | `224.0.0.10`  |
+| VRRP             | `224.0.0.18`  |
+| IGMPv3           | `224.0.0.22`  |
+| HSRPv2 / GLBP    | `224.0.0.102` |
 
 ## 9. IPv6 multicast addresses
 
-| **Protocol**   | **Address**       |
-| -------------- | ----------------- |
-| All Nodes      | ff02::1           |
-| All Routers    | ff02::2           |
-| OSPFv3 All     | ff02::5           |
-| OSPFv3 DR      | ff02::6           |
-| RIPng          | ff02::9           |
-| EIGRPv6        | ff02::A           |
-| DHCPv6 Agents  | ff02::1:2         |
-| Solicited Node | ff02::1:ffXX:XXXX |
+| Protocol       | Address             |
+| -------------- | ------------------- |
+| All nodes      | `ff02::1`           |
+| All routers    | `ff02::2`           |
+| OSPFv3 routers | `ff02::5`           |
+| OSPFv3 DR      | `ff02::6`           |
+| RIPng          | `ff02::9`           |
+| EIGRPv6        | `ff02::a`           |
+| DHCPv6 agents  | `ff02::1:2`         |
+| Solicited-node | `ff02::1:ffxx:xxxx` |
 
----
+## 10. Security basics
 
-## 10. Security essentials
-
-| **Term** | **Description**                           |
-| -------- | ----------------------------------------- |
-| AAA      | Authentication, Authorization, Accounting |
-| RADIUS   | UDP 1812/1813 – encrypts password only    |
-| TACACS+  | TCP 49 – encrypts full payload            |
-| PAP      | Plaintext auth                            |
-| CHAP     | Encrypted handshake                       |
-| 802.1X   | Port-based NAC using RADIUS               |
-| IPsec    | AH 51, ESP 50, IKE (UDP 500)              |
-| SSH      | Secure CLI (TCP 22)                       |
-| HTTPS    | Secure web (TCP 443)                      |
-| ACLs     | Std (1–99), Ext (100–199)                 |
-| NAT/PAT  | IP translation (PAT = overload)           |
-
----
+| Term    | Details                                          |
+| ------- | ------------------------------------------------ |
+| AAA     | Authentication, authorization, accounting        |
+| RADIUS  | UDP 1812 / 1813, encrypts password only          |
+| TACACS+ | TCP 49, encrypts full AAA payload                |
+| PAP     | Plaintext PPP authentication                     |
+| CHAP    | 3-way hash challenge over PPP                    |
+| 802.1X  | Port-based network access control with RADIUS    |
+| IPsec   | AH (51), ESP (50), IKE (UDP 500 / 4500)          |
+| ACLs    | Standard (`1` to `99`), extended (`100` to `199`) |
+| NAT/PAT | PAT overloads many inside IPs onto one outside IP |
 
 ## 11. Switch port security
 
-| **Feature** | **Details**                     |
-| ----------- | ------------------------------- |
-| Modes       | Protect, Restrict, Shutdown     |
-| Sticky      | Learns & saves MACs             |
-| Default     | Shutdown on violation           |
-| Recovery    | Manual (`shut/no shut`) or auto |
-
----
+| Setting  | Details                                |
+| -------- | -------------------------------------- |
+| Modes    | `protect`, `restrict`, `shutdown`      |
+| Sticky   | Learns MACs dynamically into running-config |
+| Default  | `shutdown` (puts port in `err-disabled`) |
+| Recovery | `shutdown` then `no shutdown`, or `errdisable recovery` |
 
 ## 12. Syslog severity levels
 
-| **Level** | **Name**      | **Mnemonic** |
-| --------- | ------------- | ------------ |
-| 0         | Emergency     | Every        |
-| 1         | Alert         | Awesome      |
-| 2         | Critical      | Cisco        |
-| 3         | Error         | Engineer     |
-| 4         | Warning       | Will         |
-| 5         | Notice        | Need         |
-| 6         | Informational | Icecream     |
-| 7         | Debug         | Daily        |
-
----
+| Level | Name          | Memory hook |
+| ----- | ------------- | ----------- |
+| 0     | Emergency     | Every       |
+| 1     | Alert         | Awesome     |
+| 2     | Critical      | Cisco       |
+| 3     | Error         | Engineer    |
+| 4     | Warning       | Will        |
+| 5     | Notice        | Need        |
+| 6     | Informational | Icecream    |
+| 7     | Debug         | Daily       |
 
 ## 13. Wireless security
 
-| **Type**        | **Encryption**  | **Notes**   |
-| --------------- | --------------- | ----------- |
-| WEP             | RC4             | Insecure    |
-| WPA             | TKIP            | Obsolete    |
-| WPA2            | AES-CCMP        | Secure      |
-| WPA3            | SAE             | Most secure |
-| WPA2-PSK        | Shared key      |             |
-| WPA2-Enterprise | 802.1X + RADIUS | Enterprise  |
+| Type            | Encryption | Status          |
+| --------------- | ---------- | --------------- |
+| WEP             | RC4        | Broken          |
+| WPA             | TKIP       | Legacy          |
+| WPA2-Personal   | AES-CCMP   | Pre-shared key  |
+| WPA2-Enterprise | AES-CCMP   | 802.1X + RADIUS |
+| WPA3-Personal   | SAE        | Current         |
 
----
+## 14. QoS markings
 
-## 14. QoS and markings
-
-| **Field**     | **Bits** | **Example**       |
-| ------------- | -------- | ----------------- |
-| CoS (802.1p)  | 3 bits   | L2 switch tagging |
-| DSCP (L3)     | 6 bits   | EF = 46 (voice)   |
-| IP Precedence | 3 bits   | Legacy            |
-
-## 15. Traffic types
-
-| **Type** | **Data Type** | **Example**   |
-| -------- | ------------- | ------------- |
-| Platinum | Voice         | Voice traffic |
-| Gold     | Video         | Video traffic |
-| Silver   | Standard      | Web apps      |
-| Bronze   | Best Effort   | Basic traffic |
-
----
+| Field         | Size   | Notes                             |
+| ------------- | ------ | --------------------------------- |
+| CoS (802.1p)  | 3 bits | Layer 2 802.1Q frame tag          |
+| IP Precedence | 3 bits | Legacy Layer 3 ToS bits           |
+| DSCP          | 6 bits | Layer 3 (`EF` = 46 for voice)     |

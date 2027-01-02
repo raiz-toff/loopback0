@@ -40,6 +40,21 @@ const profileJsonLd = {
   mainEntity: personNode,
 };
 
+const CHAPTER_LINKS: Record<string, { label: string; href: string }[]> = {
+  foundation: [
+    { label: "Fixing dead motherboards in Kathmandu →", href: "/blog/computer-repairing-in-nepal" },
+  ],
+  now: [
+    { label: "Passing the CCNA →", href: "/blog/ccna-journey" },
+    { label: "My homelab →", href: "/docs/labs/my-homelab" },
+    { label: "tunit QC tool →", href: "/docs/projects/tunit" },
+    { label: "Learning roadmap →", href: "/roadmap" },
+  ],
+  "off-the-clock": [
+    { label: "Photography gallery →", href: "/gallery" },
+  ],
+};
+
 export default function StoryPage() {
   return (
     <div className="relative isolate flex flex-1 flex-col">
@@ -116,6 +131,20 @@ export default function StoryPage() {
                   ))}
                 </div>
               )}
+
+              {CHAPTER_LINKS[chapter.id] ? (
+                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 font-mono text-xs">
+                  {CHAPTER_LINKS[chapter.id].map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
             </article>
           ))}
         </main>

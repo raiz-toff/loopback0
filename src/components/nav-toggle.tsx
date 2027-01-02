@@ -27,7 +27,7 @@ export function NavToggle() {
       </button>
       
       {isOpen && (
-        <div className="absolute top-full left-0 mt-1 w-48 rounded-lg border border-fd-border bg-fd-background shadow-xl flex flex-col p-1.5 z-50">
+        <div className="absolute top-full left-0 mt-1 w-48 rounded-lg border border-fd-border bg-fd-popover shadow-[0_4px_8px_rgb(10_10_10/0.06)] dark:shadow-[0_4px_10px_rgb(0_0_0/0.36)] flex flex-col p-1.5 z-50">
           <Link 
             href="/docs/labs" 
             onClick={() => setIsOpen(false)}

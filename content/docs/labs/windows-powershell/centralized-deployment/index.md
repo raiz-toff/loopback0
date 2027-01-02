@@ -1,6 +1,12 @@
 ---
-title: Centralized Software Deployment
+title: Remote software deployment with PowerShell
 description: "Deploy software from a domain controller to member workstations with PowerShell remoting, administrative shares and silent installers."
+date: 2026-02-10
+tags:
+  - PowerShell
+  - Windows Server
+  - Active Directory
+  - Automation
 sidebar:
   label: Centralized Deployment
   order: 5

@@ -1,6 +1,11 @@
 ---
 title: PowerShell IPv4 Address Validator
 description: "A PowerShell script that checks whether a string is a valid IPv4 address: four numeric octets, each between 0 and 255."
+date: 2026-02-18
+tags:
+  - PowerShell
+  - IPv4
+  - Networking
 sidebar:
   label: IPv4 Validator Script
   order: 8

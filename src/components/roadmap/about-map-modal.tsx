@@ -47,7 +47,7 @@ export function AboutMapModal({ open, onClose }: AboutMapModalProps) {
             exit={{ opacity: 0, scale: 0.98, y: 4 }}
             transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl overflow-hidden rounded-lg bg-background shadow-xl ring-1 ring-foreground/10 dark:ring-white/12"
+            className="w-full max-w-xl overflow-hidden rounded-lg border border-border bg-background shadow-[0_4px_10px_rgb(0_0_0/0.18)] dark:shadow-[0_4px_10px_rgb(0_0_0/0.42)]"
           >
             {/* Header bar */}
             <div className="flex items-center justify-between border-b border-border px-5 py-3">
